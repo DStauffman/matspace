@@ -1,16 +1,16 @@
 function [tests_dir] = get_tests_dir()
 
-% GET_OUTPUT_DIR  gets the location of the output directory of the matspace library.
+% GET_TESTS_DIR  gets the location of the tests directory of the matspace library.
 %
 % Input:
 %     None
 %
 % Output:
-%     output_dir : (str) results output directory [char]
+%     tests_dir : (str) tests directory [char]
 %
 % Prototype:
-%     output_dir = matspace.paths.get_output_dir();
-%     assert(isfolder(output_dir));
+%     tests_dir = matspace.paths.get_tests_dir();
+%     assert(isfolder(tests_dir));
 %
 % See Also:
 %     matspace.paths.get_root_dir, mfilename

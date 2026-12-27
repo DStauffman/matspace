@@ -24,11 +24,12 @@ classdef(Enumeration) MeasStatus < int32
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated in December 2026 to make the enumerated values match the documentation.
 
     enumeration
-        null(1)
-        accepted(2)
-        rejected(3)
+        null(0)
+        accepted(1)
+        rejected(2)
     end
 
     methods
