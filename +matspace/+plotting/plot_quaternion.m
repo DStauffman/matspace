@@ -101,9 +101,9 @@ is_date_o = opts.time_unit == "datetime";
 this_opts = Opts(opts);
 % allow opts to convert as necessary
 if is_date_1 || (is_date_2 && ~is_date_o)
-    this_opts.convert_dates('datetime');
+    this_opts = this_opts.convert_dates('datetime');
 elseif is_date_o && ~is_date_1 && ~is_date_2
-    this_opts.convert_dates('sec');
+    this_opts = this_opts.convert_dates('sec');
 end
 % opts overrides
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);

@@ -3,7 +3,8 @@
 %% Flags
 plots = dictionary();
 plots{'att'} = true;
-plots{'pos'} = false;
+plots{'pos'} = true;
+plots{'vel'} = true;
 plots{'inn'} = false;
 plots{'fpl'} = false;
 plots{'his'} = false;
@@ -103,6 +104,13 @@ if plots{'pos'}
     f2 = matspace.plotting.gnds.plot_position(kd1, kd2, opts=opts2, SecondUnits={'Mm', 1e-6});
     f3 = matspace.plotting.gnds.plot_position(kf1, kf2, opts=opts3, LegendScale='mega');
     f4 = matspace.plotting.gnds.plot_position(kd1, kd2, opts=opts4, LegendScale='milli', SecondUnits={'Mm', 1e-6});
+end
+
+if plots{'vel'}
+    f1 = matspace.plotting.gnds.plot_velocity(kf1, kf2, opts=opts1);
+    f2 = matspace.plotting.gnds.plot_velocity(kd1, kd2, opts=opts2, SecondUnits={'km/s', 1e-3});
+    f3 = matspace.plotting.gnds.plot_velocity(kf1, kf2, opts=opts3, LegendScale='kilo');
+    f4 = matspace.plotting.gnds.plot_velocity(kd1, kd2, opts=opts4, LegendScale='milli', SecondUnits={'km/s', 1e-3});
 end
 
 if plots{'fpl'}

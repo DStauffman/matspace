@@ -19,7 +19,7 @@ elements = ["A", "B"];
 % create Opts
 opts = matspace.plotting.Opts();
 if use_datetime
-    opts.convert_dates('datetime');
+    opts = opts.convert_dates('datetime');
 else
     opts.time_unit = 'sec';  % TODO: handle this in the function?
     opts.date_zero = date_zero;

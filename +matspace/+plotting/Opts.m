@@ -45,6 +45,8 @@ classdef Opts
     %     2.  Added to matspace library in December 2015.
     %     3.  Updated by David C. Stauffer in January 2018 to use string array for names.
     %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+    %     5.  Updated in December 2026 to use the names from the arguments and structures.
+    %     6.  Updated in December 2026 to convert dates back to seconds and handle other base units.
 
     properties
         case_name,
@@ -146,25 +148,25 @@ classdef Opts
             % Get the first and second names from kwargs, or class names, or this opts structure.
             arguments
                 self
-                kwargs.NameOne {mustBeTextScalar}
-                kwargs.NameTwo {mustBeTextScalar}
+                kwargs.NameOne {mustBeTextScalar} = ''
+                kwargs.NameTwo {mustBeTextScalar} = ''
                 kwargs.Kf1 {mustBeStructOrEmpty} = []
                 kwargs.Kf2 {mustBeStructOrEmpty} = []
             end
-            if isempty(kwargs.Kf1)
-                name_one = self.get_names(1);
-            elseif ~isfield(kwargs.Kf2, 'Name') || isempty(kwargs.Kf1.Name)
-                name_one = self.get_names(1);
-            else
-                name_one = kwargs.Kf1.Name;
+            name_one = self.pick_name(kwargs.NameOne, kwargs.Kf1, 1);
+            name_two = self.pick_name(kwargs.NameTwo, kwargs.Kf2, 2);
+        end
+
+        function [name] = pick_name(self, name, kf, ix)
+            % Use the given name if there is one, then the name of the structure, then this opts structure.
+            if strlength(name) == 0
+                if isfield(kf, 'name') && ~isempty(kf.name) && strlength(kf.name) > 0
+                    name = kf.name;
+                else
+                    name = self.get_names(ix);
+                end
             end
-            if isempty(kwargs.Kf2)
-                name_two = self.get_names(2);
-            elseif ~isfield(kwargs.Kf2, 'Name') || isempty(kwargs.Kf2.Name)
-                name_two = self.get_names(2);
-            else
-                name_two = kwargs.Kf2.Name;
-            end
+            name = char(name);
         end
 
         function [start_date] = get_date_zero_str(self, date)
@@ -223,23 +225,53 @@ classdef Opts
         end
 
         function [self] = convert_dates(self, time_units)
-            % Potentially convert times to dates
+            % Convert the time limits to dates ('datetime') or back to seconds from date_zero ('sec').
+            %
+            % Note: this is a value class, so the output must be saved: opts = opts.convert_dates('datetime');
             import matspace.plotting.convert_time_to_date
-            if strcmp(self.time_unit, time_units)
-                % no conversion needed
-                return
+            limits = ["disp_xmin", "disp_xmax", "rms_xmin", "rms_xmax"];
+            is_date = strcmp(self.time_base, 'datetime');
+            switch time_units
+                case 'datetime'
+                    % any limits that are still numeric are in the original base units
+                    old_units = self.time_base;
+                    if is_date
+                        old_units = 'sec';
+                    end
+                    for field = limits
+                        self.(field) = convert_time_to_date(self.(field), self.date_zero, old_units);
+                    end
+                    self.time_base = 'datetime';
+                case 'sec'
+                    for field = limits
+                        self.(field) = self.convert_date_to_sec(self.(field));
+                    end
+                    % if not using dates, then the numeric limits are still in the original base units
+                    if is_date
+                        self.time_base = 'sec';
+                    end
+                otherwise
+                    error('matspace:badTimeUnits', 'Unexpected units of "%s".', time_units);
             end
-            if strcmp(time_units, 'datetime')
-                self.time_base = 'datetime';
-                self.time_unit = 'datetime';
-                time_units = 'sec';
+            self.time_unit = time_units;
+        end
+
+        function [time] = convert_date_to_sec(self, date)
+            % Convert a single date to seconds from date_zero, leaving any numeric values alone.
+            if ~isdatetime(date)
+                time = date;
+            elseif isnat(date)
+                time = nan;
+            elseif isinf(date)
+                time = inf;
+                if date < datetime(2000, 1, 1, TimeZone=date.TimeZone)
+                    time = -inf;
+                end
+            elseif isempty(self.date_zero)
+                error('matspace:missingDateZero', 'There is no date_zero to use to convert from datetime objects.');
             else
-                self.time_unit = time_units;
+                time = seconds(date - datetime(self.date_zero));
             end
-            self.disp_xmin = convert_time_to_date(self.disp_xmin, self.date_zero, time_units);
-            self.disp_xmax = convert_time_to_date(self.disp_xmax, self.date_zero, time_units);
-            self.rms_xmin  = convert_time_to_date(self.rms_xmin,  self.date_zero, time_units);
-            self.rms_xmax  = convert_time_to_date(self.rms_xmax,  self.date_zero, time_units);
         end
 
         function [non_defaults] = pprint_non_defaults(self)

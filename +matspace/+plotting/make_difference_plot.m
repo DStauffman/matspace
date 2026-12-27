@@ -145,6 +145,7 @@ addParameter(p, 'LogLevel', 10, @fun_is_log_level);
 % do parse
 parse(p, description, time_one, data_one, time_two, data_two, varargin{:});
 % create some convenient aliases
+description      = char(p.Results.Description);  % allows appending to it when given as a string
 name_one         = p.Results.NameOne;
 name_two         = p.Results.NameTwo;
 elements         = p.Results.Elements;

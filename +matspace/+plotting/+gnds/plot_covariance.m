@@ -170,7 +170,7 @@ end
 [fig_visible,  unmatched] = kwargs_pop(unmatched, 'FigVisible', this_opts.show_plot);
 [name_one,     unmatched] = kwargs_pop(unmatched, 'NameOne', '');
 [name_two,     unmatched] = kwargs_pop(unmatched, 'NameTwo', '');
-[name_one, name_two] = this_opts.get_name_one_and_two(NameOne=name_one, NameTwo=name_two);
+[name_one, name_two] = this_opts.get_name_one_and_two(NameOne=name_one, NameTwo=name_two, Kf1=kf1, Kf2=kf2);
 
 % initialize outputs
 fig_hand = gobjects(1, 0);
