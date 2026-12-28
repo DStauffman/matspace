@@ -36,6 +36,7 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 %         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
 %         UseDatashader  : (scalar) true/false flag for datashader, which is not yet implemented [bool]
 %         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
 %
 % Output:
 %     fig_hand : (1xN) figure handles
@@ -92,6 +93,7 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 %     3.  Translated into Matlab by David C. Stauffer in January 2026.
 %     4.  Updated by David C. Stauffer in December 2026 to support single lines, and categories that are
 %         numeric or don't have names.
+%     5.  Updated by David C. Stauffer in December 2026 to return no figures when there is no data.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -109,6 +111,7 @@ import matspace.plotting.private.fun_is_data
 import matspace.plotting.private.fun_is_extra_plotter
 import matspace.plotting.private.fun_is_fig_ax
 import matspace.plotting.private.fun_is_lim
+import matspace.plotting.private.fun_is_log_level
 import matspace.plotting.private.fun_is_text
 import matspace.plotting.private.fun_is_time
 import matspace.plotting.private.get_units
@@ -161,6 +164,7 @@ addParameter(p, 'UseZoh', false, @fun_is_bool);
 addParameter(p, 'LabelVertLines', false, @fun_is_bool);
 addParameter(p, 'UseDatashader', false, @fun_is_bool);
 addParameter(p, 'FigAx', [], @fun_is_fig_ax);
+addParameter(p, 'LogLevel', 10, @fun_is_log_level);
 % do parse
 parse(p, description, time, data, cats, varargin{:});
 % create some convenient aliases
@@ -191,6 +195,7 @@ use_zoh          = p.Results.UseZoh;
 label_vert_lines = p.Results.LabelVertLines;
 use_datashader   = p.Results.UseDatashader;
 fig_ax           = p.Results.FigAx;
+log_level        = p.Results.LogLevel;
 fig_visible      = ifelse(p.Results.FigVisible, 'on', 'off');
 
 %% Hard-coded values
@@ -206,6 +211,7 @@ if isempty(datum)
     if log_level >= 5
         fprintf(1, 'No categories data was provided, so no plot was generated for "%s".\n', description);
     end
+    fig_hand = gobjects(1, 0);
     return
 end
 

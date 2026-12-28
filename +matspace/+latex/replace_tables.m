@@ -21,6 +21,7 @@ function [new_text] = replace_tables(old_text, tables)
 % Change Log:
 %     1.  Ported from Python to Matlab by David C. Stauffer in January 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to leave tables without labels alone.
 
 arguments
     old_text string {mustBeVector}
@@ -39,6 +40,10 @@ old_tables = parse_tables(old_text);
 % loop through and replace tables
 for ix = ix_sorted
     this_table = old_tables(ix);
+    if isempty(this_table.name)
+        % tables without labels can't be matched
+        continue
+    end
     ix_table = find(arrayfun(@(x) strcmp(this_table.name, x.name), tables), 1, 'first');
     if ~isempty(ix_table)
         new_text = [new_text(1:this_table.start-1); tables(ix_table(1)).text; new_text(this_table.final+1:end)];

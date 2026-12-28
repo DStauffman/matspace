@@ -15,10 +15,11 @@ function [folders] = pathremove(location, exclude)
 %
 % Prototype:
 %     % remove library from path
+%     old_path = path;
 %     matspace.paths.pathremove;
 %
 %     % clean up by restoring path for continuing use
-%     matspace.paths.pathset;
+%     path(old_path);
 %
 % See Also:
 %     matspace.paths.pathset
@@ -29,6 +30,7 @@ function [folders] = pathremove(location, exclude)
 %     3.  Updated by David C. Stauffer in Dec 2009 to pass PGPR_1030 and fix bug for not removing root path.
 %     4.  Incorporated by David C. Stauffer into matspace library in November 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     6.  Updated by David C. Stauffer in December 2026 to also remove the root folder when not given a location.
 
 %% Arguments
 arguments
@@ -44,7 +46,7 @@ switch nargin
     case 0
         path_name = mfilename('fullpath');
         ix        = strfind(path_name,filesep);
-        location  = path_name(1:ix(end-2));
+        location  = path_name(1:ix(end-2)-1);
     case 1
         % nop
     case 2
@@ -67,7 +69,7 @@ remove = intersect(established, folders);
 
 %% remove the folders and display results
 if ~isempty(remove)
-    rmpath(folders.join(pathsep));
+    rmpath(remove.join(pathsep));
     disp('DESCOPED:');
     disp(remove);
 end

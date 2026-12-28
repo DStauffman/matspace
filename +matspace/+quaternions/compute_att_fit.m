@@ -37,6 +37,7 @@ function [q_A_B, angles, rms_err] = compute_att_fit(q_A, q_B)
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in January 2026 to use arguments.
+%     6.  Updated by David C. Stauffer in December 2026 to warn when NaNs are dropped.
 
 % arguments
 arguments (Input)
@@ -62,11 +63,13 @@ num_out = nargout;
 dropped_data = 0;
 ix_nan_A = isnan(q_A(1, :));
 if any(ix_nan_A)
+    dropped_data = dropped_data + nnz(ix_nan_A);
     q_A = q_A(:, ~ix_nan_A);
     q_B = q_B(:, ~ix_nan_A);
 end
 ix_nan_B = isnan(q_B(1, :));
 if any(ix_nan_B)
+    dropped_data = dropped_data + nnz(ix_nan_B);
     q_A = q_A(:, ~ix_nan_B);
     q_B = q_B(:, ~ix_nan_B);
 end

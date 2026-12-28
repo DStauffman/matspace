@@ -16,6 +16,7 @@ function [out] = convert_datetime_to_npdatetime64(date_time, kwargs)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated by David C. Stauffer in December 2026 to fix the units that are larger than seconds or smaller than nanoseconds.
 
 arguments (Input)
     date_time {mustBeVector}  % double or int64
@@ -26,19 +27,21 @@ arguments (Output)
 end
 units = kwargs.Units;
 
+% datetime needs an integer number of ticks per second (up to 2^32), so scale any larger or smaller units
+ticks = 1;  % ticks per second
+scale = 1;  % seconds per unit, for the larger units
+split = 1;  % units per nanosecond, for the smaller units
 switch units
-    case 'Y'
-        ticks = nan;  % TODO: non-linear conversion
-    case 'M'
-        ticks = nan;  % TODO: non-linear conversion
+    case {'Y', 'M'}
+        error('matspace:time:NotImplemented', 'Units of "%s" are not yet implemented.', units);  % TODO: non-linear conversion
     case 'W'
-        ticks = 1/(7*86400);
+        scale = 7*86400;
     case 'D'
-        ticks = 1/86400;
+        scale = 86400;
     case 'h'
-        ticks = 1/3600;
+        scale = 3600;
     case 'm'
-        ticks = 1/60;
+        scale = 60;
     case 's'
         ticks = 1;
     case 'ms'
@@ -48,13 +51,28 @@ switch units
     case 'ns'
         ticks = 1e9;
     case 'ps'
-        ticks = 1e12;
+        ticks = 1e9;
+        split = 1e3;
     case 'fs'
-        ticks = 1e15;
-    case 'at'
-        ticks = 1e18;
+        ticks = 1e9;
+        split = 1e6;
+    case {'as', 'at'}
+        ticks = 1e9;
+        split = 1e9;
     otherwise
-        error('Not yet implemented.');
+        error('matspace:time:BadUnits', 'Unexpected units of "%s".', units);
 end
 
+if scale ~= 1
+    % count the number of whole units, as convertTo would round to the nearest second
+    date_time = dateshift(date_time, 'start', 'second');
+end
 out = convertTo(date_time, 'epochtime', Epoch='1970-01-01', TicksPerSecond=ticks);
+if scale ~= 1
+    out = idivide(out, int64(scale), 'floor');
+elseif split ~= 1
+    if any(abs(double(out)) >= double(intmax('int64')) / split)
+        error('matspace:time:Overflow', 'The dates are too far from 1970 to be represented in units of "%s".', units);
+    end
+    out = out * split;
+end

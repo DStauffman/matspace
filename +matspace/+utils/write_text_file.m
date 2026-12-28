@@ -20,6 +20,7 @@ function [] = write_text_file(filename, text)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to write an empty file when there are no lines.
 
 % open file for writing
 fid = fopen(filename, 'wt');
@@ -31,7 +32,7 @@ end
 if ischar(text)
     % write out all at once
     fprintf(fid, '%s', text);
-else
+elseif ~isempty(text)
     % if cell or string array, then write line by line
     for i = 1:length(text)-1
         fprintf(fid, '%s\n', text{i});

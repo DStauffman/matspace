@@ -22,14 +22,18 @@ function [] = set_random_seed(is_repeatable,seed,num_cycles,cycle)
 %     cycle         = 1;
 %     matspace.utils.set_random_seed(is_repeatable,seed,num_cycles,cycle);
 %
+% Notes:
+%     1.  Sequences that are not repeatable use a seed based on the current time.
+%
 % Change Log:
 %     1.  Written by David C. Stauffer in Apr 2014.
 %     2.  Added to matspace library in December 2015.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     4.  Updated by David C. Stauffer in December 2026 to use a different seed each time when not repeatable.
 
 if is_repeatable
     rndstr = RandStream.create('mrg32k3a','NumStreams',num_cycles,'StreamIndices',cycle,'Seed',seed(cycle));
 else
-    rndstr = RandStream.create('mrg32k3a','NumStreams',num_cycles,'StreamIndices',cycle);
+    rndstr = RandStream.create('mrg32k3a','NumStreams',num_cycles,'StreamIndices',cycle,'Seed','shuffle');
 end
 RandStream.setGlobalStream(rndstr);

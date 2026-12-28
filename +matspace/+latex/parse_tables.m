@@ -6,7 +6,7 @@ function [tables] = parse_tables(text)
 %     text : Text to parse
 %
 % Output:
-%     tables : struct with information about any table that are found
+%     tables : struct with information about any table that are found, where the name is empty if there is no label
 %
 % Prototype:
 %     style_guide = fullfile(matspace.paths.get_root_dir(), 'docs', 'Style_Guide', 'Style_Guide.tex');
@@ -19,6 +19,7 @@ function [tables] = parse_tables(text)
 % Change Log:
 %     1.  Ported from Python to Matlab by David C. Stauffer in January 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to handle tables without labels.
 
 arguments
     text string {mustBeVector}
@@ -36,6 +37,7 @@ for ix = 1:length(text)
         % start of table
         if strcmp(this_line,'\begin{table}[H]')
             this_start = ix;
+            this_name = '';
             within = true;
         end
     else
@@ -44,7 +46,7 @@ for ix = 1:length(text)
         if ~isempty(temp)
             table_end = strfind(this_line, '}');
             assert(~isempty(table_end));
-            this_name = this_line(temp+length('\label{tab:'):table_end-1);
+            this_name = ['tab:',this_line(temp+length('\label{tab:'):table_end-1)];
             continue
         end
         % end of table
@@ -53,7 +55,7 @@ for ix = 1:length(text)
             within = false;
             this_text = text(this_start:this_final);
             assert(~isfield(tables, this_name));
-            tables(end+1) = struct('name', ['tab:',this_name], 'start', this_start, ...
+            tables(end+1) = struct('name', this_name, 'start', this_start, ...
                 'final', this_final, 'text', this_text); %#ok<AGROW>
         end
     end

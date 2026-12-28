@@ -26,6 +26,7 @@ function [value] = str2num_safer(str)
 % Change Log:
 %     1.  Written by David C. Stauffer in July 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to return NaN for invalid expressions.
 
 % nominal output based on str2double function
 value = str2double(str);
@@ -43,7 +44,12 @@ if isnan(value)
         end
     end
     % do eval if all characters are valid
-    value = eval(str);
+    try
+        value = eval(str);
+    catch
+        % not a valid expression, such as being empty or having a trailing operator
+        value = nan;
+    end
     if isempty(value)
         value = nan;
     end

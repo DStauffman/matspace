@@ -7,6 +7,7 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
     %     Default category names
     %     Numeric categories
     %     Unused category names
+    %     No data
     %     Single lines (as subplots and as separate figures)
 
     properties
@@ -160,6 +161,15 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
             % the unused name still uses up a color
             line = findobj(self.fig_hand, Type='line', DisplayName='Channel 1 C');
             self.verifyEqual(line.Color, self.color_map(3, :), AbsTol=1e-12);
+        end
+
+        function test_no_data(self)
+            text = evalc("fig = matspace.plotting.make_categories_plot('No Data', [], [], [], FigVisible=false);");
+            self.verifyEmpty(fig);
+            self.verifySubstring(text, 'no plot was generated for "No Data"');
+            text = evalc("fig = matspace.plotting.make_categories_plot('No Data', [], [], [], LogLevel=0);");
+            self.verifyEmpty(fig);
+            self.verifyEmpty(text);
         end
 
         function test_single_lines_subplots(self)
