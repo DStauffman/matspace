@@ -6,7 +6,7 @@ function [classification, caveat] = get_classification(classify)
 %     classify : (row) string specifying text to put on plots for classification purposes [char]
 %
 % Output:
-%     classification : (row) string specifying classification to use, from {'U', 'C', 'S', 'TS'} [char]
+%     classification : (row) string specifying classification to use, from {'U', 'C', 'S', 'T'} [char]
 %     caveat ....... : (row) string specifying the extra caveats beyond the main classification [char]
 %
 % Prototype:
@@ -21,9 +21,10 @@ function [classification, caveat] = get_classification(classify)
 % Change Log:
 %     1.  Written by David C. Stauffer in March 2020.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to allow strings.
 
 % check for empty case, default to unclassified
-if isempty(classify)
+if isempty(char(classify))
     % DCS: modify this section if you want a different default on your system (potentially put into a file instead?)
     classification = '';
     caveat         = '';
@@ -31,6 +32,7 @@ if isempty(classify)
 end
 
 % get the classification based solely on the first letter and check that it is valid
+classify       = char(classify);
 classification = classify(1);
 assert(any(strcmp(classification, {'U', 'C', 'S', 'T'})), 'Unexpected classification of "%s" found', classification);
 

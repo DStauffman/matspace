@@ -7,7 +7,7 @@ function [start_date_str] = get_start_date(date)
 %     is empty it returns an empty string.
 %
 % Input:
-%     date           :  (1x6) date vector [year month day hr min sec]
+%     date           :  (1x6) date vector [year month day hr min sec], or (scalar) datetime
 %
 % Output:
 %     start_date_str :  (row) string with leading white space and 't(0)='
@@ -34,6 +34,7 @@ function [start_date_str] = get_start_date(date)
 %     2.  Updated for PGPR 1010 by Matt Beck, June 2009.
 %     3.  Incorporated by David C. Stauffer into matspace in December 2018.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in December 2026 to convert dates with time zones to UTC.
 
 % build date string
 if isempty(date)
@@ -44,6 +45,10 @@ elseif isdatetime(date)
         % return an empty string if a NaT is encountered
         start_date_str = '';
     else
+        if ~isempty(date.TimeZone)
+            % the label always says that it is Zulu time
+            date.TimeZone = 'UTC';
+        end
         start_date_str = ['  t(0) = ',char(date, 'dd-MMM-yyyy HH:mm:ss'), ' Z'];
     end
 else

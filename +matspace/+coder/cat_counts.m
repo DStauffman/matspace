@@ -7,7 +7,7 @@ function [n] = cat_counts(x, cats)  %#codegen
 %     cats  : (1xM) array of category values [num]
 %
 % Output:
-%     n     : (M-1x1) array of counts of the values in the bins [num]
+%     n     : (Mx1) array of counts of the values in each category [num]
 %
 % Prototype:
 %     x    = [1 2 3 1 1 4 8 3];

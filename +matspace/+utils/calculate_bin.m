@@ -7,7 +7,7 @@ function [bin] = calculate_bin(num, dist)
 %     dist : (1xN) distributions of probabilities for each bin, should sum to 1 [num]
 %
 % Output:
-%     bin : (1xnum) Bins, from 1 to length(dist) that each random draw went into [num]
+%     bin : (numx1) Bins, from 1 to length(dist) that each random draw went into [num]
 %
 % Prototype:
 %     num  = 10;
