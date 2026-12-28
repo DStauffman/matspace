@@ -73,8 +73,9 @@ classdef test_zoom_ylim < matlab.unittest.TestCase
         end
 
         function test_no_pad(self)
-            matspace.plotting.disp_xlimits(self.fig, XMin=self.t_start, XMax=self.t_final);
+            % get the original limits first, as MATLAB may also rescale Y when the X limits change
             old_ylims = ylim(self.ax);
+            matspace.plotting.disp_xlimits(self.fig, XMin=self.t_start, XMax=self.t_final);
             matspace.plotting.zoom_ylim(self.ax, self.time, self.data, TStart=self.t_start, TFinal=self.t_final, Pad=0);
             new_ylims = ylim(self.ax);
             self.verifyGreaterThan(old_ylims(2), new_ylims(2));

@@ -36,8 +36,7 @@ classdef test_dms2d < matlab.unittest.TestCase
 
         function test_negative(self)
             out = matspace.units.dms2d([-38; 27; 15]);
-            self.assumeEqual(out, -38.4541666666666666, ...
-                'Known difference from Python, the minutes and seconds are always added.', AbsTol=1e-11);
+            self.verifyEqual(out, -38.4541666666666666, AbsTol=1e-14);
         end
 
         function test_small(self)
@@ -47,7 +46,7 @@ classdef test_dms2d < matlab.unittest.TestCase
 
         function test_small_negative(self)
             out = matspace.units.dms2d([-0; 15; 0]);
-            self.assumeEqual(out, -0.25, 'Known difference from Python, negative zero degrees is ignored.', AbsTol=1e-11);
+            self.verifyEqual(out, -0.25, AbsTol=1e-14);
         end
 
         function test_bad_size(self)

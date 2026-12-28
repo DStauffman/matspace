@@ -18,10 +18,16 @@ function [prob] = rate_to_prob(rate, time)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2016.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated in December 2026 to error for negative rates.
 
 arguments
     rate double
     time double = 1
+end
+
+% check ranges
+if any(rate < 0, 'all')
+    error('matspace:stats:BadRate', 'Rate must be >= 0.');
 end
 
 % calculate probability

@@ -31,8 +31,7 @@ classdef test_annual_rate_to_monthly_probability < matlab.unittest.TestCase  %#o
         end
 
         function test_lt_zero(self)
-            self.assumeError(@() matspace.stats.annual_rate_to_monthly_probability([0 0.5 -1]), ?MException, ...
-                'Known difference from Python, inputs less than zero are not checked.');
+            self.verifyError(@() matspace.stats.annual_rate_to_monthly_probability([0 0.5 -1]), 'matspace:stats:BadRate');
         end
 
         function test_infinity(self)
@@ -46,6 +45,11 @@ classdef test_annual_rate_to_monthly_probability < matlab.unittest.TestCase  %#o
 
         function test_alias(self)
             self.verifyEqual(matspace.stats.ar2mp(self.y), self.x, AbsTol=1e-12);
+        end
+
+        function test_nan(self)
+            out = matspace.stats.annual_rate_to_monthly_probability([0 nan]);
+            self.verifyEqual(out, [0 nan]);
         end
     end
 end

@@ -13,6 +13,10 @@ classdef test_read_bit_stream < matlab.unittest.TestCase  %#ok<*PROP>
 
     methods (TestMethodSetup)
         function initialize(self)
+            % the function uses disp, so the results depend on the display format
+            old_format = format;
+            self.addTeardown(@() format(old_format));
+            format('long', 'g');
             self.data = [0 0 0 3, 255 255 255 253, 63 248 0 0 0 0 0 0]; % big endian uint32([3, 2^32-3]) and 1.5
         end
     end

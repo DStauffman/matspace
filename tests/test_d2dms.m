@@ -4,7 +4,8 @@ classdef test_d2dms < matlab.unittest.TestCase
 %     Scalar usage
 %     Nominal
 %     Negative
-%     Small
+%     Small (and negative)
+%     Round trip
 %     Bad size
 
     properties
@@ -36,13 +37,24 @@ classdef test_d2dms < matlab.unittest.TestCase
 
         function test_negative(self)
             out = matspace.units.d2dms(-38.4541666666666666);
-            self.assumeEqual(out, [-38; 27; 15], ...
-                'Known difference from Python, negative angles are rounded down to [-39; 32; 45].', AbsTol=1e-10);
+            self.verifyEqual(out, [-38; 27; 15], AbsTol=1e-10);
         end
 
         function test_small(self)
             out = matspace.units.d2dms(0.25);
             self.verifyEqual(out, [0; 15; 0], AbsTol=1e-10);
+        end
+
+        function test_small_negative(self)
+            out = matspace.units.d2dms(-0.25);
+            self.verifyEqual(out, [0; 15; 0], AbsTol=1e-10);
+            self.verifyEqual(1 / out(1), -inf); % should be negative zero
+        end
+
+        function test_round_trip(self)
+            angles = [-self.deg, self.deg, -0.75, -1, -0.001, 0.001];
+            out = matspace.units.dms2d(matspace.units.d2dms(angles));
+            self.verifyEqual(out, angles, AbsTol=1e-12);
         end
 
         function test_bad_size(self)

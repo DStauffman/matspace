@@ -20,10 +20,19 @@ function [rate] = prob_to_rate(prob, time)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2016.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated in December 2026 to error for probabilities that are not from 0 to 1.
 
 arguments
     prob double
     time double = 1
+end
+
+% check ranges
+if any(prob < 0, 'all')
+    error('matspace:stats:BadProbability', 'Probability must be >= 0.');
+end
+if any(prob > 1, 'all')
+    error('matspace:stats:BadProbability', 'Probability must be <= 1.');
 end
 
 % calculate rate

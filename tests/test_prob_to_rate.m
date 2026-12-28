@@ -33,18 +33,21 @@ classdef test_prob_to_rate < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_lt_zero(self)
-            self.assumeError(@() matspace.stats.prob_to_rate([0 0.5 -1]), ?MException, ...
-                'Known difference from Python, inputs less than zero are not checked.');
+            self.verifyError(@() matspace.stats.prob_to_rate([0 0.5 -1]), 'matspace:stats:BadProbability');
         end
 
         function test_gt_one(self)
-            self.assumeError(@() matspace.stats.prob_to_rate([0 0.5 1.5]), ?MException, ...
-                'Known difference from Python, probabilities greater than one are not checked.');
+            self.verifyError(@() matspace.stats.prob_to_rate([0 0.5 1.5]), 'matspace:stats:BadProbability');
         end
 
         function test_circular(self)
             rate = matspace.stats.prob_to_rate(self.prob, self.time);
             self.verifyEqual(matspace.stats.rate_to_prob(rate, self.time), self.prob, AbsTol=1e-12);
+        end
+
+        function test_nan(self)
+            out = matspace.stats.prob_to_rate([0 nan]);
+            self.verifyEqual(out, [0 nan]);
         end
     end
 end

@@ -32,8 +32,7 @@ classdef test_rate_to_prob < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_lt_zero(self)
-            self.assumeError(@() matspace.stats.rate_to_prob([0 0.5 -1]), ?MException, ...
-                'Known difference from Python, inputs less than zero are not checked.');
+            self.verifyError(@() matspace.stats.rate_to_prob([0 0.5 -1]), 'matspace:stats:BadRate');
         end
 
         function test_infinity(self)
@@ -43,6 +42,11 @@ classdef test_rate_to_prob < matlab.unittest.TestCase  %#ok<*PROP>
         function test_circular(self)
             prob = matspace.stats.rate_to_prob(self.rate, self.time);
             self.verifyEqual(matspace.stats.prob_to_rate(prob, self.time), self.rate, RelTol=1e-10);
+        end
+
+        function test_nan(self)
+            out = matspace.stats.rate_to_prob([0 nan]);
+            self.verifyEqual(out, [0 nan]);
         end
     end
 end

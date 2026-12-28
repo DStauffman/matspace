@@ -34,13 +34,11 @@ classdef test_convert_monthly_to_annual_probability < matlab.unittest.TestCase  
         end
 
         function test_lt_zero(self)
-            self.assumeError(@() matspace.stats.convert_monthly_to_annual_probability([0 0.5 -1]), ?MException, ...
-                'Known difference from Python, inputs less than zero are not checked.');
+            self.verifyError(@() matspace.stats.convert_monthly_to_annual_probability([0 0.5 -1]), 'matspace:stats:BadProbability');
         end
 
         function test_gt_one(self)
-            self.assumeError(@() matspace.stats.convert_monthly_to_annual_probability([0 0.5 1.5]), ?MException, ...
-                'Known difference from Python, probabilities greater than one are not checked.');
+            self.verifyError(@() matspace.stats.convert_monthly_to_annual_probability([0 0.5 1.5]), 'matspace:stats:BadProbability');
         end
 
         function test_circular(self)
@@ -50,6 +48,11 @@ classdef test_convert_monthly_to_annual_probability < matlab.unittest.TestCase  
 
         function test_alias(self)
             self.verifyEqual(matspace.stats.cm2ap(self.x), self.y, AbsTol=1e-12);
+        end
+
+        function test_nan(self)
+            out = matspace.stats.convert_monthly_to_annual_probability([0 nan]);
+            self.verifyEqual(out, [0 nan]);
         end
     end
 end

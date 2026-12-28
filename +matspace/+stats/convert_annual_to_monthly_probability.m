@@ -17,9 +17,18 @@ function [monthly] = convert_annual_to_monthly_probability(annual)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2016.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated in December 2026 to error for probabilities that are not from 0 to 1.
 
 arguments
     annual double
+end
+
+% check ranges
+if any(annual < 0, 'all')
+    error('matspace:stats:BadProbability', 'Probability must be >= 0.');
+end
+if any(annual > 1, 'all')
+    error('matspace:stats:BadProbability', 'Probability must be <= 1.');
 end
 
 % hard-coded values
