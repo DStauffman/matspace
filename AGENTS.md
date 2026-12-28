@@ -56,6 +56,8 @@ tests keep figures hidden (`opts.show_plot = false` or `FigVisible=false`) and c
 - One public function per file, `snake_case`, called by its full package name or through `import`
   statements near the top of the function. Classes are `CamelCase`; constants are `UPPER_CASE`.
 - 4 spaces, no tabs, and lines of about 100 characters (the style guide's limit, not strictly followed).
+- `.m` files do not end with a blank line: the last line of code is the end of the file, with no line break
+  after it. Many editors and tools add one, so check new and edited files.
 - Validate inputs with an `arguments` block. Older code and many plotting functions use `inputParser`
   instead; follow the file you are in.
 - Optional settings are name-value arguments in `CamelCase`, passed as `Name=value`

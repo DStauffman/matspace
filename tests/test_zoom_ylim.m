@@ -33,12 +33,15 @@ classdef test_zoom_ylim < matlab.unittest.TestCase
 
     methods (Test)
         function test_nominal(self)
-            matspace.plotting.disp_xlimits(self.fig, XMin=self.t_start, XMax=self.t_final);
+            % get the original limits first, as MATLAB may also rescale Y when the X limits change
             old_ylims = ylim(self.ax);
+            matspace.plotting.disp_xlimits(self.fig, XMin=self.t_start, XMax=self.t_final);
             matspace.plotting.zoom_ylim(self.ax, self.time, self.data, TStart=self.t_start, TFinal=self.t_final);
             new_ylims = ylim(self.ax);
             self.verifyGreaterThan(old_ylims(2), new_ylims(2));
             self.verifyLessThan(old_ylims(1), new_ylims(1));
+            % data is from 9 to 25, plus 10% padding
+            self.verifyEqual(new_ylims, [7.4, 26.6], AbsTol=1e-4);
         end
 
         function test_no_zoom_out(self)

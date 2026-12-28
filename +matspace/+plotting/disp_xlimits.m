@@ -6,9 +6,9 @@ function [] = disp_xlimits(fig_or_axis, kwargs)
 % fig_or_axis : matlpotlib.pyplot.Axes or matplotlib.pyplot.Figure or list of them
 %     List of figures/axes to process
 % xmin : scalar
-%     Minimum X value
+%     Minimum X value, numeric or datetime to match the axis, otherwise it is ignored
 % xmax : scalar
-%     Maximum X value
+%     Maximum X value, numeric or datetime to match the axis, otherwise it is ignored
 %
 % Prototype:
 %     fig = figure(Name='Figure Title');
@@ -28,6 +28,7 @@ function [] = disp_xlimits(fig_or_axis, kwargs)
 %     1.  Written by David C. Stauffer in August 2015.
 %     2.  Modified by David C. Stauffer in May 2020 to come out of setup_plots and into lower level
 %         routines.
+%     3.  Updated in December 2026 to apply numeric limits, and not just datetimes.
 
 arguments
     fig_or_axis
@@ -43,7 +44,7 @@ for i = 1:length(fig_or_axis)
     this = fig_or_axis(i);
     if isa(this, 'matlab.ui.Figure')
         axes = findall(this, 'type', 'axes');
-        ax = [ax, axes]; %#ok<AGROW>
+        ax = [ax, axes(:)']; %#ok<AGROW>
     elseif isa(this, 'matlab.graphics.axis.Axes')
         ax(end + 1) = this; %#ok<AGROW>
     else
@@ -58,23 +59,19 @@ for i = 1:length(ax)
     xlims = xlim(this_axis);
     old_xmin = xlims(1);
     old_xmax = xlims(2);
-    % set the new limits
-    if ~isinf(xmin) && (isdatetime(xmin) && ~isnat(xmin))
+    % set the new limits, ignoring any that aren't finite or can't be compared to this axis
+    new_xmin = old_xmin;
+    new_xmax = old_xmax;
+    if isfinite(xmin) && isdatetime(xmin) == isdatetime(old_xmin)
         new_xmin = max([xmin, old_xmin]);
-    else
-        new_xmin = old_xmin;
     end
-    if ~isinf(xmax) && (isdatetime(xmax) && ~isnat(xmax))
+    if isfinite(xmax) && isdatetime(xmax) == isdatetime(old_xmax)
         new_xmax = min([xmax, old_xmax]);
-    else
-        new_xmax = old_xmax;
     end
-    % check for bad conditions
-    if isinf(new_xmin) || (isnumeric(new_xmin) && isnan(new_xmin)) || (isdatetime(new_xmin) && isnat(new_xmin))
-        new_xmin = old_xmin;
-    end
-    if isinf(new_xmax) || (isnumeric(new_xmax) && isnan(new_xmax)) || (isdatetime(new_xmax) && isnat(new_xmax))
-        new_xmax = old_xmax;
+    % check for limits that don't overlap with this axis
+    if new_xmin >= new_xmax
+        warning('matspace:badDispLimits', 'The display limits do not overlap with the plot, so they were not used.');
+        continue
     end
     % modify xlimits (if any changes)
     if old_xmin ~= new_xmin || old_xmax ~= new_xmax
