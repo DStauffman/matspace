@@ -1,66 +1,40 @@
 function [fig] = plot_histogram(description, data, bins, varargin)
 
-% Creates a histogram plot of the given data and bins.
+% PLOT_HISTOGRAM  creates a histogram plot of the given data and bins.
 %
 % Input:
-% description : str
-%     Name to label on the plots
-% data : (N, ) ndarray
-%     data to bin into buckets
-% bins : (A, ) ndarray
-%     boundaries of the bins to use for the histogram
-% counts : (A, ) ndarray, optional
-%     If specified, use this already processed counts instead of data
-% Opts : class Opts, optional
-%     plotting options
-% Color : str or RGB or RGBA code, optional
-%     Name of color to use
-% XLabel : str, optional
-%     Name to put on x-axis
-% YLabel : str, optional
-%     Name to put on y-axis
-% SecondYLabel : str, optional
-%     Name to put on second y-axis
-% XLim : tuple[float, float], optional
-%     X-limits to override those calculated automatically
-% Units : str, optional
-%     Units to label on the x-axis
-% Formatter : str, optional
-%     Formatter to use in the legend for CDF calculations
-% NormalizeSpacing : bool, optional, default is False
-%     Whether to normalize all the bins to the same horizontal size
-% UseExactCounts : bool, optional, default is False
-%     Whether to bin things based only on exactly equal values
-% ShowCdf : bool, optional, default is False
-%     Whether to draw the CDF result
-% CdfX : scalar or (B, ) ndarray
-%     X values to draw lines at CDF
-% CdfY : scalar or (C, ) ndarray
-%     Y values to draw lines at CDF
-% CdfColormap : str or matplotlib.colors.Colormap, optional
-%     Colors/colormap to use for CDF lines
-% CdfSameAxis : bool, optional, default is False
-%     Whether to use the same axis for the CDF, or to create a secondary one
-% CdfRoundToBin : bool, optional, default is False
-%     Whether to round the CDF crossings to bin edges
-% FigAx : (fig, ax) tuple, optional
-%     Figure and axis to use, otherwise create new ones
-% SkipSetupPlots : bool, optional, default is False
-%     Whether to skip the setup_plots step, in case you are manually adding to an existing axis
-% CaseName : str, optional
-%     Name of the case, overrides the value in Opts
-% SavePlot : bool, optional
-%     True/false flag to save the plot, overrides the value in Opts
-% SavePath : str, optional
-%     Folder to save the plot to, overrides the value in Opts
-% Classify : str, optional
-%     Classification to put on the plot, overrides the value in Opts
-% **kwargs : dict
-%     Additional plotting arguments to override Opts, from {"legend_loc"}
+%     description : (row) text to put on the plot titles [char]
+%     data ...... : (1xN) data to put into the bins, must be empty if using Counts [num]
+%     bins ...... : (1xA) boundaries of the bins [num]
+%     varargin .. : (char, value) pairs for other options, from:
+%         Counts ......... : (1xB) already processed counts to use instead of data [num]
+%         Opts ........... : (class) plotting options, see Opts.m for more information
+%         Color .......... : (row) color of the bars, default is '#1f77b4' [char]
+%         XLabel ......... : (row) label for the X axis, default is 'Data' [char]
+%         YLabel ......... : (row) label for the Y axis, default is 'Number' [char]
+%         SecondYLabel ... : (row) label for the second Y axis, default is 'Distribution [%]' [char]
+%         XLim ........... : (1x2) limits for the X axis, default is automatic [num]
+%         Units .......... : (row) units to put on the X axis [char]
+%         Formatter ...... : (row) format for the CDF values in the legend, default is '%.3g' [char]
+%         NormalizeSpacing : (scalar) true/false flag to draw all the bins with the same width, default is false [bool]
+%         UseExactCounts . : (scalar) true/false flag to only count values that exactly equal the bins, default is false [bool]
+%         ShowCdf ........ : (scalar) true/false flag to draw the cumulative distribution (CDF), default is false [bool]
+%         CdfX ........... : (1xC) X values at which to draw lines on the CDF [num]
+%         CdfY ........... : (1xD) CDF values at which to draw lines, from 0 to 1 [num]
+%         CdfColormap .... : (row), (Nx3) or ColorMap class with the colors for the CDF lines [char or num]
+%         CdfSameAxis .... : (scalar) true/false flag to draw the CDF on the same axes, default is false [bool]
+%         CdfRoundToBin .. : (scalar) true/false flag to round the CDF to the bin edges, default is false [bool]
+%         FigAx .......... : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
+%         SkipSetupPlots . : (scalar) true/false flag to skip the setup_plots step, default is false [bool]
+%         LegendLoc ...... : (row) location of the legend, default is from Opts [char]
+%         FigVisible ..... : (scalar) true/false flag to show the figure, default is from Opts [bool]
+%         CaseName ....... : (row) name of the case, overrides Opts [char]
+%         SavePlot ....... : (scalar) true/false flag to save the plot, overrides Opts [bool]
+%         SavePath ....... : (row) folder to save the plot to, overrides Opts [char]
+%         Classify ....... : (row) classification to put on the plot, overrides Opts [char]
 %
 % Output:
-% fig : class matplotlib.figure.Figure
-%     Figure handle
+%     fig : (scalar) figure handle
 %
 % Prototype:
 %     description = 'Histogram';

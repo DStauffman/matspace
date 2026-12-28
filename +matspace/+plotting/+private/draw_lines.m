@@ -1,6 +1,40 @@
 function [line] = draw_lines(datashaders, this_time, this_data, plot_func, this_axes, kwargs)
 
-% Draws the actual plotting lines and markers, with options for datashader.
+% DRAW_LINES  draws the lines and markers for one channel of data.
+%
+% Input:
+%     datashaders ... : (any) currently unused
+%     this_time ..... : (1xN) time points [num or datetime]
+%     this_data ..... : (1xN) data points [num]
+%     plot_func ..... : (function handle) function to plot with, such as plot_linear or plot_zoh
+%     this_axes ..... : (scalar) axes handle
+%     Symbol ........ : (row) line and marker style, such as '.-' [char]
+%     MarkerSize .... : (scalar) size of the markers [num]
+%     Color ......... : (1x3) RGB color of the line [num]
+%     Label ......... : (row) name of the line for the legend [char]
+%     ZOrder ........ : (scalar) currently unused
+%     MarkerFaceColor : |opt| (row) or (1x3) color to fill the markers with, default is "none" [char or num]
+%     UseDatashader . : |opt| (scalar) true/false flag for datashader, which is not yet implemented, default is false [bool]
+%     DatashaderPts . : |opt| (scalar) number of points above which datashader applies, default is 2000 [num]
+%
+% Output:
+%     line : (1xN) line handles
+%
+% Prototype:
+%     fig = figure(Visible='off');
+%     ax = axes(fig);
+%     line = matspace.plotting.private.draw_lines([], 0:10, rand(1, 11), @matspace.plotting.private.plot_linear, ax, ...
+%         Symbol='.-', MarkerSize=4, Color=[0 0 1], Label='Data', ZOrder=5);
+%     assert(isscalar(line));
+%
+%     % Close plot
+%     close(fig);
+%
+% See Also:
+%     matspace.plotting.private.plot_linear, matspace.plotting.private.plot_zoh
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     datashaders %#ok<INUSA>

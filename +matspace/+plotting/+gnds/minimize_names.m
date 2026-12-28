@@ -1,13 +1,13 @@
 function [combined_name] = minimize_names(names, kwargs)
 
-% Combine the unique characters in a name to make them simpler.
+% MINIMIZE_NAMES  combines the unique parts of similar names to make a simpler one.
 %
 % Input:
-%     names : (1, :) string array of name fields to be combined
-%     Sep   : (1, 1) str, optional, default is ","; String to combine between the shortened names
+%     names : (1xN) names to be combined [string]
+%     Sep . : |opt| (scalar) text to put between the shortened names, default is "," [string]
 %
 % Output:
-%     combined_name : (1, 1) string; Combined string of shortened names
+%     combined_name : (scalar) combined name [string]
 %
 % Prototype:
 %     names = ["Gyro Bias 1", "Gyro Bias 2", "Gyro Bias 3"];

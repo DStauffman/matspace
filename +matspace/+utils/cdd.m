@@ -1,12 +1,12 @@
 function [folder] = cdd(name)
 
-% CD to path containing the specified mfile, model or directory
+% CDD  changes to the folder containing the specified file, model or folder.
 %
 % Input:
-%     name : |opt| Name of file to find [char]
+%     name : |opt| (row) name of the file to find, default is the active file in the editor [char]
 %
 % Output:
-%     folder : (str) Location where the file was found, empty if not found.
+%     folder : (row) location where the file was found, empty if not found [char]
 %
 % Prototype:
 %     % switches to location of currently active file

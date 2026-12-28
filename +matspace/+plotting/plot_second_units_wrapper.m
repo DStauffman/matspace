@@ -1,19 +1,13 @@
 function [] = plot_second_units_wrapper(ax, second_units)
 
-% Wrapper to plot_second_yunits that allows numeric or dict options.
+% PLOT_SECOND_UNITS_WRAPPER  plots a second Y axis from a scale factor, or a label and scale factor.
 %
 % Input:
-%     ax : Figure axes
-%     second_units : string, double or {char, double}
-%         Scale factor to apply, or dict with key for label and value for factor
+%     ax ......... : (scalar) axes handle
+%     second_units : (scalar) scale factor, or {label, factor} for the second Y axis [num or cell]
 %
-% Returns:
-%     None
-%
-% Notes:
-%     1.  If second_units is just a number, then no units are displayed, but if a key and value,
-%         then if it has brakets, replace the entire label, otherwise only replace what is in the
-%         old label within the brackets
+% Output:
+%     (None)
 %
 % Prototype:
 %     description = "Values over time";
@@ -27,6 +21,11 @@ function [] = plot_second_units_wrapper(ax, second_units)
 %     matspace.plotting.plot_second_units_wrapper(ax, second_units);
 %
 %     close(fig);
+%
+% Notes:
+%     1.  If second_units is just a number, then no units are displayed, but if a key and value,
+%         then if it has brackets, replace the entire label, otherwise only replace what is in the
+%         old label within the brackets
 %
 % Change Log:
 %     1.  Translate from Python by David C. Stauffer in January 2026.

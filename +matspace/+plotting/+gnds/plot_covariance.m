@@ -1,30 +1,24 @@
 function [fig_hand, err] = plot_covariance(kf1, kf2, varargin)
 
-% Plots the Kalman Filter square root diagonal variance value.
-% 
+% PLOT_COVARIANCE  plots the Kalman filter square root diagonal variance values.
+%
 % Input:
-% kf1 : class Kf
-%     Kalman filter output
-% kf2 : class Kf, optional
-%     Second filter output for potential comparison
-% truth : class Kf, optional
-%     Third filter output that is considered truth
-% opts : class Opts, optional
-%     Plotting options
-% skip_setup_plots : bool, optional, default is False
-%     Whether to skip the setup_plots step
-% groups : iterable of ints
-%     How to group plots based on state numbers
-% fields : dict[str, str], optional
-%     Fields to plot, default is covar and Covariance
-% **kwargs : dict
-%     Additional keyword arguments to override plotting options or pass to lower level plot function
+%     kf1 .... : (struct) Kalman filter output, with fields name, time, covar and active, may be empty
+%     kf2 .... : (struct) second filter output for potential comparison, may be empty
+%     varargin : (char, value) pairs for other options, from:
+%         Opts ......... : (class) plotting options, see Opts.m for more information
+%         Truth ........ : (struct) filter output that is considered truth, not yet implemented
+%         SkipSetupPlots : (scalar) true/false flag to skip the setup_plots step, default is false [bool]
+%         Groups ....... : (1xN) cell array of the state numbers to put on each plot, default is one plot per state
+%         Fields ....... : (dictionary) fields to plot and their descriptions, default is covar and Covariance
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
+%         NameOne ...... : (row) name for the first filter, default is from kf1, then from Opts [char]
+%         NameTwo ...... : (row) name for the second filter, default is from kf2, then from Opts [char]
+%         Any additional arguments override the values in Opts or are passed to make_difference_plot
 %
 % Output:
-% fig_hand : list of class matplotlib.figure.Figure
-%     Figure handles
-% err : dict
-%     Numerical outputs of comparison
+%     fig_hand : (1xN) figure handles
+%     err .... : (struct) dictionary for each field, with the numerical outputs of the comparison for each group
 %
 % Prototype:
 %     num_points = 11;
@@ -46,9 +40,9 @@ function [fig_hand, err] = plot_covariance(kf1, kf2, varargin)
 %     opts.case_name = 'test_plot';
 %     opts.sub_plots = true;
 %     groups = {1:3, 4:4:32};
-% 
+%
 %     fig_hand = matspace.plotting.gnds.plot_covariance(kf1, kf2, Opts=opts, Groups=groups);
-% 
+%
 %     % Close plots
 %     close(fig_hand);
 %

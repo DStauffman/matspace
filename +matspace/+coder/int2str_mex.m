@@ -1,6 +1,6 @@
 function [s] = int2str_mex(n)  %#codegen
 
-% Coder compatible version of int2str.
+% INT2STR_MEX  is a Coder compatible version of int2str.
 %
 % Input:
 %     n : (scalar) integer

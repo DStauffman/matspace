@@ -1,18 +1,14 @@
 function [ignore] = ignore_plot_data(data, ignore_empties, col)
 
-% Determine whether to ignore this data or not.
+% IGNORE_PLOT_DATA  determines whether to ignore the given data when plotting.
 %
-% Inputs:
-% data : (N, M) ndarray
-%     Data to plot or ignore
-% ignore_empties : bool
-%     Whether to potentially ignore empties or not
-% col : int, optional
-%     Column number to look at to determine if ignoring, if not present, look at entire matrix
+% Input:
+%     data ......... : (NxM) data to plot or ignore [num]
+%     ignore_empties : |opt| (scalar) true/false flag to potentially ignore empties, default is false [bool]
+%     col .......... : |opt| (scalar) column to look at, if not given, then use the entire matrix [num]
 %
 % Output:
-% ignore : bool
-%     Whether data is null (all zeros/nans) and should be ignored.
+%     ignore : (scalar) true/false flag for whether the data is empty or all zeros/NaNs, and should be ignored [bool]
 %
 % Prototype:
 %     data = zeros([3, 10]);

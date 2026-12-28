@@ -1,6 +1,26 @@
 function [ix] = build_indices(times, rms_xmin, rms_xmax, kwargs)
 
-% Builds a structure of indices for the given RMS (or mean) start and stop times.
+% BUILD_INDICES  builds a structure of indices for RMS (or mean) calculations on one data set.
+%
+% Input:
+%     times .. : (1xM) cell array of times for each channel
+%     rms_xmin : (scalar) time to start the RMS calculations [num or datetime]
+%     rms_xmax : (scalar) time to end the RMS calculations [num or datetime]
+%     Label .. : |opt| (row) name of the field for the flags, from {'one', 'two'}, default is 'one' [char]
+%
+% Output:
+%     ix : (struct) time limits (pts), and a cell array of flags for the points to use for each channel (one or two)
+%
+% Prototype:
+%     ix = matspace.plotting.private.build_indices({0:10}, 1, 8);
+%     assert(isequal(ix.pts, [1 8]));
+%     assert(nnz(ix.one{1}) == 8);
+%
+% See Also:
+%     matspace.plotting.get_rms_indices, matspace.plotting.private.build_diff_indices
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     times

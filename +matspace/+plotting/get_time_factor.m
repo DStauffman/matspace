@@ -1,12 +1,12 @@
 function [mult] = get_time_factor(unit)
 
-% Gets the time factor for the given unit relative to the base SI unit of "sec".
+% GET_TIME_FACTOR  gets the factor to convert the given time unit to seconds.
 %
 % Input:
-% unit : str, Units to get the multiplying factor for
+%     unit : (row) unit to get the factor for, from {'epoch', 'sec', 'min', 'hr', 'day'} [char]
 %
 % Output:
-% mult : int, Multiplication factor
+%     mult : (scalar) multiplication factor [num]
 %
 % Prototype:
 %     mult = matspace.plotting.get_time_factor('hr');
@@ -35,5 +35,5 @@ switch unit
     case 'day'
         mult = 86400;
     otherwise
-        raise ValueError(f'Unexpected value for "{unit}".')
+        error('matspace:plotting:BadTimeUnit', 'Unexpected value for "%s".', unit);
 end

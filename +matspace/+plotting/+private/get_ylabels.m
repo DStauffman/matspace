@@ -1,6 +1,25 @@
 function [ylabels] = get_ylabels(num_channels, y_label, kwargs)
 
-% Build the list of y-labels.
+% GET_YLABELS  builds the list of Y labels for each channel.
+%
+% Input:
+%     num_channels : (scalar) number of channels [num]
+%     y_label .... : (row) label to use, or cell array of labels, if empty, then build them from the other inputs [char or cell]
+%     Elements ... : (1xM) names of the channels [string]
+%     SingleLines  : (scalar) true/false flag to plot only one channel per axes [bool]
+%     Description  : (row) description of the plot [char]
+%     Units ...... : (row) units of the data [char]
+%
+% Output:
+%     ylabels : (1xM) cell array of labels, where all but the last are empty unless using SingleLines
+%
+% Prototype:
+%     ylabels = matspace.plotting.private.get_ylabels(2, '', Elements=["x", "y"], SingleLines=true, ...
+%         Description='Position', Units='m');
+%     assert(isequal(ylabels, {'x [m]', 'y [m]'}));
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     num_channels (1, 1) double

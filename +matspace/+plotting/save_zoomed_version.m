@@ -1,22 +1,14 @@
 function [] = save_zoomed_version(fig, ax, ylims, kwargs)
 
-% Create and save a zoomed version of the plot to disk.
+% SAVE_ZOOMED_VERSION  zooms the Y axis of a plot, and optionally saves the new version to disk.
 %
 % Input:
-% fig : class matplotlib.figure.Figure
-%     Figure handle
-% ax : class matplotlib.axes.Axes
-%     Axes handle
-% ylims : tuple of 2 floats, optional
-%     New y limits
-% ax2 : class matplotlib.axes.Axes, optional
-%     Secondary axes to also scale
-% use_display : bool, optional, default if True
-%     Whether there is a display to use when modifying the plot
-% title_post : str, optional, default is " (Zoomed)"
-%     String to post-pend to the end of the title
-% opts : class Opts, optional
-%     Additional plotting options, for this giving whether to save, where and what form
+%     fig ...... : (scalar) figure handle
+%     ax ....... : (scalar) axes handle
+%     ylims .... : |opt| (1x2) new Y limits, nothing is done if empty [num]
+%     UseDisplay : |opt| (scalar) true/false flag to add TitlePost to the figure name instead of the title, default is true [bool]
+%     TitlePost  : |opt| (row) text to add to the end of the name or title, default is ' (Zoomed)' [char]
+%     Opts ..... : |opt| (class) plotting options for whether to save the plot, where and as what type, see Opts.m
 %
 % Output:
 %     (None)

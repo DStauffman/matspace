@@ -3,10 +3,40 @@ function [fig] = make_time_plot(description, time, data, varargin)
 % MAKE_TIME_PLOT  plots data versus time.
 %
 % Input:
-%     (TBD)
+%     description : (row) text to put on the plot titles [char]
+%     time ...... : (1xN) time points [num or datetime]
+%     data ...... : (MxN) data points, or cell array of them [num]
+%     varargin .. : (char, value) pairs for other options, from:
+%         Name ......... : (row) name of the data, used in the legend [char]
+%         Elements ..... : (1xM) names of the channels, default is "Channel 1", etc. [string]
+%         Units ........ : (row) units of the data [char]
+%         TimeUnits .... : (row) units of the time vector, or 'datetime' for dates, default is 'sec' [char]
+%         StartDate .... : (row) text to add to the X label for the date of time zero [char]
+%         RmsXmin ...... : (scalar) time to start the RMS calculations, default is -inf [num or datetime]
+%         RmsXmax ...... : (scalar) time to end the RMS calculations, default is inf [num or datetime]
+%         DispXmin ..... : (scalar) minimum time to display, default is -inf [num or datetime]
+%         DispXmax ..... : (scalar) maximum time to display, default is inf [num or datetime]
+%         SingleLines .. : (scalar) true/false flag to plot only one channel per axes [bool]
+%         FigVisible ... : (scalar) true/false flag to show the figure, default is true [bool]
+%         ColorMap ..... : (row), (Nx3) or ColorMap class with the colors to use [char or num]
+%         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS, default is false [bool]
+%         PlotZero ..... : (scalar) true/false flag to always show zero on the Y axis, default is false [bool]
+%         ShowRms ...... : (scalar) true/false flag to show the RMS in the legend, default is true [bool]
+%         LegendLoc .... : (row) location of the legend, or 'none', default is 'Best' [char]
+%         SecondUnits .. : prefix, scale factor or {label, factor} for a second Y axis [char, num or cell]
+%         LegendScale .. : prefix, scale factor or {label, factor} for the legend, default is 'unity' [char, num or cell]
+%         YLabel ....... : (row) label for the Y axis, default is built from the description and units [char]
+%         YLims ........ : (1x2) limits for the Y axis, default is automatic [num]
+%         DataAsRows ... : (scalar) true/false flag for one row (or one column) per channel, default is true [bool]
+%         ExtraPlotter . : (function handle) called with the figure and axes to add more to the plot
+%         UseZoh ....... : (scalar) true/false flag to plot with a zero-order hold, default is false [bool]
+%         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
+%         UseDatashader  : (scalar) true/false flag for datashader, which is not yet implemented [bool]
+%         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
+%         PlotType ..... : (row) type of plot, from {'time', 'scatter'}, default is 'time' [char]
 %
 % Output:
-%     fig_hand .. : (scalar) figure handles [num]
+%     fig : (scalar) figure handle
 %
 % Prototype:
 %     description      = 'Values vs Time';
@@ -49,6 +79,7 @@ function [fig] = make_time_plot(description, time, data, varargin)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated in December 2026 to correct the plot types and plotting single lines.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -113,7 +144,7 @@ addParameter(p, 'UseZoh', false, @fun_is_bool);
 addParameter(p, 'LabelVertLines', false, @fun_is_bool);
 addParameter(p, 'UseDatashader', false, @fun_is_bool);
 addParameter(p, 'FigAx', [], @fun_is_fig_ax);
-addParameter(p, 'PlotType', 'time', @(x) isscalar(x) && any(x == ["plot", "scatter"]));
+addParameter(p, 'PlotType', 'time', @(x) fun_is_text(x) && any(strcmp(x, ["time", "scatter"])));
 % do parse
 parse(p, description, time, data, varargin{:});
 % create some convenient aliases
@@ -206,7 +237,7 @@ assert(~isempty(fig_ax));
 assert(num_channels == 0 || length(fig_ax) == num_channels, 'Expecting a (figure, axes) pair for each channel in data.');
 fig = fig_ax{1}{1};
 if single_lines
-    ax = nans(1, length(fig_ax));
+    ax = gobjects(1, length(fig_ax));
     for i = 1:length(fig_ax)
         ax(i) = fig_ax{i}{2};
     end
@@ -261,7 +292,7 @@ for i = 1:min([length(times), length(datum)])
 end
 
 if single_lines
-    fig.supylabel(description)
+    sgtitle(fig, description);
 end
 
 % plot any extra information through a generic callable
@@ -282,7 +313,7 @@ end
 % add legend at the very end once everything has been done
 if ~strcmpi(legend_loc, 'none')
     for i = 1:length(ax)
-        this_axes = ax(1);
+        this_axes = ax(i);
         legend(this_axes, 'show', Location=legend_loc);
     end
 end

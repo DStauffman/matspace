@@ -1,13 +1,39 @@
 function [fig_hand] = make_bar_plot(description, time, data, varargin)
 
-% Plots a filled bar chart, using methods optimized for larger data sets.
+% MAKE_BAR_PLOT  plots a filled bar chart, using methods optimized for larger data sets.
 %
 % Input:
-% fig : class matplotlib.Figure
-%     figure handle
+%     description : (row) text to put on the plot titles [char]
+%     time ...... : (1xN) time points [num or datetime]
+%     data ...... : (MxN) data points, or cell array of them [num]
+%     varargin .. : (char, value) pairs for other options, from:
+%         Name ......... : (row) name of the data, used in the legend [char]
+%         Elements ..... : (1xM) names of the channels, default is "Channel 1", etc. [string]
+%         Units ........ : (row) units of the data [char]
+%         TimeUnits .... : (row) units of the time vector, or 'datetime' for dates, default is 'sec' [char]
+%         StartDate .... : (row) text to add to the X label for the date of time zero [char]
+%         RmsXmin ...... : (scalar) time to start the RMS calculations, default is -inf [num or datetime]
+%         RmsXmax ...... : (scalar) time to end the RMS calculations, default is inf [num or datetime]
+%         DispXmin ..... : (scalar) minimum time to display, default is -inf [num or datetime]
+%         DispXmax ..... : (scalar) maximum time to display, default is inf [num or datetime]
+%         FigVisible ... : (scalar) true/false flag to show the figure, default is true [bool]
+%         ColorMap ..... : (row), (Nx3) or ColorMap class with the colors to use [char or num]
+%         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS, default is false [bool]
+%         PlotZero ..... : (scalar) true/false flag to always show zero on the Y axis, default is false [bool]
+%         ShowRms ...... : (scalar) true/false flag to show the RMS in the legend, default is true [bool]
+%         IgnoreEmpties  : (scalar) true/false flag to skip data that is all zeros or NaNs, default is false [bool]
+%         LegendLoc .... : (row) location of the legend, or 'none', default is 'Best' [char]
+%         SecondUnits .. : prefix, scale factor or {label, factor} for a second Y axis [char, num or cell]
+%         LegendScale .. : prefix, scale factor or {label, factor} for the legend, default is {'%', 1} [char, num or cell]
+%         YLabel ....... : (row) label for the Y axis, default is built from the description and units [char]
+%         YLims ........ : (1x2) limits for the Y axis, default is automatic [num]
+%         DataAsRows ... : (scalar) true/false flag for one row (or one column) per channel, default is true [bool]
+%         ExtraPlotter . : (function handle) called with the figure and axes to add more to the plot
+%         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
+%         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
 %
 % Output:
-% fig_hand : figure handle
+%     fig_hand : (scalar) figure handle
 %
 % Prototype:
 %     description      = 'Test vs Time';
@@ -49,6 +75,7 @@ function [fig_hand] = make_bar_plot(description, time, data, varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in March 2021.
 %     2.  Translated in Matlab by David C. Stauffer in January 2026.
+%     3.  Updated in December 2026 to use the legend scale option.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -98,7 +125,7 @@ addParameter(p, 'ShowRms', true, @fun_is_bool);
 addParameter(p, 'IgnoreEmpties', false, @fun_is_bool);
 addParameter(p, 'LegendLoc', 'Best', @fun_is_text);
 addParameter(p, 'SecondUnits', nan, @fun_is_2nd_units);
-addParameter(p, 'LegendScale', 'unity', @fun_is_2nd_units);
+addParameter(p, 'LegendScale', {'%', 1.0}, @fun_is_2nd_units);
 addParameter(p, 'YLabel', '', @fun_is_text);
 addParameter(p, 'YLims', [], @fun_is_lim);
 addParameter(p, 'DataAsRows', true, @fun_is_bool);
@@ -124,7 +151,7 @@ show_rms         = p.Results.ShowRms;
 ignore_empties   = p.Results.IgnoreEmpties;
 legend_loc       = p.Results.LegendLoc;
 second_units     = p.Results.SecondUnits;
-% legend_scale     = p.Results.LegendScale;
+legend_scale     = p.Results.LegendScale;
 y_label          = p.Results.YLabel;
 ylims            = p.Results.YLims;
 data_as_rows     = p.Results.DataAsRows;
@@ -134,9 +161,8 @@ fig_ax           = p.Results.FigAx;
 fig_visible      = ifelse(p.Results.FigVisible, 'on', 'off');
 
 % hard-coded values
-return_err   = nargout > 1;  % TODO: remove this restriction
-legend_scale = {'%', 1.0};
-leg_format   = '%1.3f';
+return_err = nargout > 1;  % TODO: remove this restriction
+leg_format = '%1.3f';
 
 % check for valid data
 if ignore_plot_data(data, ignore_empties)

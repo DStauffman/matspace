@@ -2,50 +2,50 @@ function [fig_hand] = plot_time_history(description, time, data, varargin)
 
 % PLOT_TIME_HISTORY  plots multiple metrics over time.
 %
-%
 % Input:
-%     description : (char) text to put on the plot titles, default is empty string
-%     time ...... : (1xN) time points [years]
-%     data ...... : (MxN) data points [num]
+%     description : (row) text to put on the plot titles [char]
+%     time ...... : (1xN) time points [num or datetime]
+%     data ...... : (MxN) data points, or cell array of them [num]
 %     varargin .. : (char, value) pairs for other options, from:
-%         Opts ......... : (char) (class) optional plotting commands, see Opts.m for more information
-%         IgnoreEmpties  :
-%         SkipSetupPlots :
-%         CaseName ..... :
-%         SavePlot ..... :
-%         SavePath ..... :
-%         Classify ..... :
-%     additional arguments from make_time_plot:
-%         Name
-%         Elements
-%         Units
-%         TimeUnits
-%         StartDate
-%         RmsXmin
-%         RmsXmax
-%         DispXmin
-%         DispXmax
-%         SingleLines
-%         FigVisible
-%         ColorMap
-%         UseMean
-%         PlotZero
-%         ShowRms
-%         LegendLoc
-%         SecondUnits
-%         LegendScale
-%         YLabel
-%         YLims
-%         DataAsRows
-%         ExtraPlotter
-%         UseZoh
-%         LabelVertLines
-%         UseDatashader
-%         FigAx
-%         PlotType
+%         Opts ......... : (class) plotting options, see Opts.m for more information
+%         IgnoreEmpties  : (scalar) true/false flag to skip data that is all zeros or NaNs, default is false [bool]
+%         SkipSetupPlots : (scalar) true/false flag to skip the setup_plots step, default is false [bool]
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
+%         CaseName ..... : (row) name of the case, overrides Opts [char]
+%         SavePlot ..... : (scalar) true/false flag to save the plot, overrides Opts [bool]
+%         SavePath ..... : (row) folder to save the plot to, overrides Opts [char]
+%         Classify ..... : (row) classification to put on the plot, overrides Opts [char]
+%     additional arguments for make_time_plot, where many of the defaults come from Opts:
+%         Name ......... : (row) name of the data, used in the legend [char]
+%         Elements ..... : (1xM) names of the channels [string]
+%         Units ........ : (row) units of the data [char]
+%         TimeUnits .... : (row) units of the time vector, or 'datetime' for dates [char]
+%         StartDate .... : (row) text to add to the X label for the date of time zero [char]
+%         RmsXmin ...... : (scalar) time to start the RMS calculations [num or datetime]
+%         RmsXmax ...... : (scalar) time to end the RMS calculations [num or datetime]
+%         DispXmin ..... : (scalar) minimum time to display [num or datetime]
+%         DispXmax ..... : (scalar) maximum time to display [num or datetime]
+%         SingleLines .. : (scalar) true/false flag to plot only one channel per axes [bool]
+%         FigVisible ... : (scalar) true/false flag to show the figure [bool]
+%         ColorMap ..... : (row), (Nx3) or ColorMap class with the colors to use [char or num]
+%         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS [bool]
+%         PlotZero ..... : (scalar) true/false flag to always show zero on the Y axis [bool]
+%         ShowRms ...... : (scalar) true/false flag to show the RMS in the legend [bool]
+%         LegendLoc .... : (row) location of the legend, or 'none' [char]
+%         SecondUnits .. : prefix, scale factor or {label, factor} for a second Y axis [char, num or cell]
+%         LegendScale .. : prefix, scale factor or {label, factor} for the legend [char, num or cell]
+%         YLabel ....... : (row) label for the Y axis [char]
+%         YLims ........ : (1x2) limits for the Y axis [num]
+%         DataAsRows ... : (scalar) true/false flag for one row (or one column) per channel [bool]
+%         ExtraPlotter . : (function handle) called with the figure and axes to add more to the plot
+%         UseZoh ....... : (scalar) true/false flag to plot with a zero-order hold [bool]
+%         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
+%         UseDatashader  : (scalar) true/false flag for datashader, which is not yet implemented [bool]
+%         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on
+%         PlotType ..... : (row) type of plot, from {'time', 'scatter'} [char]
 %
 % Output:
-%     fig_hand .. : (scalar) figure handles [num]
+%     fig_hand : (scalar) figure handle
 %
 % Prototype:
 %     description = 'Random Data';

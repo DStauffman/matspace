@@ -3,20 +3,22 @@ function [data] = load_hdf5(filename, base)
 % LOAD_HDF5  loads the data from an HDF5 file into a MATLAB struct.
 %
 % Summary:
-%     TBD
+%     Loads each dataset directly within the given group, but not any groups nested below it.  Vectors are
+%     returned as columns, and matrices are transposed, as HDF5 stores the data by rows.
 %
 % Input:
-%     filename : (row) Filename to load [char]
+%     filename : (row) filename to load [char]
+%     base ... : |opt| (row) group within the file to load, default is '/self' [char]
 %
 % Output:
-%     data : (struct) Data from the file [num]
+%     data : (struct) data from the file, with one field for each dataset
 %
 % Prototype:
 %     filename = fullfile(matspace.paths.get_root_dir(), 'data', 'seeds.hdf5');
 %     data = matspace.utils.load_hdf5(filename, '/');
 %     assert(all(data.seeds(1:5) == [27713; 53319; 35561; 29419; 31308]));
 %
-% Notes:
+% Change Log:
 %     1.  Written by David C. Stauffer in July 2022.
 
 % arguments

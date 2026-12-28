@@ -1,24 +1,19 @@
 function [fig_ax] = fig_ax_factory(kwargs)
 
-% Creates the figures and axes for use in a given plotting function.
+% FIG_AX_FACTORY  creates the figures and axes for use in a given plotting function.
 %
 % Input:
-%     NumFigs : int
-%         Number of figures to produce
-% NumAxes : int or (int, int)
-%     Total number of axes
-% SupTitle : str
-%     Title to put over all axes
-% Layout : str
-%     Axes layout, from {'rows', 'cols', 'rowwise', 'colwise'}
-% ShareX : bool
-%     Whether to share the X axis
-% PassThrough : bool
-%     Whether to include everything and return a tuple of None's with the correct length
-% Visible : str
-%     Whether the plot is visible or not, from {'on', 'off'}
-% Theme : str
-%     Figure theme, from {'light', 'dark', 'auto'}
+%     NumFigs ... : |opt| (scalar) number of figures to produce, default is -1, which makes one [num]
+%     NumAxes ... : |opt| (scalar) number of axes, or (1x2) number of rows and columns, default is 1 [num]
+%     SupTitle .. : |opt| (row) title to put over all the axes [char]
+%     Layout .... : |opt| (row) axes layout, from {'rows', 'cols'} for a scalar NumAxes, or {'rowwise', 'colwise'} for (1x2) [char]
+%     ShareX .... : |opt| (scalar) true/false flag to link the X axes, default is true [bool]
+%     PassThrough : |opt| (scalar) true/false flag to only return empties of the correct length, default is false [bool]
+%     Visible ... : |opt| (row) whether the figure is visible, from {'on', 'off'}, default is 'on' [char]
+%     Theme ..... : |opt| (row) figure theme, from {'light', 'dark', 'auto'}, default is 'light' [char]
+%
+% Output:
+%     fig_ax : (1xN) cell array of {figure, axes} pairs
 %
 % Prototype:
 %     fig_ax = matspace.plotting.fig_ax_factory();

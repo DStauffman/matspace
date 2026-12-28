@@ -1,6 +1,6 @@
 function [out] = ifelse(bool, a, b)
 
-% WHERE  returns one of two values, based on the given boolean field and is vectorized.
+% IFELSE  returns one of two values, based on the given boolean, without being vectorized.
 %
 % Input:
 %     bool : (1x1) boolean saying when to use a
@@ -18,7 +18,7 @@ function [out] = ifelse(bool, a, b)
 %     assert(out == "single");
 %
 % See Also:
-%     where
+%     matspace.utils.where
 %
 % Notes:
 %     1.  This function simply allows you to one line an if/else statement.

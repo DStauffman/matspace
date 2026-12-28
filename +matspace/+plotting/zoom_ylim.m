@@ -1,17 +1,16 @@
 function [] = zoom_ylim(ax, time, data, kwargs)
 
-% Zooms the Y-axis to the data for the given time bounds, with an optional pad.
+% ZOOM_YLIM  zooms the Y axis to the data for the given time bounds, with an optional pad.
 %
 % Input:
-%     ax      : Figure axes
-%     time    : (N, ) Time history
-%     data    : (N, ) or (N, M) Data history
-%     kwargs  :
-%         TStart  : (scalar) Starting time to zoom data to
-%         TFinal  : (scalar) Final time to zoom data to
-%         channel : (scalar) |opt| Column within 2D data to look at
-%         pad     : (scalar) Amount of pad, as a percentage of delta range, to show around the plot bounds
-%         zoom    : str, Whether to zoom in only, or out only, or both, from {"in", "out", "both"}
+%     ax .... : (scalar) axes handle
+%     time .. : (1xN) time history, if empty, then get it from the plot [num or datetime]
+%     data .. : (1xN) or (NxM) data history, if empty, then get it from the plot [num]
+%     TStart  : |opt| (scalar) starting time to zoom the data to, default is -inf [num or datetime]
+%     TFinal  : |opt| (scalar) final time to zoom the data to, default is inf [num or datetime]
+%     Channel : |opt| (scalar) column within the data to look at, default is 0, which uses all of them [num]
+%     Pad ... : |opt| (scalar) fraction of the data range to add above and below the data, default is 0.1 [num]
+%     Zoom .. : |opt| (row) which ways to zoom, from {'in', 'out', 'both'}, default is 'both' [char]
 %
 % Output:
 %     (None)
@@ -35,7 +34,7 @@ function [] = zoom_ylim(ax, time, data, kwargs)
 %     % Close plot
 %     close(fig);
 %
-% Notes:
+% Change Log:
 %     1.  Written by David C. Stauffer in August 2019.
 
 arguments

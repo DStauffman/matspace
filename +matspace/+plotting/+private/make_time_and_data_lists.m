@@ -1,6 +1,24 @@
 function [times, datum]  = make_time_and_data_lists(time, data, kwargs)
 
-% Turns the different types of inputs into lists of 1-D data.
+% MAKE_TIME_AND_DATA_LISTS  turns the different types of inputs into cell arrays with one entry per channel.
+%
+% Input:
+%     time ..... : (1xN) time points, or cell array of them [num or datetime]
+%     data ..... : (MxN) data points, or cell array of them [num]
+%     DataAsRows : (scalar) true/false flag for one row (or one column) per channel [bool]
+%     IsQuat ... : |opt| (scalar) true/false flag to check that the data is a quaternion, default is false [bool]
+%
+% Output:
+%     times : (1xM) cell array of times for each channel
+%     datum : (1xM) cell array of data for each channel
+%
+% Prototype:
+%     [times, datum] = matspace.plotting.private.make_time_and_data_lists(0:10, rand(2, 11), DataAsRows=true);
+%     assert(isequal(times, {0:10, 0:10}));
+%     assert(length(datum) == 2);
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     time

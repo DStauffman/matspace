@@ -1,6 +1,6 @@
 function out = is_between(value, lower, upper, is_closed)
 
-% BETWEEN  Evaluates whether a value is between the bounds.
+% IS_BETWEEN  evaluates whether a value is between the bounds.
 %
 % Summary:
 %     Returns logical array, true for values between upper and lower bounds.
@@ -16,7 +16,7 @@ function out = is_between(value, lower, upper, is_closed)
 %                     [0 0] or 0 -> (lb,ub)
 %                     [1 1] or 1 -> [lb,ub]
 %                     [0,1]      -> (lb,ub]
-%                     [1,0]      -> [lb,ub]
+%                     [1,0]      -> [lb,ub)
 %
 % Output:
 %     out : logical matrix, true for values between lower and upper bounds [bool]

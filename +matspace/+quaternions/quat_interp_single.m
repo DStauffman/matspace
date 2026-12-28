@@ -1,6 +1,6 @@
 function [qout] = quat_interp_single(t, q, ti) %#codegen
 
-% QUAT_INTERP  interpolate a quaternion from a monotonic time series of quaternions.
+% QUAT_INTERP_SINGLE  interpolates a single quaternion from a monotonic time series of quaternions.
 %
 % Summary:
 %     Performs interpolation where t must be monotonically increasing, and

@@ -1,16 +1,15 @@
 function [result] = vec_angle(vec1, vec2, kwargs)
 
-% Calculates the angle between two unit vectors.
-% 
+% VEC_ANGLE  calculates the angle between two vectors.
+%
 % Input:
-%     vec1 : (3, N) Vector 1
-%     vec2 : (3, N) Vector 2
-%     kwargs:
-%         UseCross : bool, optional, default is true; Use cross product in calculation
-%         normalized : bool, optional, default is true; Whether vectors are normalized
-% 
+%     vec1 ..... : (3xN) first vector [ndim]
+%     vec2 ..... : (3xN) second vector [ndim]
+%     UseCross . : |opt| (scalar) true/false flag to use the cross product in the calculation, default is true [bool]
+%     Normalized : |opt| (scalar) true/false flag for whether the vectors are already normalized, default is true [bool]
+%
 % Output:
-%     result : (1, N) Angle between vectors.
+%     result : (1xN) angle between the vectors [rad]
 %
 % Prototype:
 %     vec1 = [1; 0; 0];
@@ -18,7 +17,7 @@ function [result] = vec_angle(vec1, vec2, kwargs)
 %     vec3 = [0; 1; 0];
 %     angle = matspace.vectors.vec_angle(vec1, vec2);
 %     assert(angle == 1e-5);
-% 
+%
 %     angle2 = matspace.vectors.vec_angle(vec1, vec3, UseCross=false);
 %     assert(abs(angle2 - 1.570796326795) < 1e-12);
 %
@@ -26,9 +25,9 @@ function [result] = vec_angle(vec1, vec2, kwargs)
 %     1.  Note that the cross product method is more computationally expensive, but is more accurate
 %         for vectors with small angular differences, as the arcsin is Taylor series is order 2
 %         instead of order 1 error for the arcsin.
-% 
+%
 % Change Log:
-%     2.  Written by David C. Stauffer in September 2020.
+%     1.  Written by David C. Stauffer in September 2020.
 %     2.  Translated into Matlab by David C. Stauffer in February 2026.
 
 % arguments

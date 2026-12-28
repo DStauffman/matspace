@@ -1,30 +1,23 @@
 function [fig_hand, err] = plot_attitude(kf1, kf2, varargin)
 
-% Plots the attitude quaternion history.
+% PLOT_ATTITUDE  plots the attitude quaternion histories, and the differences between them.
 %
 % Input:
-% kf1 : class Kf
-%     Kalman filter output
-% kf2 : class Kf, optional
-%     Second filter output for potential comparison
-% truth : class Kf, optional
-%     Third filter output that is considered truth
-% opts : class Opts, optional
-%     Plotting options
-% skip_setup_plots : bool, optional, default is False
-%     Whether to skip the setup_plots step
-% groups : iterable of ints
-%     How to group plots based on state numbers
-% fields : dict[str, str], optional
-%     Fields to plot, default is covar and Covariance
-% **kwargs : dict
-%     Additional keyword arguments to override plotting options or pass to lower level plot function
+%     kf1 .... : (struct) Kalman filter output, with fields name, time and att
+%     kf2 .... : (struct) second filter output for potential comparison
+%     varargin : (char, value) pairs for other options, from:
+%         Opts ......... : (class) plotting options, see Opts.m for more information
+%         Truth ........ : (struct) filter output that is considered truth, not yet implemented
+%         SkipSetupPlots : (scalar) true/false flag to skip the setup_plots step, default is false [bool]
+%         Fields ....... : (dictionary) fields to plot and their descriptions, default is att and Attitude Quaternion
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
+%         NameOne ...... : (row) name for the first filter, default is from kf1, then from Opts [char]
+%         NameTwo ...... : (row) name for the second filter, default is from kf2, then from Opts [char]
+%         Any additional arguments override the values in Opts or are passed to make_quaternion_plot
 %
 % Output:
-% fig_hand : list of class matplotlib.figure.Figure
-%     Figure handles
-% err : dict
-%     Numerical outputs of comparison
+%     fig_hand : (1xN) figure handles
+%     err .... : (struct) numerical outputs of the comparison for each field
 %
 % Prototype:
 %     q1 = matspace.quaternions.quat_norm([0.1; -0.2; 0.3; 0.4]);

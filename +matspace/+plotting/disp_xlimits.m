@@ -1,14 +1,14 @@
 function [] = disp_xlimits(fig_or_axis, kwargs)
 
-% Set the xlimits to the specified xmin and xmax.
+% DISP_XLIMITS  sets the X limits to the given minimum and maximum, without expanding them.
 %
 % Input:
-% fig_or_axis : matlpotlib.pyplot.Axes or matplotlib.pyplot.Figure or list of them
-%     List of figures/axes to process
-% xmin : scalar
-%     Minimum X value, numeric or datetime to match the axis, otherwise it is ignored
-% xmax : scalar
-%     Maximum X value, numeric or datetime to match the axis, otherwise it is ignored
+%     fig_or_axis : (1xN) figure or axes handles to process
+%     XMin ...... : |opt| (scalar) minimum X value, ignored if it is not the same type as the axis [num or datetime]
+%     XMax ...... : |opt| (scalar) maximum X value, ignored if it is not the same type as the axis [num or datetime]
+%
+% Output:
+%     (None)
 %
 % Prototype:
 %     fig = figure(Name='Figure Title');

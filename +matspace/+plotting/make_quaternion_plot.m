@@ -1,15 +1,48 @@
 function [fig_hand, err] = make_quaternion_plot(description, time_one, quat_one, time_two, quat_two, varargin)
 
-% Generic quaternion comparison plot for use in other wrapper functions.
+% MAKE_QUATERNION_PLOT  plots two quaternion histories over time, along with the difference between them.
 %
-% Plots two quaternion histories over time, along with a difference from one another.
+% Summary:
+%     This is a generic comparison plot for use in other wrapper functions.
 %
 % Input:
-%     TBD
+%     description : (row) text to put on the plot titles [char]
+%     time_one .. : (1xA) time points for the first quaternion [num or datetime]
+%     quat_one .. : (4xA) first quaternion history [ndim]
+%     time_two .. : (1xB) time points for the second quaternion [num or datetime]
+%     quat_two .. : (4xB) second quaternion history [ndim]
+%     varargin .. : (char, value) pairs for other options, from:
+%         NameOne ...... : (row) name of the first data set, used in the legend [char]
+%         NameTwo ...... : (row) name of the second data set, used in the legend [char]
+%         TimeUnits .... : (row) units of the time vector, or 'datetime' for dates, default is 'sec' [char]
+%         StartDate .... : (row) text to add to the X label for the date of time zero [char]
+%         PlotComponents : (scalar) true/false flag to plot component differences, or only the angle, default is true [bool]
+%         RmsXmin ...... : (scalar) time to start the RMS calculations, default is -inf [num or datetime]
+%         RmsXmax ...... : (scalar) time to end the RMS calculations, default is inf [num or datetime]
+%         DispXmin ..... : (scalar) minimum time to display, default is -inf [num or datetime]
+%         DispXmax ..... : (scalar) maximum time to display, default is inf [num or datetime]
+%         MakeSubplots . : (scalar) true/false flag to use subplots instead of separate figures [bool]
+%         SingleLines .. : (scalar) or (1x2) true/false flag to plot only one channel per axes, for data and differences [bool]
+%         FigVisible ... : (scalar) true/false flag to show the figure, default is true [bool]
+%         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS, default is false [bool]
+%         PlotZero ..... : (scalar) true/false flag to always show zero on the Y axis, default is false [bool]
+%         ShowRms ...... : (scalar) true/false flag to show the RMS in the legend, default is true [bool]
+%         LegendLoc .... : (row) location of the legend, or 'none', default is 'Best' [char]
+%         ShowExtra .... : (scalar) true/false flag to show points in only one data set, default is true [bool]
+%         SecondUnits .. : prefix, scale factor or {label, factor} for a second Y axis [char, num or cell]
+%         LegendScale .. : prefix, scale factor or {label, factor} for the legend, default is 'unity' [char, num or cell]
+%         DataAsRows ... : (scalar) true/false flag for one row (or one column) per channel, default is true [bool]
+%         Tolerance .... : (scalar) tolerance for matching times between the data sets, default is 0 [num or duration]
+%         UseZoh ....... : (scalar) true/false flag to plot with a zero-order hold, default is false [bool]
+%         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
+%         ExtraPlotter . : (function handle) called with the figure and axes to add more to the plot
+%         UseDatashader  : (scalar) true/false flag for datashader, which is not yet implemented [bool]
+%         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
 %
 % Output:
 %     fig_hand : (1xN) figure handles
-%     err : Differences
+%     err .... : (struct) RMS (or mean) of each data set and their difference, with fields one, two, diff and mag
 %
 % Prototype:
 %     description      = 'example';

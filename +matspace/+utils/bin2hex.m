@@ -1,17 +1,14 @@
 function [hexstr] = bin2hex(binstr, capitalization, kwargs)
 
-% CONVERTS a binary string of zeros and ones to its hexadecimal string representation.
+% BIN2HEX  converts a binary string of zeros and ones to its hexadecimal representation.
 %
 % Input:
-%     binstr : char of zeros and ones or spaces
-%     capitilization : capitilization of hex string, from {'lower', 'upper'}, default is upper
-%         'lower' converts to lowercase letters for a-f
-%         'upper' converts to uppercase letters for A-F
-%     kwargs : keyword arguments
-%         .group number of characters in each group, separated by spaces, default of zero means no grouping
+%     binstr ....... : (row) or array of text with zeros, ones or spaces [char, string or cell]
+%     capitalization : |opt| (row) letters to use for A-F, from {'lower', 'upper'}, default is 'upper' [char]
+%     Group ........ : |opt| (scalar) number of characters in each group, separated by spaces, default is 0 for no groups [num]
 %
 % Output:
-%     hexstr : char of hexadecimal equivalent
+%     hexstr : (row) or array of hexadecimal text, of the same type as the input [char, string or cell]
 %
 % Prototype:
 %     hex = matspace.utils.bin2hex('1010');

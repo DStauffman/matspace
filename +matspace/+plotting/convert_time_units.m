@@ -1,17 +1,14 @@
 function [new_time] = convert_time_units(time, old_unit, new_unit)
 
-% Converts the given time history from the old units to the new units.
+% CONVERT_TIME_UNITS  converts the given time from the old units to the new units.
 %
 % Input:
-% time : array_like
-%     Time history in the old units
-% old_unit : str
-%     Name of the old units
-% new_unit : str
-%     Name of the desired new units
+%     time ... : (scalar) time in the old units [num]
+%     old_unit : (row) name of the old units, from {'epoch', 'sec', 'min', 'hr', 'day'} [char]
+%     new_unit : (row) name of the new units, from the same list [char]
 %
 % Output:
-%     new_time : New time history in the new units
+%     new_time : (scalar) time in the new units [num]
 %
 % Prototype:
 %     time = 7200;

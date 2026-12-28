@@ -1,14 +1,12 @@
 function [clist] = get_nondeg_colorlists(num_channels)
 
-% Get a nice colormap for the given number of channels to plot and use for non-deg comparisons.
+% GET_NONDEG_COLORLISTS  gets a colormap for the given number of channels, for use in non-deg comparisons.
 %
 % Input:
-%     num_channels : int
-%         Number of channels to plot
+%     num_channels : (scalar) number of channels to plot [num]
 %
 % Output:
-%     clist : matplotlib.colors.ListedColormap
-%         Ordered colormap with the given list of colors (times three)
+%     clist : (3Nx3) RGB colors, in three sets of one color per channel [num]
 %
 % Prototype:
 %     num_channels = 2;

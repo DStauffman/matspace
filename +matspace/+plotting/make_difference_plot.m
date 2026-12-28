@@ -1,12 +1,54 @@
 function [fig_hand, err] = make_difference_plot(description, time_one, data_one, time_two, data_two, varargin)
 
-% Generic difference comparison plot for use in other wrapper functions.
+% MAKE_DIFFERENCE_PLOT  plots two data histories over time, along with the difference between them.
 %
-% Plots two vector histories over time, along with a difference from one another.
+% Summary:
+%     This is a generic comparison plot for use in other wrapper functions.
+%
+% Input:
+%     description : (row) text to put on the plot titles [char]
+%     time_one .. : (1xA) time points for the first data set [num or datetime]
+%     data_one .. : (MxA) first data set, or cell array [num]
+%     time_two .. : (1xB) time points for the second data set [num or datetime]
+%     data_two .. : (MxB) second data set, or cell array [num]
+%     varargin .. : (char, value) pairs for other options, from:
+%         NameOne ...... : (row) name of the first data set, used in the legend [char]
+%         NameTwo ...... : (row) name of the second data set, used in the legend [char]
+%         Elements ..... : (1xM) names of the channels, default is "Channel 1", etc. [string]
+%         Units ........ : (row) units of the data [char]
+%         TimeUnits .... : (row) units of the time vector, or 'datetime' for dates, default is 'sec' [char]
+%         StartDate .... : (row) text to add to the X label for the date of time zero [char]
+%         RmsXmin ...... : (scalar) time to start the RMS calculations, default is -inf [num or datetime]
+%         RmsXmax ...... : (scalar) time to end the RMS calculations, default is inf [num or datetime]
+%         DispXmin ..... : (scalar) minimum time to display, default is -inf [num or datetime]
+%         DispXmax ..... : (scalar) maximum time to display, default is inf [num or datetime]
+%         MakeSubplots . : (scalar) true/false flag to use subplots instead of separate figures [bool]
+%         SingleLines .. : (scalar) or (1x2) true/false flag to plot only one channel per axes, for data and differences [bool]
+%         FigVisible ... : (scalar) true/false flag to show the figure, default is true [bool]
+%         FigTheme ..... : (row) figure theme, from {'light', 'dark', 'auto'}, default is 'light' [char]
+%         ColorMap ..... : (row), (Nx3) or ColorMap class with the colors to use [char or num]
+%         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS, default is false [bool]
+%         PlotZero ..... : (scalar) true/false flag to always show zero on the Y axis, default is false [bool]
+%         ShowRms ...... : (scalar) true/false flag to show the RMS in the legend, default is true [bool]
+%         LegendLoc .... : (row) location of the legend, or 'none', default is 'Best' [char]
+%         ShowExtra .... : (scalar) true/false flag to show points in only one data set, default is true [bool]
+%         SecondUnits .. : prefix, scale factor or {label, factor} for a second Y axis [char, num or cell]
+%         LegendScale .. : prefix, scale factor or {label, factor} for the legend, default is 'unity' [char, num or cell]
+%         YLabel ....... : (row) label for the Y axis, default is built from the description and units [char]
+%         YLims ........ : (1x2) limits for the Y axis, default is automatic [num]
+%         DataAsRows ... : (scalar) true/false flag for one row (or one column) per channel, default is true [bool]
+%         ExtraPlotter . : (function handle) called with the figure and axes to add more to the plot
+%         Tolerance .... : (scalar) tolerance for matching times between the data sets, default is 0 [num or duration]
+%         UseZoh ....... : (scalar) true/false flag to plot with a zero-order hold, default is false [bool]
+%         LabelVertLines : (scalar) true/false flag to label the RMS start and stop lines in the legend [bool]
+%         UseDatashader  : (scalar) true/false flag for datashader, which is not yet implemented [bool]
+%         FigAx ........ : (1xN) cell array of {figure, axes} pairs to plot on, default is to create them
+%         DiffType ..... : (row) type of difference, from {'comp', 'quat_comp', 'quat_mag', 'quat_all'}, default is 'comp' [char]
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
 %
 % Output:
-%     fig_hand .. : (1xN) figure handles [num]
-%     err ....... : (struct) Differences
+%     fig_hand : (1xN) figure handles
+%     err .... : (struct) RMS (or mean) of each data set and their difference, with fields one, two and diff
 %
 % Prototype:
 %     description      = 'example';

@@ -1,15 +1,14 @@
 function [binstr] = hex2bin(hexstr, leading_zeros, kwargs)
 
-% CONVERTS a hexadecimal string of characters to its binary string representation.
+% HEX2BIN  converts a hexadecimal string of characters to its binary representation.
 %
 % Input:
-%     hexstr : char (or cell array or string or string array) of hexadecimal characters or spaces
-%     leading_zeros : whether to include leading zeros or not, from {'drop', 'keep'}, default is keep
-%     kwargs : keyword arguments
-%         .group number of characters in each group, separated by spaces, default of zero means no grouping, must be even
+%     hexstr ...... : (row) or array of text with hexadecimal characters or spaces [char, string or cell]
+%     leading_zeros : |opt| (row) whether to include leading zeros, from {'drop', 'keep'}, default is 'keep' [char]
+%     Group ....... : |opt| (scalar) number of characters in each group, must be even, default is 0 for no groups [num]
 %
 % Output:
-%     binstr : char of zeros and ones or spaces
+%     binstr : (row) or array of binary text, of the same type as the input [char, string or cell]
 %
 % Prototype:
 %     bin = matspace.utils.hex2bin('A');

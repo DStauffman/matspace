@@ -1,6 +1,27 @@
 function [ix] = build_diff_indices(times1, times2, time_overlap, kwargs)
 
-% Builds a structure of indices for the given RMS (or mean) start and stop times for multiple time vectors.
+% BUILD_DIFF_INDICES  builds a structure of indices for RMS (or mean) calculations on two data sets.
+%
+% Input:
+%     times1 ..... : (1xM) cell array of times for the first data set, may be empty
+%     times2 ..... : (1xM) cell array of times for the second data set, may be empty
+%     time_overlap : (1xM) cell array of the times in both data sets
+%     RmsXmin .... : (scalar) time to start the RMS calculations [num or datetime]
+%     RmsXmax .... : (scalar) time to end the RMS calculations [num or datetime]
+%
+% Output:
+%     ix : (struct) time limits (pts), and a cell array of flags for the points to use for each channel (one, two and overlap)
+%
+% Prototype:
+%     ix = matspace.plotting.private.build_diff_indices({0:10}, {2:12}, {2:10}, RmsXmin=1, RmsXmax=8);
+%     assert(isequal(ix.pts, [1 8]));
+%     assert(nnz(ix.overlap{1}) == 7);
+%
+% See Also:
+%     matspace.plotting.get_rms_indices, matspace.plotting.private.build_indices
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     times1

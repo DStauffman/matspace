@@ -1,14 +1,13 @@
 function [out] = convert_datetime_to_npdatetime64(date_time, kwargs)
 
-% CONVERT_NPDATETIME64_TO_DATETIME  converts a given numpy datetime64 to a Matlab datetime.
+% CONVERT_DATETIME_TO_NPDATETIME64  converts a given Matlab datetime to a numpy datetime64.
 %
 % Input:
-%     date_time : datetime to convert
-%     kwargs    :
-%         Units : numpy datetime64 units, default is 'ns'
+%     date_time : (1xN) dates to convert [datetime]
+%     Units ... : |opt| (scalar) numpy datetime64 units, default is 'ns' [string]
 %
 % Output:
-%     out : date as np.datetime64
+%     out : (1xN) numpy datetime64 values, as the number of units since 1970 [int64]
 %
 % Prototype:
 %     date_time = datetime(2026, 2, 4, 19, 43, 29, TimeZone='UTC');

@@ -172,16 +172,16 @@ classdef Opts
         function [start_date] = get_date_zero_str(self, date)
             % Gets a string representation of date_zero, typically used to print on an X axis.
             %
-            % Returns
-            % -------
-            % start_date : str
-            %     String representing the date of time zero.
+            % Input:
+            %     date : |opt| (scalar) date to use instead of date_zero [datetime or datevec]
             %
-            % Examples
-            % --------
+            % Output:
+            %     start_date : (row) text for the date of time zero, empty if there isn't one [char]
+            %
+            % Prototype:
             %     opts = matspace.plotting.Opts();
             %     opts.date_zero = datetime(2019, 4, 1, 18, 0, 0);
-            %     assert(strcmp(opts.get_date_zero_str(), ' t(0) = 01-Apr-2019 18:00:00 Z');
+            %     assert(strcmp(opts.get_date_zero_str(), '  t(0) = 01-Apr-2019 18:00:00 Z'));
             TIMESTR_FORMAT = 'dd-MMM-uuuu HH:mm:ss';
             if nargin == 1 || isempty(date)
                 if isempty(self.date_zero) || isnat(self.date_zero)

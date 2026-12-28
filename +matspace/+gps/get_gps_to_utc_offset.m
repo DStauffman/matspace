@@ -1,13 +1,13 @@
 function [gps_to_utc_offset] = get_gps_to_utc_offset(days_since_gps_date_zero)
 
-% Calculate the GPS to UTC offset given the (fractional) number of days since GPS origin.
-% 
+% GET_GPS_TO_UTC_OFFSET  calculates the GPS to UTC offset for the given days since the GPS origin.
+%
 % Input:
-%     days_since_gps_date_zero: (N, ) Days (in continuous GPS reference, since GPS Date Zero (1980-Jan-06))
-% 
+%     days_since_gps_date_zero : (1xN) continuous GPS days since 1980-Jan-06, may be fractional [day]
+%
 % Output:
-%     gps_to_utc_offset
-% 
+%     gps_to_utc_offset : (1xN) offset to add to GPS time to get UTC time [sec]
+%
 % Prototype:
 %     gps_to_utc_offset = matspace.gps.get_gps_to_utc_offset(11111);
 %     assert(gps_to_utc_offset == -15);

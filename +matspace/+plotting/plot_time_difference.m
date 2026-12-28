@@ -1,32 +1,23 @@
 function [fig_hand, err] = plot_time_difference(description, time_one, data_one, time_two, data_two, varargin)
 
-% Plot multiple metrics over time.
+% PLOT_TIME_DIFFERENCE  plots two data histories over time, along with the difference between them.
 %
 % Input:
-% description : str
-%     Name to label on the plots
-% time_one : 1D ndarray
-%     time history
-% data_one : 0D, 1D, or 2D ndarray
-%     data for corresponding time history, time is last dimension unless passing data_as_rows=False through
-% time_two : 1D ndarray
-%     time history for series two
-% data_two : 0D, 1D, or 2D ndarray
-%     data for corresponding time history, time is last dimension unless passing data_as_rows=False through
-% opts : class Opts, optional
-%     plotting options
-% ignore_empties : bool, optional
-%     Removes any entries from the plot and legend that contain only zeros or only NaNs
-% skip_setup_plots : bool, optional, default is False
-%     Whether to skip the setup_plots step, in case you are manually adding to an existing axis
-% save_plot : bool, optional
-%     Ability to overide the option in opts
-% **kwargs : dict
-%     Remaining keyword arguments will be passed to make_time_plot
+%     description : (row) text to put on the plot titles [char]
+%     time_one .. : (1xA) time points for the first data set [num or datetime]
+%     data_one .. : (MxA) first data set, or cell array [num]
+%     time_two .. : (1xB) time points for the second data set [num or datetime]
+%     data_two .. : (MxB) second data set, or cell array [num]
+%     varargin .. : (char, value) pairs for other options, from:
+%         Opts ......... : (class) plotting options, see Opts.m for more information
+%         IgnoreEmpties  : (scalar) true/false flag to skip data that is all zeros or NaNs, default is false [bool]
+%         SkipSetupPlots : (scalar) true/false flag to skip the setup_plots step, default is false [bool]
+%         LogLevel ..... : (scalar) level for how much status information to display, default is 10 [num]
+%         Any additional arguments override the values in Opts or are passed to make_difference_plot
 %
 % Output:
-% figs : list of class matplotlib.figure.Figure
-%     figure handles
+%     fig_hand : (1xN) figure handles
+%     err .... : (struct) RMS (or mean) of each data set and their difference, with fields one, two and diff
 %
 % Prototype:
 %     description = 'Random Data';

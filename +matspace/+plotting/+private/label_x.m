@@ -1,6 +1,33 @@
 function [xlims] = label_x(this_axes, disp_xmin, disp_xmax, time_is_date, time_units, start_date)
 
-% Build the list of x-labels.
+% LABEL_X  labels the X axis and applies the display limits.
+%
+% Input:
+%     this_axes .. : (scalar) axes handle
+%     disp_xmin .. : (scalar) minimum time to display [num or datetime]
+%     disp_xmax .. : (scalar) maximum time to display [num or datetime]
+%     time_is_date : (scalar) true/false flag for whether the X axis is dates [bool]
+%     time_units . : (row) units of the time vector, or 'datetime' for dates [char]
+%     start_date . : (row) text to add to the X label for the date of time zero [char]
+%
+% Output:
+%     xlims : (1x2) resulting limits of the X axis [num or datetime]
+%
+% Prototype:
+%     fig = figure(Visible='off');
+%     ax = axes(fig);
+%     plot(ax, 0:10, 0:10);
+%     xlims = matspace.plotting.private.label_x(ax, 2, 5, false, 'sec', '');
+%     assert(isequal(xlims, [2 5]));
+%
+%     % Close plot
+%     close(fig);
+%
+% See Also:
+%     matspace.plotting.disp_xlimits
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in January 2026.
 
 arguments
     this_axes

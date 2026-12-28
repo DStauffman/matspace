@@ -1,26 +1,25 @@
 function plot_vert_lines(ax, x, kwargs)
 
-% PLOT_RMS_LINES  plots a vertical line at the RMS start and stop times.
+% PLOT_VERT_LINES  plots vertical lines at the given X values, such as the RMS start and stop times.
 %
 % Summary:
-%     There are two vertical lines created.  The first at x(1) and the second at x(2).
-%     The first line is orange, and the second is lavender.  Both have magenta crosses at
-%     the top and bottom.  The lines are added to the plot regardless of the figure hold state.
+%     The lines are dashed, and are added to the plot regardless of the figure hold state.
 %
 % Input:
-%     ax : (gobject) Axes handle
-%     x  : (1x2) vector of xmin and xmax values at which to draw the lines [num]
-%     y  : (1x2) vector of ymin and ymax values at which to extend the lines vertically [num]
-%     show_in_legend : (scalar), optional, show the lines when a legend is turned on [bool]
+%     ax ......... : (scalar) axes handle
+%     x .......... : (1xN) X values at which to draw the lines [num or datetime]
+%     ShowInLegend : |opt| (scalar) true/false flag to show the lines when a legend is turned on, default is true [bool]
+%     ColorMap ... : |opt| (Mx3) RGB colors to cycle through, default is orange and lavender [num]
+%     Labels ..... : |opt| (1xN) names of the lines, default is ["RMS Start Time", "RMS Stop Time"] [string]
 %
 % Output:
-%     (NONE)
+%     (None)
 %
 % Prototype:
 %     f1 = figure;
 %     ax = axes(f1);
 %     plot(ax, 1:10,1:10);
-%     matspace.plotting.plot_rms_lines(ax, [2 5], [1 10]);
+%     matspace.plotting.plot_vert_lines(ax, [2 5]);
 %
 %     % clean up
 %     close(f1);

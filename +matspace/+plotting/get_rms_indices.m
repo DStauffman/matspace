@@ -1,20 +1,20 @@
 function [ix] = get_rms_indices(time_one, time_two, time_overlap, kwargs)
 
-% Gets the indices and time points for doing RMS calculations and plotting RMS lines.
+% GET_RMS_INDICES  gets the indices and time points for doing RMS calculations and plotting RMS lines.
 %
 % Input:
-%     time_one : Time vector one
-%     time_two : Time vector two
-%     time_overlap : Time vector of points in both arrays
-%     xmin : (scalar) Minimum time to include in calculation
-%     xmax : (scalar) Maximum time to include in calculation
+%     time_one ... : (1xA) time points for the first data set [num or datetime]
+%     time_two ... : (1xB) time points for the second data set [num or datetime]
+%     time_overlap : (1xC) time points that are in both data sets [num or datetime]
+%     XMin ....... : |opt| (scalar) minimum time to include in the calculation, default is -inf [num or datetime]
+%     XMax ....... : |opt| (scalar) maximum time to include in the calculation, default is inf [num or datetime]
 %
 % Output:
-%     ix : Structure of indices, with fields:
-%         pts : (2, ) Time to start and end the RMS calculations from
-%     one : (A, ) Array of indices into time_one between the rms bounds
-%     two : (B, ) Array of indices into time_two between the rms bounds
-%     overlap : (C, ) Array of indices into time_overlap between the rms bounds
+%     ix : (struct) times and indices, with fields:
+%         .pts ... : (1x2) times to start and end the RMS calculations [num or datetime]
+%         .one ... : (1xA) flags for the points in time_one within the bounds [bool]
+%         .two ... : (1xB) flags for the points in time_two within the bounds [bool]
+%         .overlap : (1xC) flags for the points in time_overlap within the bounds [bool]
 %
 % Prototype:
 %     time_one     = 0:10;
