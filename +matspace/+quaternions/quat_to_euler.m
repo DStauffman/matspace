@@ -41,6 +41,7 @@ function [euler] = quat_to_euler(q, seq)  %#codegen
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 
 % Imports
+%#ok<*EMIMP>
 import matspace.quaternions.quat_to_dcm
 
 % set default euler order

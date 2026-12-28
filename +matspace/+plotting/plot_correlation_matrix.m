@@ -5,7 +5,7 @@ function [fig_hand] = plot_correlation_matrix(data, labels, units, kwargs)
 % Input:
 %     data ...... : (NxN) correlation matrix [any]
 %     labels .... : {Nx1} of char labels to put on plot
-%     units ..... : 
+%     units ..... :
 %     varargin ......... : (char, value) pairs for other options, from:
 %         Opts ......... : (class) optional plotting commands, see Opts.m for more information
 %         MatrixName     : name of the matrix to put on the title, default is 'Correlation Matrix'

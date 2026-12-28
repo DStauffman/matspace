@@ -41,7 +41,8 @@ For one file, use `fullfile(matspace.paths.get_root_dir(), 'tests', 'test_unit.m
 
 - Use absolute paths. A personal `startup.m` (see `startup_template.m`) may change the working folder, in
   which case a bare `runtests` finds zero tests and still looks like a success.
-- `tests/run_all_checks.m` runs the MATLAB code analyzer over `+matspace` and errors on any message.
+- `tests/run_all_checks.m` runs the MATLAB code analyzer over `+matspace` and errors on any message. It also
+  checks all the `.m` files for tabs, trailing whitespace and line breaks at the end of the file.
 - `tests/run_all_doctests.m` collects the `Prototype` section of each function into `all_prototypes.m` in
   the current folder, opens it in the editor, then runs it. It needs the MATLAB desktop, and errors under
   `matlab -batch` because there is no editor. Do not commit the generated file. Failing prototypes are reported as warnings, not errors.
