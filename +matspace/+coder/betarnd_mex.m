@@ -28,10 +28,16 @@ function [r] = betarnd_mex(a, b, m, n)  %#codegen
 %     3.  Moved to package by David C. Stauffer in April 2020.
 %     4.  Updated by David C. Stauffer in January 2021 to use internal version of randg based on
 %         numpy implementation instead of relying on the statistics toolbox.
+%     5.  Updated by David C. Stauffer in December 2026 to work with matrix inputs, return NaN for negative ones,
+%         and fix the results when both parameters are very small.
 %
 % Notes:
 %     1.  Could be expanded to make m and n optional, plus additional size inputs or [m,n,...]
 %         single option like in the original function.
+
+% Return NaN for elements corresponding to illegal parameter values.
+a(a < 0) = NaN;
+b(b < 0) = NaN;
 
 % Generate gamma random values and take ratio of the first to the sum.
 g1 = randg_mex(a, m, n); % could be Infs or NaNs
@@ -42,35 +48,21 @@ r = g1 ./ (g1 + g2);
 % For a and b both very small, we often get 0/0.  Since the distribution is
 % essentially a Bernoulli(a/(a+b)), we can replace those NaNs.
 t = (g1 == 0 & g2 == 0);
-if any(t)
-    p = a ./ (a + b);
-    if ~isscalar(p)
-        p = p(t);
-    end
-    r(t) = binornd(1, p(:), sum(t(:)), 1);
+if any(t(:))
+    p   = a ./ (a + b) .* ones(m, n);
+    p_t = p(t);
+    r_t = double(rand(size(p_t)) < p_t);
+    r_t(isnan(p_t)) = NaN;
+    r(t) = r_t;
 end
-
-%% Subfunctions - binornd
-function r = binornd(n, p, c, d)
-if isscalar(p)
-    p_full = p * ones(c, d);
-else
-    p_full = p;
-end
-
-r = zeros(c, d);
-for i = 1:max(n(:))
-    k = find(n >= i);
-    r(k) = r(k) + (rand(size(k)) < p_full(k));
-end
-r(p_full < 0 | 1 < p_full | n < 0 | round(n) ~= n) = NaN;
 
 %% Subfunctions - randg_mex
 function [out] = randg_mex(shape, m, n)
 out = zeros(m, n);
+full_shape = shape .* ones(m, n);  % expand any scalars
 for i = 1:m
     for j = 1:n
-        out(i, j) = random_standard_gamma(shape);
+        out(i, j) = random_standard_gamma(full_shape(i, j));
     end
 end
 

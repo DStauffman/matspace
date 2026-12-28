@@ -4,7 +4,7 @@ function [data] = load_hdf5(filename, base)
 %
 % Summary:
 %     Loads each dataset directly within the given group, but not any groups nested below it.  Vectors are
-%     returned as columns, and matrices are transposed, as HDF5 stores the data by rows.
+%     returned as columns, and matrices (or larger arrays) have their dimensions reversed, as HDF5 stores the data by rows.
 %
 % Input:
 %     filename : (row) filename to load [char]
@@ -20,6 +20,7 @@ function [data] = load_hdf5(filename, base)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in July 2022.
+%     2.  Updated by David C. Stauffer in December 2026 to load arrays with more than three dimensions, and groups without datasets.
 
 % arguments
 arguments
@@ -29,7 +30,11 @@ end
 
 % open the file and find the datasets
 info = h5info(filename, base);
-datasets = string({info.Datasets(:).Name});
+if isempty(info.Datasets)
+    datasets = strings(1, 0);
+else
+    datasets = string({info.Datasets(:).Name});
+end
 
 % initialize the output structure
 data = struct();
@@ -51,6 +56,6 @@ for i = 1:length(datasets)
         end
     else
         % HDF5 is row-wise data, so transpose
-        data.(key) = permute(this_data, [3 2 1]);
+        data.(key) = permute(this_data, length(size_data):-1:1);
     end
 end

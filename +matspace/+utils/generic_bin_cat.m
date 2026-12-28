@@ -64,7 +64,7 @@ disp(['Starting "', savename,'" concatenation ...']);
 fid = fopen(savename,'w','ieee-be');
 % throw warning if the file open has problems, else continue processing
 if fid == -1
-    warning('GARSE:openBinFiles','Unable to open "%s" binary file.',savename);
+    warning('matspace:openBinFiles','Unable to open "%s" binary file.',savename);
 else
     % loop through files
     for i = 1:length(filenums)
