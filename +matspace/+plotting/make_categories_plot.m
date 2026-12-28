@@ -8,7 +8,7 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 %     data ...... : (MxN) data points, or cell array of them [num]
 %     cats ...... : (1xN) category for each time point [num or enum]
 %     varargin .. : (char, value) pairs for other options, from:
-%         CatNames ..... : (dictionary) names to use for each category
+%         CatNames ..... : (dictionary) names to use for each category value, default is "Status=" and the value
 %         Name ......... : (row) name of the data, used in the legend [char]
 %         Elements ..... : (1xM) names of the channels, default is "Channel 1", etc. [string]
 %         Units ........ : (row) units of the data [char]
@@ -19,7 +19,7 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 %         DispXmin ..... : (scalar) minimum time to display, default is -inf [num or datetime]
 %         DispXmax ..... : (scalar) maximum time to display, default is inf [num or datetime]
 %         MakeSubplots . : (scalar) true/false flag to use subplots instead of separate figures [bool]
-%         SingleLines .. : (scalar) true/false flag to plot only one channel per axes [bool]
+%         SingleLines .. : (scalar) true/false flag to plot each category of each channel on its own axes [bool]
 %         FigVisible ... : (scalar) true/false flag to show the figure, default is true [bool]
 %         ColorMap ..... : (row), (Nx3) or ColorMap class with the colors to use [char or num]
 %         UseMean ...... : (scalar) true/false flag to use the mean instead of the RMS, default is false [bool]
@@ -90,6 +90,8 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 %     1.  Written by David C. Stauffer in May 2020.
 %     2.  Wrapped to the generic do everything version by David C. Stauffer in March 2021.
 %     3.  Translated into Matlab by David C. Stauffer in January 2026.
+%     4.  Updated by David C. Stauffer in December 2026 to support single lines, and categories that are
+%         numeric or don't have names.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -224,27 +226,18 @@ end
 cm = ColorMap(color_map);
 
 % Category calculations
-unique_cats = unique(cats);
-num_cats = length(unique_cats);
-% Add any missing dictionary values
-for i = 1:num_cats
-    this_key = unique_cats(i);
-    if ~isKey(cat_names, this_key)
-        insert(cat_names, this_key, "Status=" + this_key);
-    end
-end
-ordered_cats = values(cat_names);
+[ordered_cats, ordered_names, cat_ix, num_names] = order_categories(cats, cat_names);
+num_cats = length(ordered_cats);
 
 % calculate the rms (or mean) values
 if show_rms
-    data_func = dictionary();
-    for i = 1:length(ordered_cats)
-        cat = ordered_cats(i);
+    data_func = cell(1, num_cats);
+    for j = 1:num_cats
         % TODO: handle isinstance(cats, list) case
-        ix_cat = cats == cat;
+        ix_cat = cats == ordered_cats(j);
         this_datum = cellfun(@(x) x(ix_cat), datum, UniformOutput=false);
         temp_ix_one = cellfun(@(x) x(ix_cat), ix.one, UniformOutput=false);
-        [data_func{cat}, func_name] = calc_rms(this_datum, temp_ix_one, UseMean=use_mean);
+        [data_func{j}, func_name] = calc_rms(this_datum, temp_ix_one, UseMean=use_mean);
     end
 end
 
@@ -264,8 +257,9 @@ y_labels = get_ylabels(num_channels, y_label, Elements=elements, SingleLines=tru
 if isempty(fig_ax)
     % get the figure titles
     if single_lines
-        error('Not implemented yet');
-        % titles = [f"{description} {e} {cat_names[cat]}" for cat in ordered_cats for e in elements]
+        % one title per axes, in order of all the categories for the first channel, then the second, etc.
+        titles = description + " " + reshape(string(elements), 1, []) + " " + ordered_names.';
+        titles = reshape(titles, 1, []);
     else
         titles = description + " " + elements;
     end
@@ -281,6 +275,12 @@ if isempty(fig_ax)
     end
     fig_ax = create_figure(num_figs, num_rows, num_cols, Description=description, Visible=fig_visible);
     assert(~isempty(fig_ax));
+    if single_lines && make_subplots
+        % sort the axes to have one row per channel and one column per category
+        positions = cell2mat(cellfun(@(x) x{2}.Position(1:2), fig_ax(:), UniformOutput=false));
+        [~, ix_sort] = sortrows(round([-positions(:, 2), positions(:, 1)], 6));
+        fig_ax = fig_ax(ix_sort);
+    end
     if make_subplots
         fig_hand = fig_ax{1}{1};
         axes_hand = cellfun(@(x) x{2}, fig_ax);
@@ -307,18 +307,17 @@ for i = 1:min([length(times), length(datum)])
     if ~isempty(name)
         this_label = [name,' ',this_label];  %#ok<AGROW>
     end
-    this_axes = fig_ax{i * num_cats}{2};
+    this_axes = fig_ax{(i - 1) * num_cats + 1}{2};
     % plot the full underlying line once
     if ~use_datashader || numel(this_time) <= datashader_pts
         plot_func(this_axes, this_time, this_data, ':', DisplayName='', Color=colors.slate, LineWidth=1, HandleVisibility='off');  % , ZOrder=2);
     end
     % plot the data with this category value
-    for j = 1:length(ordered_cats)
-        cat = ordered_cats(j);
+    for j = 1:num_cats
         sub_axes = fig_ax{(i - 1) * num_cats + j}{2};
-        this_cat_name = char(cat);
+        this_cat_name = char(ordered_names(j));
         if show_rms
-            value = num2str(leg_conv * data_func{cat}{i}, leg_format);
+            value = num2str(leg_conv * data_func{j}{i}, leg_format);
             if ~isempty(leg_units)
                 cat_label = [this_label,' ',this_cat_name,' (',func_name,': ',num2str(value),' ',leg_units,')'];
             else
@@ -327,11 +326,10 @@ for i = 1:min([length(times), length(datum)])
         else
             cat_label = [this_label,' ',this_cat_name];
         end
-        this_cats = cats == cat;
-        % Note: Use len(ordered_cats) here instead of num_cats so that potentially missing categories
+        this_cats = cats == ordered_cats(j);
+        % Note: Use num_names here instead of num_cats so that potentially missing categories
         % won't mess up the color scheme by skipping colors
-        this_cat_ix = find(cat == ordered_cats, 1, 'first');
-        this_color = cm.get_color((i-1) * length(ordered_cats) + this_cat_ix);
+        this_color = cm.get_color((i - 1) * num_names + cat_ix(j));
         lines = draw_lines(datashaders, this_time(this_cats), this_data(this_cats), plot_func, sub_axes, Symbol='.', ...
             MarkerSize=12, MarkerFaceColor=this_color, Color=this_color, Label=cat_label, ZOrder=3, UseDatashader=use_datashader);
         if ~isempty(lines)
@@ -342,26 +340,27 @@ for i = 1:min([length(times), length(datum)])
             end
         end
     end
-    xlims = label_x(this_axes, disp_xmin, disp_xmax, time_is_date, time_units, start_date);
-    zoom_ylim(this_axes, [], [], TStart=xlims(1), TFinal=xlims(2));
-    if plot_zero
-        show_zero_ylim(this_axes)
+    if single_lines
+        subs = cellfun(@(x) x{2}, fig_ax((i - 1) * num_cats + (1:num_cats)));
+    else
+        subs = this_axes;
     end
-    if ~isempty(ylims)
-        ylim(this_axes, ylims);
-    end
-    if i == 1
-        title(this_axes, description);
-    end
-    if ~isempty(this_ylabel) || single_lines
-        if single_lines
-            error('Not implemented yet.');
-            %subs = [fig_ax[i * num_cats + j][1] for j in range(num_cats)]
+    for s = 1:length(subs)
+        sub = subs(s);
+        xlims = label_x(sub, disp_xmin, disp_xmax, time_is_date, time_units, start_date);
+        if single_lines && s == 1
+            % include the full underlying line, which is only on the first axes
+            zoom_ylim(sub, this_time, this_data, TStart=xlims(1), TFinal=xlims(2));
         else
-            subs = this_axes;
+            zoom_ylim(sub, [], [], TStart=xlims(1), TFinal=xlims(2));
         end
-        for s = 1:length(subs)
-            sub = subs(s);
+        if plot_zero
+            show_zero_ylim(sub)
+        end
+        if ~isempty(ylims)
+            ylim(sub, ylims);
+        end
+        if ~isempty(this_ylabel) || single_lines
             ylabel(sub, this_ylabel);
             grid(sub, 'on');
             % optionally add second Y axis
@@ -373,10 +372,15 @@ for i = 1:min([length(times), length(datum)])
             end
         end
     end
+    if i == 1 && ~single_lines
+        title(this_axes, description);
+    end
 end
 
 if single_lines
-    figs(1).supylabel(description)
+    for i = 1:length(fig_hand)
+        sgtitle(fig_hand(i), description);
+    end
 end
 
 % plot any extra information through a generic callable
@@ -395,3 +399,44 @@ if ~strcmpi(legend_loc, 'none')
         legend(this_axes, 'show', Location=legend_loc);
     end
 end
+
+
+%% Subfunctions - order_categories
+function [ordered_cats, ordered_names, cat_ix, num_names] = order_categories(cats, cat_names)
+
+% ORDER_CATEGORIES  finds the categories in the data and their names, in the order of the given names.
+
+unique_cats = reshape(unique(cats), 1, []);
+if numEntries(cat_names) > 0
+    all_keys  = reshape(keys(cat_names), 1, []);
+    all_names = reshape(string(values(cat_names)), 1, []);
+else
+    all_keys  = strings(1, 0);
+    all_names = strings(1, 0);
+end
+cat_ix = zeros(1, length(unique_cats));
+for i = 1:length(unique_cats)
+    this_cat = unique_cats(i);
+    ix = [];
+    if isenum(this_cat)
+        % enumerations can match directly by name
+        ix = find(all_names == string(this_cat), 1, 'first');
+    end
+    if isempty(ix)
+        if isstring(all_keys) || isstring(this_cat)
+            ix = find(string(all_keys) == string(this_cat), 1, 'first');
+        else
+            ix = find(double(all_keys) == double(this_cat), 1, 'first');
+        end
+    end
+    if isempty(ix)
+        % add any missing names
+        all_names(end + 1) = "Status=" + string(this_cat); %#ok<AGROW>
+        ix = length(all_names);
+    end
+    cat_ix(i) = ix;
+end
+[cat_ix, ix_sort] = sort(cat_ix);
+ordered_cats  = unique_cats(ix_sort);
+ordered_names = all_names(cat_ix);
+num_names     = length(all_names);

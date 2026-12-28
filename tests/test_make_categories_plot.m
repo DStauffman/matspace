@@ -4,6 +4,10 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
     %     Nominal
     %     Minimal inputs
     %     Datashader
+    %     Default category names
+    %     Numeric categories
+    %     Unused category names
+    %     Single lines (as subplots and as separate figures)
 
     properties
         fig_hand,
@@ -77,6 +81,14 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
         end
     end
 
+    methods (Static)
+        function labels = get_labels(fig)
+            % gets the labels of all the lines, in the order they were plotted
+            lines = flipud(findobj(fig, Type='line'));
+            labels = reshape(string({lines.DisplayName}), 1, []);
+        end
+    end
+
     methods (Test)
         function test_nominal(self)
             self.fig_hand = matspace.plotting.make_categories_plot(...
@@ -118,7 +130,98 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
             data = time + sin(time / pi / 100);
             cats = repmat(matspace.enum.MeasStatus.accepted, size(time));
             cats(500:1000) = matspace.enum.MeasStatus.rejected;
-            self.fig_hand = matspace.plotting.make_categories_plot(self.description, time, data, cats, UseDatashader=true);
+            % TODO: update once datashader is implemented, for now it must not silently skip the data
+            self.verifyError(@() matspace.plotting.make_categories_plot(self.description, time, data, cats, ...
+                UseDatashader=true, FigVisible=false), '');
+            self.fig_hand = findall(groot, Type='figure', Name=self.description + " Channel 1");
+        end
+
+        function test_default_names(self)
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, self.data, self.cats, ...
+                ShowRms=false, FigVisible=false);
+            self.verifyEqual(self.get_labels(self.fig_hand), ["Channel 1 Status=accepted", "Channel 1 Status=rejected"]);
+        end
+
+        function test_numeric_cats(self)
+            cats = ones(size(self.time));
+            cats(50:100) = 0;
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, self.data, cats, ...
+                CatNames=self.cat_names, ShowRms=false, FigVisible=false);
+            self.verifyEqual(self.get_labels(self.fig_hand), ["Channel 1 rejected", "Channel 1 accepted"]);
+        end
+
+        function test_unused_names(self)
+            cats = 2 * ones(size(self.time));
+            cats(50:100) = 0;
+            cat_names = dictionary([0 1 2], ["A", "B", "C"]);
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, self.data, cats, ...
+                CatNames=cat_names, ColorMap=self.color_map, ShowRms=false, FigVisible=false);
+            self.verifyEqual(self.get_labels(self.fig_hand), ["Channel 1 A", "Channel 1 C"]);
+            % the unused name still uses up a color
+            line = findobj(self.fig_hand, Type='line', DisplayName='Channel 1 C');
+            self.verifyEqual(line.Color, self.color_map(3, :), AbsTol=1e-12);
+        end
+
+        function test_single_lines_subplots(self)
+            data = [self.data; self.data / 2; -self.data];
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, data, self.cats, ...
+                CatNames=self.cat_names, SingleLines=true, MakeSubplots=true, ShowRms=false, Units='m', ...
+                DispXmin=-8, FigVisible=false);
+            self.verifyLength(self.fig_hand, 1);
+            self.verifyLength(findobj(self.fig_hand, Type='axes'), 6);
+            names  = ["rejected", "accepted"];
+            left   = zeros(3, 2);
+            bottom = zeros(3, 2);
+            for i = 1:3
+                for j = 1:2
+                    label = "Channel " + i + " " + names(j);
+                    line = findobj(self.fig_hand, Type='line', DisplayName=label);
+                    self.assertLength(line, 1);
+                    self.verifyEqual(line.LineStyle, '-');
+                    self.verifyEqual(line.YData, data(i, self.cats == names(j)));
+                    this_axes = ancestor(line, 'axes');
+                    self.verifyLength(findobj(this_axes, Type='line'), 1);
+                    self.verifyEqual(this_axes.YLabel.String, ['Channel ',int2str(i),' [m]']);
+                    self.verifyEqual(this_axes.XLim(1), -8);
+                    left(i, j)   = this_axes.Position(1);
+                    bottom(i, j) = this_axes.Position(2);
+                end
+            end
+            % one row per channel and one column per category
+            self.verifyEqual(left, repmat(left(1, :), 3, 1), AbsTol=1e-6);
+            self.verifyEqual(bottom, repmat(bottom(:, 1), 1, 2), AbsTol=1e-6);
+            self.verifyGreaterThan(left(1, 2), left(1, 1));
+            self.verifyLessThan(diff(bottom(:, 1)), 0);
+            % the first category also has the full underlying line, so the limits need to include all of it
+            line = findobj(self.fig_hand, Type='line', DisplayName='Channel 1 rejected');
+            this_axes = ancestor(line, 'axes');
+            self.verifyLength(findall(this_axes, Type='line'), 2);
+            self.verifyGreaterThan(this_axes.YLim(2), max(data(1, :)));
+        end
+
+        function test_single_lines_figures(self)
+            data = [self.data; self.data / 2];
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, data, self.cats, ...
+                CatNames=self.cat_names, SingleLines=true, MakeSubplots=false, ShowRms=false, ...
+                DispXmin=-8, YLims=[-20 20], FigVisible=false);
+            exp = ["Channel 1 rejected", "Channel 1 accepted", "Channel 2 rejected", "Channel 2 accepted"];
+            self.assertLength(self.fig_hand, 4);
+            for i = 1:4
+                self.verifyEqual(self.get_labels(self.fig_hand(i)), exp(i));
+                self.verifyEqual(string(self.fig_hand(i).Name), self.description + " " + exp(i));
+                this_axes = findobj(self.fig_hand(i), Type='axes');
+                self.verifyEqual(this_axes.XLim(1), -8);
+                self.verifyEqual(this_axes.YLim, [-20 20]);
+                self.verifyNotEmpty(findobj(self.fig_hand(i), Type='legend'));
+            end
+        end
+
+        function test_single_lines_all_options(self)
+            data = [self.data; self.data / 2];
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, data, self.cats, ...
+                SingleLines=true, MakeSubplots=true, UseMean=true, PlotZero=true, Units='m', ...
+                SecondUnits={'mm', 1000}, LabelVertLines=true, FigVisible=false);
+            self.verifyLength(findall(self.fig_hand, Type='constantline'), 8);
         end
     end
 end
