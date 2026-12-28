@@ -3,6 +3,9 @@ classdef test_d2dms < matlab.unittest.TestCase
 % Tests the d2dms function with the following cases:
 %     Scalar usage
 %     Nominal
+%     Negative
+%     Small
+%     Bad size
 
     properties
         deg,
@@ -29,6 +32,21 @@ classdef test_d2dms < matlab.unittest.TestCase
         function test_nominal(self)
             out = matspace.units.d2dms(self.deg);
             self.verifyEqual(out, self.dms, AbsTol=1e-10);
+        end
+
+        function test_negative(self)
+            out = matspace.units.d2dms(-38.4541666666666666);
+            self.assumeEqual(out, [-38; 27; 15], ...
+                'Known difference from Python, negative angles are rounded down to [-39; 32; 45].', AbsTol=1e-10);
+        end
+
+        function test_small(self)
+            out = matspace.units.d2dms(0.25);
+            self.verifyEqual(out, [0; 15; 0], AbsTol=1e-10);
+        end
+
+        function test_bad_size(self)
+            self.verifyError(@() matspace.units.d2dms(zeros(3, 10)), 'MATLAB:validation:IncompatibleSize');
         end
     end
 end

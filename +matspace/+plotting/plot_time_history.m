@@ -65,6 +65,7 @@ function [fig_hand] = plot_time_history(description, time, data, varargin)
 %         function for plotting.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Rewritten by David C. Stauffer in January 2026 based on newer python version.
+%     5.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.get_start_date
@@ -90,10 +91,6 @@ addRequired(p, 'Data', @fun_is_data);
 addParameter(p, 'Opts', Opts(), @fun_is_opts);
 addParameter(p, 'IgnoreEmpties', false, @fun_is_bool);
 addParameter(p, 'SkipSetupPlots', false, @fun_is_bool);
-addParameter(p, 'CaseName', '', @fun_is_text);
-addParameter(p, 'SavePlot', false, @fun_is_bool);
-addParameter(p, 'SavePath', '', @fun_is_text);
-addParameter(p, 'Classify', @fun_is_text);
 addParameter(p, 'LogLevel', 10, @fun_is_log_level);
 % do parse
 parse(p, description, time, data, varargin{:});

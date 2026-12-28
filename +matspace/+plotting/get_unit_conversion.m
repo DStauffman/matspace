@@ -30,6 +30,7 @@ function [new_units, unit_mult] = get_unit_conversion(conversion, units)
 %     1.  Written by David C. Stauffer in February 2021 when he had to deal with arcseconds and other
 %         special cases.
 %     2.  Translated from Python into Matlab by David C. Stauffer in January 2022.
+%     3.  Updated in December 2026 to correct the labels for arcseconds.
 
 arguments (Output)
     new_units (1, :) char
@@ -59,7 +60,7 @@ if strcmp(conversion, 'percentage')
     return
 end
 [unit_mult, label] = get_factors(conversion, true);
-if any(strcmp(units, {'', 'rad', 'rad^2'})) && contains('arc', conversion)  % check direction of contains statement
+if any(strcmp(units, {'', 'rad', 'rad^2'})) && contains(conversion, 'arc')
     new_units = label;
 elseif strcmp(units, 'rad^2')
     new_units = ['(', label, 'rad)^2'];

@@ -4,6 +4,7 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
     %     Nominal
     %     Multishift
     %     In-place
+    %     90 degrees
 
     properties
         vec1,
@@ -28,7 +29,7 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
     methods (Test)
         function test_small(self)
             angle = matspace.vectors.vec_angle(self.vec1, self.vec2);
-            self.verifyEqual(angle, self.exp1, AbsTol=14);
+            self.verifyEqual(angle, self.exp1, AbsTol=1e-14);
         end
 
         function test_bad_small(self)
@@ -38,9 +39,9 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_nominal(self)
             angle = matspace.vectors.vec_angle(self.vec1, self.vec3);
-            self.verifyEqual(angle, self.exp2, AbsTol=14);
+            self.verifyEqual(angle, self.exp2, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle(self.vec1, self.vec3, UseCross=false);
-            self.verifyEqual(angle, self.exp2, AbsTol=14);
+            self.verifyEqual(angle, self.exp2, AbsTol=1e-14);
         end
 
         function test_matrix(self)
@@ -49,13 +50,13 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
             exp1 = [0.0, self.exp1, self.exp2, 0.0];
             exp2 = [self.exp1, self.exp1, self.exp2, 0.0];
             angle = matspace.vectors.vec_angle(matrix1, self.vec1);  % TODO: allow this case
-            self.verifyEqual(angle, exp1, AbsTol=14);
+            self.verifyEqual(angle, exp1, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle(self.vec1, matrix1);  % TODO: allow this case
-            self.verifyEqual(angle, exp1, AbsTol=14);
+            self.verifyEqual(angle, exp1, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle(matrix1, matrix2);
-            self.verifyEqual(angle, exp2, AbsTol=14);
+            self.verifyEqual(angle, exp2, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle(matrix1, matrix2, UseCross=false);
-            self.verifyEqual(angle, exp2, AbsTol=12);
+            self.verifyEqual(angle, exp2, AbsTol=1e-12);
         end
 
         function test_bad_sizes(self)
@@ -65,9 +66,9 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_not_normalized(self)
             angle = matspace.vectors.vec_angle([0; 2; 0], [0; -5; 5], Normalized=false, UseCross=true);
-            self.verifyEqual(angle, 3 * pi / 4, AbsTol=14);
+            self.verifyEqual(angle, 3 * pi / 4, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle([0; 2; 0], [0; -5; 5], Normalized=false, UseCross=false);
-            self.verifyEqual(angle, 3 * pi / 4, AbsTol=14);
+            self.verifyEqual(angle, 3 * pi / 4, AbsTol=1e-14);
         end
 
         function test_4d_vector(self)
@@ -79,13 +80,28 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_2d_vector(self)
             angle = matspace.vectors.vec_angle([1; 0], [-0.5; sqrt(3) / 2], UseCross=false);
-            self.verifyEqual(angle, self.exp3, AbsTol=14);
+            self.verifyEqual(angle, self.exp3, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle([1; 0], [-0.5; -sqrt(3) / 2], UseCross=false);
-            self.verifyEqual(angle, self.exp3, AbsTol=14);
+            self.verifyEqual(angle, self.exp3, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle([1; 0], [-0.5; sqrt(3) / 2], UseCross=true);
-            self.verifyEqual(angle, self.exp3, AbsTol=14);
+            self.verifyEqual(angle, self.exp3, AbsTol=1e-14);
             angle = matspace.vectors.vec_angle([1; 0], [-0.5; -sqrt(3) / 2], UseCross=true);
-            self.verifyEqual(angle, self.exp3, AbsTol=14);
+            self.verifyEqual(angle, self.exp3, AbsTol=1e-14);
+        end
+
+        function test_90_deg(self)
+            theta = pi / 2;
+            phi = pi / 4;
+            vec1 = [1; 1; 1] / sqrt(3);
+            u = cross(vec1, [0; 0; 1]);
+            w = cross(vec1, u);
+            vec2 = cos(theta) * vec1 + sin(theta) * (cos(phi) * u + sin(phi) * w);
+            vec2 = vec2 / norm(vec2);
+            % Note: arcsine is only accurate to about 1e-8 when near 90 degrees
+            angle = matspace.vectors.vec_angle(vec1, vec2, UseCross=true);
+            self.verifyEqual(angle, theta, AbsTol=1e-7);
+            angle = matspace.vectors.vec_angle(vec1, vec2, UseCross=false);
+            self.verifyEqual(angle, theta, AbsTol=1e-14);
         end
     end
 end

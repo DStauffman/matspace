@@ -51,10 +51,12 @@ function [fig_hand, err] = plot_quaternion(description, time_one, quat_one, vara
 % Change Log:
 %     1.  Written by David C. Stauffer in March 2025 to wrap existing general_quaternion_plot.
 %     2.  Updated by David C. Stauffer in January 2026 to more closely mimic Python version.
+%     3.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.make_quaternion_plot
 import matspace.plotting.Opts
+import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_log_level
 import matspace.plotting.private.fun_is_opts
 import matspace.plotting.private.fun_is_quat
@@ -106,9 +108,10 @@ elseif is_date_o && ~is_date_1 && ~is_date_2
     this_opts = this_opts.convert_dates('sec');
 end
 % opts overrides
+[this_opts.case_name, unmatched] = kwargs_pop(unmatched, 'CaseName', this_opts.case_name);
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);
-[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'save_path', this_opts.save_path);
-[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'classify', this_opts.classify);
+[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'SavePath', this_opts.save_path);
+[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'Classify', this_opts.classify);
 
 % alias opts
 [time_units,   unmatched] = kwargs_pop(unmatched, 'TimeUnits', this_opts.time_base);
@@ -126,6 +129,7 @@ end
 [show_rms,     unmatched] = kwargs_pop(unmatched, 'ShowRms', this_opts.show_rms);
 [legend_loc,   unmatched] = kwargs_pop(unmatched, 'LegendLoc', this_opts.leg_spot);
 [show_extra,   unmatched] = kwargs_pop(unmatched, 'ShowExtra', this_opts.show_xtra);
+[fig_visible,  unmatched] = kwargs_pop(unmatched, 'FigVisible', this_opts.show_plot);
 [name_one,     unmatched] = kwargs_pop(unmatched, 'NameOne', '');
 [name_two,     unmatched] = kwargs_pop(unmatched, 'NameTwo', '');
 [name_one, name_two] = this_opts.get_name_one_and_two(NameOne=name_one, NameTwo=name_two);
@@ -158,6 +162,7 @@ unmatched_args = namedargs2cell(unmatched);
     MakeSubplots=sub_plots, ...
     PlotComponents=plot_comps, ...
     SingleLines=single_lines, ...
+    FigVisible=fig_visible, ...
     UseMean=use_mean, ...
     LabelVertLines=lab_vert, ...
     PlotZero=plot_zero, ...
@@ -169,7 +174,7 @@ unmatched_args = namedargs2cell(unmatched);
 
 if ~skip_setup_plots
     % setup plots
-    setup_plots(fig_hand, opts);
+    setup_plots(fig_hand, this_opts);
 end
 if log_level >= 4
     fprintf(1, '... done.\n')

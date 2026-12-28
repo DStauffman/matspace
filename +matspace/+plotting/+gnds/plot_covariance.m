@@ -54,6 +54,7 @@ function [fig_hand, err] = plot_covariance(kf1, kf2, varargin)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated in December 2026 to correctly use the save path and classification options.
 
 %% Imports
 import matspace.plotting.colors.get_nondeg_colorlists
@@ -149,8 +150,8 @@ end
 % opts overrides
 [this_opts.case_name, unmatched] = kwargs_pop(unmatched, 'CaseName', this_opts.case_name);
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);
-[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'save_path', this_opts.save_path);
-[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'classify', this_opts.classify);
+[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'SavePath', this_opts.save_path);
+[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'Classify', this_opts.classify);
 
 % alias opts
 [time_units,   unmatched] = kwargs_pop(unmatched, 'TimeUnits', this_opts.time_base);

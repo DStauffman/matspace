@@ -25,6 +25,10 @@ function [fig_hand] = plot_monte_carlo(time_one, data_one, varargin)
 %                               if numeric, then it's that sigma value, like 1-sig or 3-sig
 %         'PlotPercents' : (scalar) true/false or (1xN) numeric flag for whether to plot the percentile values
 %                               if numeric, then it's those values, otherwise it's 5% and 95% if true
+%         'CaseName'     : (char) name of the case, overrides the value in Opts
+%         'SavePlot'     : (scalar) true/false flag to save the plot, overrides the value in Opts
+%         'SavePath'     : (char) folder to save the plot to, overrides the value in Opts
+%         'Classify'     : (char) classification to put on the plot, overrides the value in Opts
 %
 % Output:
 %     fig_hand .. : (scalar) figure handles [num]
@@ -47,6 +51,7 @@ function [fig_hand] = plot_monte_carlo(time_one, data_one, varargin)
 %     3.  Updated by David C. Stauffer in Sep 2016 to use the built-in MATLAB inputParser.
 %     4.  Updated by David C. Stauffer in Jan 2018 to better set legends and use string arrays for names.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     6.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.convert_time_to_date
@@ -60,6 +65,7 @@ import matspace.plotting.private.fun_is_data
 import matspace.plotting.private.fun_is_opts
 import matspace.plotting.private.fun_is_text
 import matspace.plotting.private.fun_is_time
+import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.utils.ifelse
 
@@ -90,11 +96,15 @@ addParameter(p, 'Type', 'unity', @fun_is_text);
 addParameter(p, 'TruthTime', [], @fun_is_time);
 addParameter(p, 'TruthData', [], @fun_is_data);
 addParameter(p, 'TruthName', "Truth", @isstring);
-addParameter(p, 'SecondYScale', nan, @fun_is_2nd_units);  % TODO: put into opts?
+addParameter(p, 'SecondYScale', nan, @(x) isnumeric(x) && isscalar(x));  % TODO: put into opts?
 addParameter(p, 'PlotSigmas', true, fun_is_bool_num);  % TODO: must be scalar?
 addParameter(p, 'PlotPercents', false, fun_is_bool_num);
 addParameter(p, 'FigVisible', true, @fun_is_bool);
 addParameter(p, 'FigTheme', 'light', @fun_is_text);
+addParameter(p, 'CaseName', '', @fun_is_text);
+addParameter(p, 'SavePlot', false, @fun_is_bool);
+addParameter(p, 'SavePath', '', @fun_is_text);
+addParameter(p, 'Classify', '', @fun_is_text);
 % do parse
 parse(p, time_one, data_one, varargin{:});
 % create some convenient aliases
@@ -134,6 +144,8 @@ if isempty(p.Results.Opts)
 else
     opts = p.Results.Opts;
 end
+% use any overrides instead of the values in opts
+opts = override_opts(opts, rmfield(p.Results, p.UsingDefaults));
 if ~opts.show_plot && ismember('FigVisible', p.UsingDefaults)
     fig_visible = 'off';
 end

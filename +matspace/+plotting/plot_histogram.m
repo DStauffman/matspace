@@ -47,6 +47,14 @@ function [fig] = plot_histogram(description, data, bins, varargin)
 %     Figure and axis to use, otherwise create new ones
 % SkipSetupPlots : bool, optional, default is False
 %     Whether to skip the setup_plots step, in case you are manually adding to an existing axis
+% CaseName : str, optional
+%     Name of the case, overrides the value in Opts
+% SavePlot : bool, optional
+%     True/false flag to save the plot, overrides the value in Opts
+% SavePath : str, optional
+%     Folder to save the plot to, overrides the value in Opts
+% Classify : str, optional
+%     Classification to put on the plot, overrides the value in Opts
 % **kwargs : dict
 %     Additional plotting arguments to override Opts, from {"legend_loc"}
 %
@@ -70,6 +78,7 @@ function [fig] = plot_histogram(description, data, bins, varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2021.
 %     2.  Translated into Matlab by David C. Stauffer in 2026.
+%     3.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -79,9 +88,12 @@ import matspace.plotting.Opts
 import matspace.plotting.plot_rms_lines
 import matspace.plotting.plot_second_yunits
 import matspace.plotting.private.create_figure
+import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_colormap
 import matspace.plotting.private.fun_is_fig_ax
 import matspace.plotting.private.fun_is_opts
+import matspace.plotting.private.fun_is_text
+import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.plotting.show_zero_ylim
 import matspace.plotting.whitten
@@ -114,6 +126,10 @@ addParameter(p, 'FigAx', [], @fun_is_fig_ax);
 addParameter(p, 'SkipSetupPlots', false, @islogical);
 addParameter(p, 'LegendLoc', '', @ischar);
 addParameter(p, 'FigVisible', true, @islogical);
+addParameter(p, 'CaseName', '', @fun_is_text);
+addParameter(p, 'SavePlot', false, @fun_is_bool);
+addParameter(p, 'SavePath', '', @fun_is_text);
+addParameter(p, 'Classify', '', @fun_is_text);
 
 parse(p, varargin{:});
 counts            = p.Results.Counts;
@@ -137,6 +153,8 @@ fig_ax            = p.Results.FigAx;
 skip_setup_plots  = p.Results.SkipSetupPlots;
 legend_loc        = p.Results.LegendLoc;
 fig_visible       = ifelse(p.Results.FigVisible, 'on', 'off');
+% use any overrides instead of the values in opts
+opts = override_opts(opts, rmfield(p.Results, p.UsingDefaults));
 if ~opts.show_plot && ismember('FigVisible', p.UsingDefaults)
     fig_visible = 'off';
 end

@@ -3,16 +3,20 @@ function [fig] = plot_population_pyramid(age_bins, male_per, fmal_per, varargin)
 % PLOT_POPULATION_PYRAMID  plots the standard population pyramid.
 %
 % Input:
-%     age_bins . : (1xN+1) Age boundaries to plot
-%     male_per . : (1xN) Male population percentage in each bin
-%     fmal_per . : (1xN) Female population percentage in each bin
-%     varargin . : (char, value) pairs for other options, from:
-%         Opts . : (class) optional plotting commands, see Opts.m for more information
-%         Title  :
-%         Name1  : (1xA) time points for series two, default is empty
-%         Name2  : (BxA) data points for series two, default is empty
-%         Color1 : (char) text to put on the plot titles, default is empty string
-%         Color2 : (char) type of data to use when converting axis scale, default is 'unity'
+%     age_bins ... : (1xN+1) Age boundaries to plot
+%     male_per ... : (1xN) Male population percentage in each bin
+%     fmal_per ... : (1xN) Female population percentage in each bin
+%     varargin ... : (char, value) pairs for other options, from:
+%         Opts ... : (class) optional plotting commands, see Opts.m for more information
+%         Title .. :
+%         Name1 .. : (1xA) time points for series two, default is empty
+%         Name2 .. : (BxA) data points for series two, default is empty
+%         Color1 . : (char or 1x3) color for the bars of the first group, default is 'b'
+%         Color2 . : (char or 1x3) color for the bars of the second group, default is 'r'
+%         CaseName : (char) name of the case, overrides the value in Opts
+%         SavePlot : (scalar) true/false flag to save the plot, overrides the value in Opts
+%         SavePath : (char) folder to save the plot to, overrides the value in Opts
+%         Classify : (char) classification to put on the plot, overrides the value in Opts
 %
 % Output:
 %     fig : figure handle
@@ -32,14 +36,16 @@ function [fig] = plot_population_pyramid(age_bins, male_per, fmal_per, varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in June 2017.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.latex.bins_to_str_ranges
 import matspace.plotting.Opts
 import matspace.plotting.private.fun_is_bool
-import matspace.plotting.private.fun_is_colormap
+import matspace.plotting.private.fun_is_color
 import matspace.plotting.private.fun_is_opts
 import matspace.plotting.private.fun_is_text
+import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.utils.ifelse
 
@@ -58,6 +64,10 @@ addParameter(p, 'Color1', 'b', @fun_is_color);
 addParameter(p, 'Color2', 'r', @fun_is_color);
 addParameter(p, 'FigVisible', true, @fun_is_bool);
 addParameter(p, 'FigTheme', 'light', @fun_is_text);
+addParameter(p, 'CaseName', '', @fun_is_text);
+addParameter(p, 'SavePlot', false, @fun_is_bool);
+addParameter(p, 'SavePath', '', @fun_is_text);
+addParameter(p, 'Classify', '', @fun_is_text);
 % do parse
 parse(p, varargin{:});
 % create some convenient aliases
@@ -75,6 +85,8 @@ if isempty(p.Results.Opts)
 else
     opts = p.Results.Opts;
 end
+% use any overrides instead of the values in opts
+opts = override_opts(opts, rmfield(p.Results, p.UsingDefaults));
 if ~opts.show_plot && ismember('FigVisible', p.UsingDefaults)
     fig_visible = 'off';
 end

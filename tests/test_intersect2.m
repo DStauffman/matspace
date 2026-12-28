@@ -14,6 +14,8 @@ classdef test_intersect2 < matlab.unittest.TestCase
 %     Rows (x2)
 %     Rows & Order
 %     Stable
+%     Scalars
+%     Quantization effects
 
     methods (Test)
         function test_nominal(self)
@@ -280,6 +282,17 @@ classdef test_intersect2 < matlab.unittest.TestCase
             self.verifyEqual(size(c),  [0, 1]);
             self.verifyEqual(size(ia), [0, 1]);
             self.verifyEqual(size(ib), [0, 1]);
+        end
+
+        function test_scalars(self)
+            c = matspace.stats.intersect2(5, 4.9, 0.5);
+            self.verifyEqual(c, 5);
+        end
+
+        function test_quant_effects(self)
+            % Note: this is an example where something slightly outside of the tolerance can still be matched.
+            c = matspace.stats.intersect2(225409, 225449, 30);
+            self.verifyEqual(c, 225409);
         end
 
         % TODO: add matrices

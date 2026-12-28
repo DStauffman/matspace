@@ -7,6 +7,9 @@ classdef test_plot_phases < matlab.unittest.TestCase
     %     Outside Figure
     %     Classified options with test banner (and replacements)
     %     Bad option (should error)
+    %     Only start times
+    %     Default colors and no labels
+    %     Only one phase
 
     properties
         fig,
@@ -69,6 +72,32 @@ classdef test_plot_phases < matlab.unittest.TestCase
             time_as_dates = self.dates(1) + seconds(self.times2);
             matspace.plotting.plot_phases(self.ax, time_as_dates, self.colorlists.default(1, :), 'Monitor');
             legend(self.ax, 'show');
+        end
+
+        function test_only_start_times(self)
+            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            matspace.plotting.plot_phases(self.ax, self.times(1, :), self.colors, self.labels);
+            boxes = findobj(self.ax, 'Type', 'Patch');
+            % each phase should end when the next one starts
+            starts = sort(arrayfun(@(x) min(x.XData), boxes))';
+            ends = sort(arrayfun(@(x) max(x.XData), boxes))';
+            self.verifyEqual(starts, [5 20 30 50]);
+            self.verifyEqual(ends, [20 30 50 100]);
+        end
+
+        function test_defaults(self)
+            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            matspace.plotting.plot_phases(self.ax, self.times);
+            self.verifyLength(findobj(self.ax, 'Type', 'Patch'), 4);
+            self.verifyEmpty(findobj(self.ax, 'Type', 'Text'));
+        end
+
+        function test_one_phase(self)
+            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            matspace.plotting.plot_phases(self.ax, [10; 30], [1 0 0], 'Phase');
+            box = findobj(self.ax, 'Type', 'Patch');
+            self.verifyLength(box, 1);
+            self.verifyEqual([min(box.XData), max(box.XData)], [10 30]);
         end
     end
 end

@@ -88,6 +88,33 @@ classdef test_plot_monte_carlo < matlab.unittest.TestCase
                 DeScRiPtIoN='Letters!');
         end
 
+        function test_with_second_y_scale(self)
+            fig = matspace.plotting.plot_monte_carlo(self.time, self.data, Opts=self.opts, SecondYScale=1000, Type='population');
+            self.figs = fig;
+            ax = findobj(fig(1), 'Type', 'axes');
+            self.verifyLength(ax.YAxis, 2);
+            self.verifyEqual(ax.YAxis(2).Limits, 1000 * ax.YAxis(1).Limits, RelTol=1e-14);
+            self.verifyEqual(ax.YAxis(2).Label.String, 'Actual Population [#]');
+        end
+
+        function test_with_second_y_scale_and_differences(self)
+            self.opts.names = ["One", "Two"];
+            for sub_plots = [true false]
+                self.opts.sub_plots = sub_plots;
+                fig = matspace.plotting.plot_monte_carlo(self.time, self.data, Opts=self.opts, SecondYScale=1000, ...
+                    TimeTwo=self.time, DataTwo=1.1*self.data);
+                self.figs = [self.figs, fig];
+                self.verifyLength(findobj(fig, 'Type', 'axes'), 2);
+            end
+        end
+
+        function test_with_bad_second_y_scale(self)
+            for value = {{'mm', 1000}, 'milli', [1 2]}
+                self.verifyError(@() matspace.plotting.plot_monte_carlo(self.time, self.data, SecondYScale=value{1}), ...
+                    'MATLAB:InputParser:ArgumentFailedValidation');
+            end
+        end
+
         function test_with_missing_inputs(self)
             self.verifyError(@() matspace.plotting.plot_monte_carlo(0), 'MATLAB:minrhs');
         end

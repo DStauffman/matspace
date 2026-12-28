@@ -50,10 +50,11 @@ function [] = setup_plots(fig_hand, opts)
 %     2.  Updated by David C. Stauffer in March 2020 to support datetime time vectors.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Updated by David C. Stauffer in March 2026 to remove X-scale and Y-scale options.
+%     5.  Updated in December 2026 to allow no figures and to allow the case name to be a string.
 
 %% Arguments
 arguments
-    fig_hand (1, :) matlab.ui.Figure
+    fig_hand (1, :) {mustBeFigures}
     opts (1, 1) matspace.plotting.Opts
 end
 
@@ -74,7 +75,7 @@ end
 fig_hand = fig_hand(:)';
 
 %% opts Aliases
-update_name    = ~isempty(opts.case_name);
+update_name    = strlength(opts.case_name) > 0;
 save_plot      = opts.save_plot;
 have_save_path = ~isempty(opts.save_path);
 show_link      = opts.show_link;
@@ -83,7 +84,7 @@ plot_type      = opts.plot_type;
 
 %% append case name to plots
 if update_name
-    titleprefix(fig_hand,[opts.case_name,' - ']);
+    titleprefix(fig_hand,[char(opts.case_name),' - ']);
 end
 
 %% Label plot classification
@@ -109,4 +110,12 @@ if save_plot
     if show_link && ~isempty(fig_hand)
         fprintf('Plots saved to: <a href="matlab: web(''%s'',''-browser'');">%s</a>\n',save_path,save_path);
     end
+end
+
+
+%% Subfunctions - mustBeFigures
+function mustBeFigures(x)
+
+if ~isempty(x) && ~isa(x, 'matlab.ui.Figure')
+    throwAsCaller(MException('matspace:setup_plots:BadFigures','Must be empty or an array of figures.'));
 end

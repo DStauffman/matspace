@@ -1,0 +1,91 @@
+classdef test_plot_covariance < matlab.unittest.TestCase %#ok<*PROP>
+
+    % Tests the plot_covariance function with the following cases:
+    %     Nominal
+    %     Hidden through the options
+    %     Overriding the options for saving
+    %     Overriding the case name
+    %     Overriding the classification
+    %     Skipping setup_plots
+    %     Original options are not changed
+
+    properties
+        kf1
+        kf2
+        opts
+        folder
+        figs
+    end
+
+    methods (TestMethodSetup)
+        function initialize(self)
+            self.kf1 = struct(name='KF1', time=0:10, covar=1e-6*ones(3, 11), active=1:3);
+            self.kf2 = self.kf1;
+            self.kf2.name = 'KF2';
+            self.opts = matspace.plotting.Opts();
+            self.opts.show_plot = false;
+            folder = self.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+            self.folder = folder.Folder;
+            self.figs = findall(groot, 'Type', 'figure');
+        end
+    end
+
+    methods (TestMethodTeardown)
+        function close_figures(self)
+            close(setdiff(findall(groot, 'Type', 'figure'), self.figs));
+        end
+    end
+
+    methods
+        function fig = call(self, varargin)
+            fig = matspace.plotting.gnds.plot_covariance(self.kf1, self.kf2, varargin{:}, Opts=self.opts, LogLevel=0);
+        end
+    end
+
+    methods (Test)
+        function test_nominal(self)
+            fig = self.call();
+            self.verifyNotEmpty(fig);
+            self.verifyEmpty(dir(fullfile(self.folder, '*.png')));
+        end
+
+        function test_hidden(self)
+            fig = self.call();
+            self.verifyEqual(fig(1).Visible, matlab.lang.OnOffSwitchState.off);
+        end
+
+        function test_saving(self)
+            fig = self.call(SavePlot=true, SavePath=self.folder);
+            self.verifyLength(dir(fullfile(self.folder, '*.png')), length(fig));
+        end
+
+        function test_not_saving(self)
+            self.opts.save_plot = true;
+            self.opts.save_path = self.folder;
+            self.call(SavePlot=false);
+            self.verifyEmpty(dir(fullfile(self.folder, '*.png')));
+        end
+
+        function test_case_name(self)
+            fig = self.call(CaseName='Testing');
+            self.verifyTrue(startsWith(fig(1).Name, 'Testing - '));
+        end
+
+        function test_classify(self)
+            fig = self.call(Classify='UNCLASSIFIED');
+            self.verifyNotEmpty(findall(fig(1), 'String', 'UNCLASSIFIED'));
+        end
+
+        function test_skip_setup_plots(self)
+            self.opts.case_name = 'Testing';
+            fig = self.call(SkipSetupPlots=true);
+            self.verifyFalse(startsWith(fig(1).Name, 'Testing'));
+        end
+
+        function test_original_opts(self)
+            self.call(SavePlot=true, SavePath=self.folder, CaseName='Testing');
+            self.verifyFalse(self.opts.save_plot);
+            self.verifyEqual(self.opts.case_name, matspace.plotting.Opts().case_name);
+        end
+    end
+end

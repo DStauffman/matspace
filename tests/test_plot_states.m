@@ -5,6 +5,7 @@ classdef test_plot_states < matlab.unittest.TestCase
     %     Comparison
     %     Comparison with mismatched states
     %     Error output
+    %     Groups with states that do not exist
 
     properties
         fig_hand,
@@ -61,6 +62,12 @@ classdef test_plot_states < matlab.unittest.TestCase
             self.fig_hand = matspace.plotting.gnds.plot_states(self.gnd1, self.gnd2, Groups=groups, Opts=self.opts);
             % mock_logger.log.assert_any_call(LogLevel.L4, "Plotting %s plots ...", "State Estimates")
             % mock_logger.log.assert_called_with(LogLevel.L4, "... done.")
+        end
+
+        function test_groups_with_missing_states(self)
+            groups = {[1, 2, 3], [5, 9, 13, 17, 21, 25, 29, 33]};
+            self.fig_hand = matspace.plotting.gnds.plot_states(self.gnd1, self.gnd2, Groups=groups, Opts=self.opts);
+            self.verifyNotEmpty(self.fig_hand);
         end
     end
 end

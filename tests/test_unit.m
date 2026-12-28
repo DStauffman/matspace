@@ -8,6 +8,7 @@ classdef test_unit < matlab.unittest.TestCase
     %     first non-singleton dimension
     %     zero vector
     %     complex conjugate
+    %     matrix, and each of its columns
 
     methods (Test)
         function test_row(self)
@@ -56,6 +57,17 @@ classdef test_unit < matlab.unittest.TestCase
             y = matspace.utils.unit(x);
             self.verifyEqual(sum(y.*conj(y)), ones(1,2), AbsTol=1e-15);
             self.verifyEqual(diff(y./x), zeros(1,2), AbsTol=1e-15);
+        end
+
+        function test_matrix(self)
+            x = [1 0 -1; 0 0 0; 0 0 1];
+            exp = [1 nan -sqrt(2)/2; 0 nan 0; 0 nan sqrt(2)/2];
+            y = matspace.utils.unit(x, 1);
+            self.verifyEqual(y, exp, AbsTol=1e-15);
+            for i = 1:3
+                y = matspace.utils.unit(x(:, i));
+                self.verifyEqual(y, exp(:, i), AbsTol=1e-15);
+            end
         end
     end
 end

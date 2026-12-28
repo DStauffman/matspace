@@ -3,6 +3,7 @@ classdef test_rot < matlab.unittest.TestCase
     % Tests the rot function with the following cases:
     %     Reference 1, single axis
     %     Reference 2, single axis
+    %     Bad axis
 
     properties
         t1,
@@ -105,6 +106,11 @@ classdef test_rot < matlab.unittest.TestCase
 
         function test_mult_ax_mult_rot_mult_units(self)
             % mutiple axis, multiple rotations, multiple units
+        end
+
+        function test_bad_axis(self)
+            self.verifyError(@() matspace.vectors.rot(4, self.t1), ?MException);
+            self.verifyError(@() matspace.vectors.rot(pi/2, 2), ?MException);
         end
     end
 end

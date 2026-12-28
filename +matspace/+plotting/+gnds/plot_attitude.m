@@ -55,6 +55,7 @@ function [fig_hand, err] = plot_attitude(kf1, kf2, varargin)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.make_quaternion_plot
@@ -64,7 +65,6 @@ import matspace.plotting.private.fun_is_dict
 import matspace.plotting.private.fun_is_gnd
 import matspace.plotting.private.fun_is_log_level
 import matspace.plotting.private.fun_is_opts
-import matspace.plotting.private.fun_is_text
 import matspace.plotting.private.kwargs_pop
 import matspace.plotting.setup_plots
 
@@ -79,10 +79,6 @@ addParameter(p, 'Truth', [], @fun_is_gnd);
 addParameter(p, 'SkipSetupPlots', false, @fun_is_bool);
 addParameter(p, 'Fields', '', @fun_is_dict);
 addParameter(p, 'LogLevel', 10, @fun_is_log_level);
-addParameter(p, 'CaseName', '', @fun_is_text);
-addParameter(p, 'SavePlot', false, @fun_is_bool);
-addParameter(p, 'SavePath', '', @fun_is_text);
-addParameter(p, 'Classify', @fun_is_text);
 % do parse
 parse(p, kf1, kf2, varargin{:});
 % create some convenient aliases
@@ -120,8 +116,8 @@ end
 % opts overrides
 [this_opts.case_name, unmatched] = kwargs_pop(unmatched, 'CaseName', this_opts.case_name);
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);
-[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'save_path', this_opts.save_path);
-[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'classify', this_opts.classify);
+[this_opts.save_path, unmatched] = kwargs_pop(unmatched, 'SavePath', this_opts.save_path);
+[this_opts.classify,  unmatched] = kwargs_pop(unmatched, 'Classify', this_opts.classify);
 
 % alias opts
 [time_units,   unmatched] = kwargs_pop(unmatched, 'TimeUnits', this_opts.time_base);
@@ -139,6 +135,7 @@ end
 [show_rms,     unmatched] = kwargs_pop(unmatched, 'ShowRms', this_opts.show_rms);
 [legend_loc,   unmatched] = kwargs_pop(unmatched, 'LegendLoc', this_opts.leg_spot);
 [show_extra,   unmatched] = kwargs_pop(unmatched, 'ShowExtra', this_opts.show_xtra);
+[fig_visible,  unmatched] = kwargs_pop(unmatched, 'FigVisible', this_opts.show_plot);
 [name_one,     unmatched] = kwargs_pop(unmatched, 'NameOne', '');
 [name_two,     unmatched] = kwargs_pop(unmatched, 'NameTwo', '');
 [name_one, name_two] = this_opts.get_name_one_and_two(NameOne=name_one, NameTwo=name_two, Kf1=kf1, Kf2=kf2);
@@ -187,6 +184,7 @@ for k = 1:length(all_keys)
         MakeSubplots=sub_plots, ...
         PlotComponents=plot_comps, ...
         SingleLines=single_lines, ...
+        FigVisible=fig_visible, ...
         UseMean=use_mean, ...
         LabelVertLines=lab_vert, ...
         PlotZero=plot_zero, ...

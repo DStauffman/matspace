@@ -19,7 +19,11 @@ function [fig_hand] = plot_correlation_matrix(data, labels, units, kwargs)
 %         LegendScale    :
 %         FigAx          :
 %         SkipSetupPlots :
-%         FigVisible     :
+%         FigVisible     : whether to show the figure, default is the show_plot value in Opts
+%         CaseName       : (char) name of the case, overrides the value in Opts
+%         SavePlot       : (scalar) true/false flag to save the plot, overrides the value in Opts
+%         SavePath       : (char) folder to save the plot to, overrides the value in Opts
+%         Classify       : (char) classification to put on the plot, overrides the value in Opts
 %
 % Output:
 %     fig_hand ......... : (scalar) figure handles [num]
@@ -50,6 +54,7 @@ function [fig_hand] = plot_correlation_matrix(data, labels, units, kwargs)
 %     1.  Written by David C. Stauffer in June 2014.
 %     2.  Updated to accept varargin for lots of other options in March 2016.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     4.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Arguments
 arguments
@@ -70,7 +75,11 @@ arguments
     kwargs.LegendScale {mustBe2ndUnits} = 'unity'
     kwargs.FigAx {mustBeFigAx} = []
     kwargs.SkipSetupPlots (1, 1) logical = false
-    kwargs.FigVisible (1, 1) logical = true
+    kwargs.FigVisible (1, 1) logical
+    kwargs.CaseName {mustBeTextScalar}
+    kwargs.SavePlot (1, 1) logical
+    kwargs.SavePath {mustBeTextScalar}
+    kwargs.Classify {mustBeTextScalar}
 end
 % Parser
 opts             = kwargs.Opts;
@@ -87,9 +96,15 @@ plot_borders     = kwargs.PlotBorder;
 legend_scale     = kwargs.LegendScale;
 fig_ax           = kwargs.FigAx;
 skip_setup_plots = kwargs.SkipSetupPlots;
-fig_visible      = ifelse(kwargs.FigVisible, 'on', 'off');
 if isempty(opts)
     opts = Opts();
+end
+% use any overrides instead of the values in opts
+opts = override_opts(opts, kwargs);
+if isfield(kwargs, 'FigVisible')
+    fig_visible = ifelse(kwargs.FigVisible, 'on', 'off');
+else
+    fig_visible = ifelse(opts.show_plot, 'on', 'off');
 end
 if isempty(color_map)
     cm = ColorMap(opts.colormap);
@@ -104,6 +119,7 @@ import matspace.plotting.colors.ColorMap
 import matspace.plotting.get_unit_conversion
 import matspace.plotting.Opts
 import matspace.plotting.private.create_figure
+import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.utils.ifelse
 

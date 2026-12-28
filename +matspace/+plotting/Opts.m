@@ -296,8 +296,8 @@ classdef Opts
                         non_defaults.(this_field) = self.(this_field);
                     end
                 else
-                    % otherwise, do a numeric comparsion, which can be a vector (but not 2D matrix)
-                    if any(self.(this_field) ~= Nom.(this_field))
+                    % otherwise, compare the values, which can be any size or type
+                    if ~isequaln(self.(this_field), Nom.(this_field))
                         non_defaults.(this_field) = self.(this_field);
                     end
                 end

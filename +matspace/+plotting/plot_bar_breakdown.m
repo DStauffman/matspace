@@ -32,6 +32,7 @@ function [fig_hand] = plot_bar_breakdown(description, time, data, varargin)
 %     1.  Written by David C. Stauffer in June 2017.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in February 2026 for SlideBy and SubBy options.
+%     4.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.make_bar_plot
@@ -58,10 +59,6 @@ addParameter(p, 'IgnoreEmpties', false, @fun_is_bool);
 addParameter(p, 'SkipSetupPlots', false, @fun_is_bool);
 addParameter(p, 'SlideBy', 0, @isscalar);  % && @isnumeric
 addParameter(p, 'SubBy', 0, @isscalar)  % && @isnumeric
-addParameter(p, 'CaseName', '', @fun_is_text);
-addParameter(p, 'SavePlot', false, @fun_is_bool);
-addParameter(p, 'SavePath', '', @fun_is_text);
-addParameter(p, 'Classify', @fun_is_text);
 addParameter(p, 'LogLevel', 10, @fun_is_log_level);
 % do parse
 parse(p, description, time, data, varargin{:});

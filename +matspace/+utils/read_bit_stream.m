@@ -23,19 +23,24 @@ function read_bit_stream(fid,nlines,reset)
 % Change Log:
 %     1.  Written by David C. Stauffer in May 2009.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated in December 2026 to handle partial packets and to always reset to the original place.
 
 %% Read bit stream
+start = ftell(fid);
 for i = 1:nlines
     % read as bit stream
     bin_str = zeros(1,64);
     % check for end of file
-    fread(fid,1,'bit8');
-    if feof(fid)
+    [~, bytes_read] = fread(fid,8,'uint8');
+    if bytes_read == 0
         disp('The end of the file was reached.');
         break
-    else
-        fseek(fid,-1,'cof');
     end
+    if bytes_read < 8
+        fprintf('A final partial packet of %i bytes was found.\n', bytes_read);
+        break
+    end
+    fseek(fid,-8,'cof');
     for j = 1:64
         bin_str(j) = dec2bin(abs(fread(fid,1,'bit1')),1);
     end
@@ -66,5 +71,5 @@ for i = 1:nlines
     disp(dble);
 end
 if reset
-    fseek(fid,-8*nlines,'cof');
+    fseek(fid,start,'bof');
 end

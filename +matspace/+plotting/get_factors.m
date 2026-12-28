@@ -28,6 +28,7 @@ function [mult, label] = get_factors(prefix, inverse)
 %     1.  Written by David C. Stauffer in November 2012 as part of yscale_plots.
 %     2.  Pulled out into a separate function by David C. Stauffer in February 2019.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     4.  Updated in December 2026 to correct the factors for milliarcseconds and microarcseconds.
 
 arguments (Input)
     prefix
@@ -222,16 +223,16 @@ switch prefix
         label = 'asec^2';
     case 'milliarcsecond'
         if ~inverse
-            mult = 1e3 * ARCSEC2RAD;
+            mult = 1e-3 * ARCSEC2RAD;
         else
-            mult = 1e-3 * RAD2ARCSEC;
+            mult = 1e3 * RAD2ARCSEC;
         end
         label = 'mas';
     case 'microarcsecond'
         if ~inverse
-            mult = 1e6 * ARCSEC2RAD;
+            mult = 1e-6 * ARCSEC2RAD;
         else
-            mult = 1e-6 * RAD2ARCSEC;
+            mult = 1e6 * RAD2ARCSEC;
         end
         label = [MICRO_SIGN, 'as'];
     otherwise

@@ -36,11 +36,12 @@ function [] = save_zoomed_version(fig, ax, ylims, kwargs)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated in December 2026 to work with only one Y axis, and with empty limits or options.
 
 arguments
     fig
     ax
-    ylims (1, 2) double = []
+    ylims (1, :) double {mustBeEmptyOrTwo} = zeros(1, 0)
     kwargs.UseDisplay (1, 1) logical = true
     kwargs.TitlePost {mustBeTextScalar} = ' (Zoomed)'
     kwargs.Opts {mustBeOpts} = []
@@ -56,7 +57,7 @@ if isempty(ylims)
     return
 end
 orig1 = ylim(ax);
-has_right_axis = strcmp(ax.YAxis(2).Visible, 'on');
+has_right_axis = length(ax.YAxis) > 1 && strcmp(ax.YAxis(2).Visible, 'on');
 if has_right_axis
     yyaxis(ax, 'right');
     orig2 = ylim(ax);
@@ -79,8 +80,7 @@ end
 if use_display
     fig.Name = [fig.Name, title_post];
 else
-    old_title = title(ax);
-    title(ax, [old_title, title_post]);
+    title(ax, [char(ax.Title.String), char(title_post)]);
 end
 % resave zoomed plot
 if ~isempty(opts) && ~isempty(opts.save_path) && opts.save_plot
@@ -91,6 +91,14 @@ end
 %% Subfunctions - mustBeOpts
 function mustBeOpts(x)
 import matspace.plotting.private.fun_is_opts
-if ~fun_is_opts(x)
-    throwAsCaller(MException('matspace:plot_cor:BadOpts','Opts must be empty, a struct, or Opts class.'));
+if ~isempty(x) && ~fun_is_opts(x)
+    throwAsCaller(MException('matspace:plot_cor:BadOpts','Opts must be empty or an Opts class.'));
+end
+
+
+%% Subfunctions - mustBeEmptyOrTwo
+function mustBeEmptyOrTwo(x)
+
+if ~isempty(x) && length(x) ~= 2
+    throwAsCaller(MException('matspace:save_zoomed:BadLimits','Limits must be empty or have exactly two elements.'));
 end

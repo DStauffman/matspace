@@ -63,6 +63,7 @@ classdef ColorMap
     
         function [color] = get_color(self, value)
             % Get the color based on the scalar value.
+            import matspace.utils.modd
             num_values = size(self.cmap, 1);
             if value > num_values
                 if self.wrap

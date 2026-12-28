@@ -39,10 +39,11 @@ function [q] = quat_from_euler(angles, seq)  %#codegen
 %     3.  Updated by David C. Stauffer in Jan 2010 for PGPR_1036.
 %     4.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     6.  Updated in December 2026 to once again allow any number of successive rotations.
 
 arguments (Input)
-    angles (3, :) double
-    seq (1, 3) double = [3 1 2]
+    angles (:, :) double
+    seq (1, :) double = [3 1 2]
 end
 arguments (Output)
     q (4, :) double
@@ -52,6 +53,11 @@ end
 %#ok<*EMIMP>
 import matspace.quaternions.qrot
 import matspace.quaternions.quat_mult
+
+% check that there is one row of angles for each rotation
+if size(angles, 1) ~= length(seq)
+    error('matspace:quaternions:SizeMismatch', 'The angles must have one row for each rotation in the sequence.');
+end
 
 % execute algorithm
 n = size(angles, 2);

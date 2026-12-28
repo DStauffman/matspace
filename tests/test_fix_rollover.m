@@ -6,6 +6,10 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
 %     Matrix dim 2
 %     Log level 1
 %     Optional inputs
+%     Empty
+%     Bad number of dimensions
+%     Bad dimension
+%     With NaNs
 
     properties
         data,
@@ -77,6 +81,26 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
             roll = 8;
             out  = matspace.utils.fix_rollover(data, roll, 1);
             self.verifyEqual(out, exp);
+        end
+
+        function test_empty(self)
+            out = matspace.utils.fix_rollover([], self.roll);
+            self.verifyEmpty(out);
+        end
+
+        function test_bad_ndims(self)
+            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll), 'matspace:rollVector');
+        end
+
+        function test_bad_dim(self)
+            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll, 1, 3), 'matspace:rollBadDim');
+        end
+
+        function test_with_nans(self)
+            self.data(3) = nan;
+            self.exp(3) = nan;
+            out = matspace.utils.fix_rollover(self.data, self.roll, 1);
+            self.verifyEqual(out, self.exp);
         end
     end
 end

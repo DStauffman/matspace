@@ -53,6 +53,7 @@ function [fig_hand, err] = plot_time_difference(description, time_one, data_one,
 % Change Log:
 %     1.  Written by David C. Stauffer in December 2022.
 %     2.  Updated to match Python version by David C Stauffer in February 2026.
+%     3.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 
 %% Imports
 import matspace.plotting.convert_time_to_date
@@ -81,10 +82,6 @@ addRequired(p, 'DataTwo', @fun_is_data);
 addParameter(p, 'Opts', Opts(), @fun_is_opts);
 addParameter(p, 'IgnoreEmpties', false, @fun_is_bool);
 addParameter(p, 'SkipSetupPlots', false, @fun_is_bool);
-addParameter(p, 'CaseName', '', @fun_is_text);
-addParameter(p, 'SavePlot', false, @fun_is_bool);
-addParameter(p, 'SavePath', '', @fun_is_text);
-addParameter(p, 'Classify', @fun_is_text);
 addParameter(p, 'LogLevel', 10, @fun_is_log_level);
 % do parse
 parse(p, description, time_one, data_one, time_two, data_two, varargin{:});
