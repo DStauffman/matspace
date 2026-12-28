@@ -102,5 +102,36 @@ classdef test_make_error_bar_plot < matlab.unittest.TestCase
                 LabelVertLines=self.label_vert_lines, ...
                 FigVisible=self.fig_visible);
         end
+
+        function test_single_lines(self)
+            self.fig_hand = matspace.plotting.make_error_bar_plot(self.description, self.time, self.data, ...
+                self.mins, self.maxs, SingleLines=true, FigVisible=self.fig_visible);
+            self.verifyLength(findobj(self.fig_hand, Type='axes'), 3);
+            self.verifyLength(findall(self.fig_hand, Type='errorbar'), 3);
+        end
+
+        function test_ignore_empties(self)
+            self.data(1, :) = 0;
+            self.data(3, :) = nan;
+            self.fig_hand = matspace.plotting.make_error_bar_plot(self.description, self.time, self.data, ...
+                self.mins, self.maxs, Elements=self.elements, IgnoreEmpties=true, FigVisible=self.fig_visible);
+            self.verifyLength(findall(self.fig_hand, Type='errorbar'), 1);
+            leg = findobj(self.fig_hand, Type='legend');
+            self.verifyTrue(any(startsWith(leg.String, 'y (RMS')));
+            self.verifyFalse(any(startsWith(leg.String, {'x (RMS', 'z (RMS'})));
+        end
+
+        function test_keep_empties(self)
+            self.data(1, :) = 0;
+            self.fig_hand = matspace.plotting.make_error_bar_plot(self.description, self.time, self.data, ...
+                self.mins, self.maxs, FigVisible=self.fig_visible);
+            self.verifyLength(findall(self.fig_hand, Type='errorbar'), 3);
+        end
+
+        function test_all_empty(self)
+            self.fig_hand = matspace.plotting.make_error_bar_plot(self.description, self.time, zeros(3, 11), ...
+                self.mins, self.maxs, IgnoreEmpties=true, FigVisible=self.fig_visible);
+            self.verifyEmpty(self.fig_hand);
+        end
     end
 end

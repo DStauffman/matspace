@@ -101,5 +101,18 @@ classdef test_make_bar_plot < matlab.unittest.TestCase  %#ok<*PROP>
                 FigVisible=self.fig_visible);
             self.verifyNotEmpty(self.fig_hand);
         end
+
+        function test_legend_scale(self)
+            data = 50 * ones(2, length(self.time));
+            self.fig_hand = matspace.plotting.make_bar_plot(self.description, self.time, data, ...
+                FigVisible=self.fig_visible);
+            leg = findobj(self.fig_hand, Type='legend');
+            self.verifyTrue(any(contains(leg.String, 'RMS: 50.000 %')));
+            close(self.fig_hand);
+            self.fig_hand = matspace.plotting.make_bar_plot(self.description, self.time, data, ...
+                LegendScale={'frac', 0.01}, FigVisible=self.fig_visible);
+            leg = findobj(self.fig_hand, Type='legend');
+            self.verifyTrue(any(contains(leg.String, 'RMS: 0.500 frac')));
+        end
     end
 end

@@ -214,5 +214,32 @@ classdef test_make_time_plot < matlab.unittest.TestCase  %#ok<*PROP>
         %         time, data, ShowRms=false, UseDatashader=true, FigVisible=self.fig_visible);
         %     self.verifyEqual(length(self.fig), 1);
         % end
+
+        function test_plot_types(self)
+            self.fig = matspace.plotting.make_time_plot(self.description, self.time, self.data, ...
+                PlotType='time', FigVisible=self.fig_visible);
+            line = findobj(self.fig, Type='line');
+            self.verifyEqual(line.LineStyle, '-');
+            close(self.fig);
+            self.fig = matspace.plotting.make_time_plot(self.description, self.time, self.data, ...
+                PlotType="scatter", FigVisible=self.fig_visible);
+            line = findobj(self.fig, Type='line');
+            self.verifyEqual(line.LineStyle, 'none');
+        end
+
+        function test_bad_plot_type(self)
+            self.fig = gobjects(1, 0);
+            self.verifyError(@() matspace.plotting.make_time_plot(self.description, self.time, self.data, ...
+                PlotType='bad', FigVisible=self.fig_visible), 'MATLAB:InputParser:ArgumentFailedValidation');
+        end
+
+        function test_single_lines(self)
+            data = [self.data; sin(self.time); cos(self.time)];
+            self.fig = matspace.plotting.make_time_plot(self.description, self.time, data, ...
+                SingleLines=true, FigVisible=self.fig_visible);
+            self.verifyLength(findobj(self.fig, Type='axes'), 3);
+            self.verifyLength(findobj(self.fig, Type='line'), 3);
+            self.verifyLength(findobj(self.fig, Type='legend'), 3);
+        end
     end
 end
