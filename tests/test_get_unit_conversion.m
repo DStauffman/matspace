@@ -77,6 +77,12 @@ classdef test_get_unit_conversion < matlab.unittest.TestCase  %#ok<*PROP>
             self.check('percentage', '', '%', 100);
         end
 
+        function test_strings(self)
+            self.check("milli", "m", 'mm', 1e3);
+            self.check("percentage", "", '%', 100);
+            self.check("", "m", '', 1);
+        end
+
         function test_bad_unitless(self)
             self.verifyError(@() matspace.plotting.get_unit_conversion('giga', ''), ?MException);
         end

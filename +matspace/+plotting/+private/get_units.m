@@ -25,6 +25,7 @@ function [new_units, unit_conv, leg_units, leg_conv] = get_units(units, second_u
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
+%     2.  Updated by David C. Stauffer in December 2026 to allow strings.
 
 arguments (Output)
     new_units (1, :) char
@@ -35,6 +36,9 @@ end
 
 import matspace.plotting.get_unit_conversion
 
+if isstring(legend_scale)
+    legend_scale = char(legend_scale);  % so that "" is treated as empty
+end
 [new_units, unit_conv] = get_unit_conversion(second_units, units);
 if ~isempty(legend_scale)
     [leg_units, leg_conv] = get_unit_conversion(legend_scale, units);

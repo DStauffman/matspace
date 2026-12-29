@@ -6,7 +6,7 @@ function [times, datum]  = make_time_and_data_lists(time, data, kwargs)
 %     time ..... : (1xN) time points, or cell array of them [num or datetime]
 %     data ..... : (MxN) data points, or cell array of them [num]
 %     DataAsRows : (scalar) true/false flag for one row (or one column) per channel [bool]
-%     IsQuat ... : |opt| (scalar) true/false flag to check that the data is a quaternion, default is false [bool]
+%     IsQuat ... : |opt| (scalar) true/false flag to check that the data is a normalized quaternion, default is false [bool]
 %
 % Output:
 %     times : (1xM) cell array of times for each channel
@@ -19,6 +19,7 @@ function [times, datum]  = make_time_and_data_lists(time, data, kwargs)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
+%     2.  Updated by David C. Stauffer in December 2026 to fix the quaternion option.
 
 arguments
     time
@@ -27,11 +28,10 @@ arguments
     kwargs.IsQuat (1,1) logical = false
 end
 
+import matspace.quaternions.mustBeQuat
+
 data_as_rows = kwargs.DataAsRows;
 is_quat = kwargs.IsQuat;
-if is_quat
-    mustBeQuat(data);
-end
 
 if isempty(data)
     % assert isempty(time, 'Time must be empty if data is empty.'  % TODO: include this?
@@ -61,6 +61,14 @@ end
 num_chan = length(datum);
 if is_quat && num_chan ~= 4
     error('Must be a 4-element quaternion');
+end
+if is_quat
+    if ~isscalar(unique(cellfun(@numel, datum)))
+        error('All four quaternion components must have the same length.');
+    end
+    % allow for missing data and single precision, as this is only for plotting
+    all_quats = cell2mat(cellfun(@(x) reshape(x, [], 1), datum, UniformOutput=false)).';
+    mustBeQuat(all_quats, Precision=1e-6, AllowNans=true);
 end
 if iscell(time)
     assert(length(time) == num_chan, 'The number of time channels must match the number of data channels, not %i and %i.', length(time), num_chan);

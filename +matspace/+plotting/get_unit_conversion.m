@@ -31,6 +31,7 @@ function [new_units, unit_mult] = get_unit_conversion(conversion, units)
 %         special cases.
 %     2.  Translated from Python into Matlab by David C. Stauffer in January 2022.
 %     3.  Updated in December 2026 to correct the labels for arcseconds.
+%     4.  Updated by David C. Stauffer in December 2026 to allow strings.
 
 arguments (Output)
     new_units (1, :) char
@@ -38,6 +39,12 @@ arguments (Output)
 end
 
 import matspace.plotting.get_factors
+
+% allow strings
+units = char(units);
+if isstring(conversion)
+    conversion = char(conversion);
+end
 
 if isempty(conversion)
     new_units = '';
