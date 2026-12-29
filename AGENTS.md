@@ -10,6 +10,7 @@ for normal use: put the repository root (the folder that contains `+matspace`) o
 | --- | --- |
 | `+matspace/+coder` | Versions of built-ins and toolbox functions that MATLAB Coder can compile (`discretize_mex`, `normrnd_mex`, ...). These are plain `.m` files despite the `_mex` suffix. |
 | `+matspace/+const` | Constants, each a zero-input function (`matspace.const.DEG2RAD`). |
+| `+matspace/+earth` | Latitude, longitude and altitude conversions, and line of sight intersections, on the WGS84 Earth. |
 | `+matspace/+enum` | Enumeration classes. |
 | `+matspace/+gps` | PRN codes, GPS to UTC/datetime conversion. The leap second table is hard-coded in `get_gps_to_utc_offset.m`. |
 | `+matspace/+latex` | LaTeX report and table generation. |
