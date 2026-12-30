@@ -6,6 +6,7 @@ classdef test_quat_to_euler < matlab.unittest.TestCase  %#ok<*PROP>
     %     All valid sequences
     %     All invalid sequences
     %     Bad length sequence
+    %     All valid sequences with a combined rotation
 
     properties
         valid_sequences,
@@ -47,6 +48,18 @@ classdef test_quat_to_euler < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_bad_sequence(self)
             self.verifyError(@() matspace.quaternions.quat_to_euler([0; 0; 0; 1], [1 2]), 'MATLAB:badsubscript');
+        end
+
+        function test_all_valid_angles(self)
+            import matspace.quaternions.qrot
+            import matspace.quaternions.quat_mult
+            angles = [0.3; -0.5; 1.2];
+            for seq = self.valid_sequences'
+                % Note: these angles have the opposite sign of the ones for qrot, rot and quat_from_euler
+                quat = quat_mult(quat_mult(qrot(seq(1), -angles(1)), qrot(seq(2), -angles(2))), qrot(seq(3), -angles(3)));
+                euler = matspace.quaternions.quat_to_euler(quat, seq');
+                self.verifyEqual(euler, angles, mat2str(seq'), AbsTol=1e-14);
+            end
         end
     end
 end

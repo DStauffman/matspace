@@ -9,6 +9,7 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
     %     Unused category names
     %     No data
     %     Single lines (as subplots and as separate figures)
+    %     Single lines that include zero
 
     properties
         fig_hand,
@@ -232,6 +233,17 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
                 SingleLines=true, MakeSubplots=true, UseMean=true, PlotZero=true, Units='m', ...
                 SecondUnits={'mm', 1000}, LabelVertLines=true, FigVisible=false);
             self.verifyLength(findall(self.fig_hand, Type='constantline'), 8);
+        end
+
+        function test_single_lines_plot_zero(self)
+            self.fig_hand = matspace.plotting.make_categories_plot(self.description, self.time, self.data + 100, self.cats, ...
+                SingleLines=true, PlotZero=true, FigVisible=false);
+            all_axes = findobj(self.fig_hand, Type='axes');
+            self.verifyLength(all_axes, 2);
+            for i = 1:length(all_axes)
+                self.verifyLessThanOrEqual(all_axes(i).YLim(1), 0);
+                self.verifyGreaterThan(all_axes(i).YLim(2), 100);
+            end
         end
     end
 end

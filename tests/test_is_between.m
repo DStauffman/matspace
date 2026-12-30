@@ -10,6 +10,7 @@ classdef test_is_between < matlab.unittest.TestCase
     %     bad number arguments (should error)
     %     bad boundaries (should error)
     %     datetimes
+    %     NaNs and NaTs
 
     methods (Test)
         function test_default(self)
@@ -88,6 +89,16 @@ classdef test_is_between < matlab.unittest.TestCase
             exp2 = exp;
             exp2([3 9]) = false;
             self.verifyEqual(out2, exp2);
+        end
+
+        function test_nans(self)
+            value = [-1 -2 0 nan; 15 34.2 nan 85];
+            self.verifyEqual(matspace.utils.is_between(value, 10, 40), logical([0 0 0 0; 1 1 0 0]));
+            self.verifyEqual(matspace.utils.is_between(value, -inf, inf, true), ~isnan(value));
+            value = datetime(2020, 9, 1) + seconds(0:30:270);
+            value([3 8]) = NaT;
+            out = matspace.utils.is_between(value, datetime(2020, 9, 1, 0, 2, 0), datetime(2020, 9, 1, 0, 4, 0), true);
+            self.verifyEqual(out, logical([0 0 0 0 1 1 1 0 1 0]));
         end
     end
 end

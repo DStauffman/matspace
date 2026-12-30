@@ -8,6 +8,11 @@ classdef test_plot_attitude < matlab.unittest.TestCase %#ok<*PROP>
     %     Overriding the classification
     %     Skipping setup_plots
     %     Original options are not changed
+    %     Calculated differences
+    %     Only one input
+    %     A field that is only in one input, or in neither
+    %     No data
+    %     Truth
 
     properties
         kf1
@@ -86,6 +91,39 @@ classdef test_plot_attitude < matlab.unittest.TestCase %#ok<*PROP>
             self.call(SavePlot=true, SavePath=self.folder, CaseName='Testing');
             self.verifyFalse(self.opts.save_plot);
             self.verifyEqual(self.opts.case_name, matspace.plotting.Opts().case_name);
+        end
+
+        function test_differences(self)
+            self.kf2.att = repmat(matspace.quaternions.qrot(1, 50e-6), 1, 11);
+            [~, err] = matspace.plotting.gnds.plot_attitude(self.kf1, self.kf2, Opts=self.opts, LogLevel=0);
+            self.verifyEqual(err.att.mag, 50e-6, RelTol=1e-6);
+        end
+
+        function test_only_one(self)
+            self.verifyNotEmpty(matspace.plotting.gnds.plot_attitude(self.kf1, [], Opts=self.opts, LogLevel=0));
+            self.verifyNotEmpty(matspace.plotting.gnds.plot_attitude([], self.kf2, Opts=self.opts, LogLevel=0));
+        end
+
+        function test_missing_in_one(self)
+            kf = rmfield(self.kf1, 'att');
+            self.verifyNotEmpty(matspace.plotting.gnds.plot_attitude(self.kf1, kf, Opts=self.opts, LogLevel=0));
+            self.verifyNotEmpty(matspace.plotting.gnds.plot_attitude(kf, self.kf2, Opts=self.opts, LogLevel=0));
+        end
+
+        function test_missing_in_both(self)
+            kf = rmfield(self.kf1, 'att');
+            self.verifyError(@() matspace.plotting.gnds.plot_attitude(kf, kf, Opts=self.opts, LogLevel=0), ...
+                'matspace:plotting:MissingField');
+            self.verifyError(@() matspace.plotting.gnds.plot_attitude(kf, [], Opts=self.opts, LogLevel=0), ...
+                'matspace:plotting:MissingField');
+        end
+
+        function test_no_data(self)
+            self.verifyEmpty(matspace.plotting.gnds.plot_attitude([], [], Opts=self.opts, LogLevel=0));
+        end
+
+        function test_truth(self)
+            self.verifyError(@() self.call(Truth=self.kf1), ?MException);
         end
     end
 end

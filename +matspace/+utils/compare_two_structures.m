@@ -68,6 +68,7 @@ function is_same = compare_two_structures(S1,S2,suppress_output,names)
 %     2.  Adapted and expanded by David C. Stauffer circa 2011.
 %     3.  Added to matspace library by David C. Stauffer in February 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in December 2026 to correct the RMS for fields with more than one element.
 
 % Imports
 import matspace.utils.compare_two_structures % calls itself recursively
@@ -142,13 +143,7 @@ else
                         % Case for the two fields being the same size
                         if isfloat(field_1) && isfloat(field_2)
                             numerical_difference = field_1 - field_2;
-                            squared_elements     = numerical_difference.^2;
-                            % Call sum in while loop until a scalar results
-                            sum_squared_elements = sum(squared_elements);
-                            while ~isscalar(sum_squared_elements)
-                                sum_squared_elements = sum(sum_squared_elements);
-                            end
-                            RMS_difference = realsqrt(sum_squared_elements)/numel(numerical_difference);
+                            RMS_difference       = rms(numerical_difference(:));
                             % display RMS difference
                             disp(['RMS difference = ',num2str(RMS_difference)]);
                         elseif isstruct(field_1) && isstruct(field_2)

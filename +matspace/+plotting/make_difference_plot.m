@@ -104,6 +104,7 @@ function [fig_hand, err] = make_difference_plot(description, time_one, data_one,
 %     2.  Ported to Python by David C. Stauffer in March 2019.
 %     3.  Made fully functional by David C. Stauffer in April 2020.
 %     4.  Wrapped to the generic do everything version by David C. Stauffer in March 2021.
+%     5.  Updated by David C. Stauffer in December 2026 to not include the Z error in the magnitude output for quaternions.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -340,7 +341,7 @@ if show_rms || nargout > 1
     end
     % output errors
     if is_quat_diff
-        err = struct(one=[data_func{:}], two=[data2_func{:}], diff=[nondeg_func{1:3}], mag=[nondeg_func{3:end}]);
+        err = struct(one=[data_func{:}], two=[data2_func{:}], diff=[nondeg_func{1:3}], mag=[nondeg_func{4:end}]);
     else
         err = struct(one=[data_func{:}], two=[data2_func{:}], diff=[nondeg_func{:}]);
     end

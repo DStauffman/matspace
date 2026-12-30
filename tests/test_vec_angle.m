@@ -1,10 +1,14 @@
 classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
 
-    % Tests the bsl function with the following cases:
+    % Tests the vec_angle function with the following cases:
+    %     Small angles (with and without the cross product)
     %     Nominal
-    %     Multishift
-    %     In-place
+    %     Multiple vectors
+    %     Bad sizes
+    %     Not normalized
+    %     2D and 4D vectors
     %     90 degrees
+    %     Round-off
 
     properties
         vec1,
@@ -102,6 +106,13 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
             self.verifyEqual(angle, theta, AbsTol=1e-7);
             angle = matspace.vectors.vec_angle(vec1, vec2, UseCross=false);
             self.verifyEqual(angle, theta, AbsTol=1e-14);
+        end
+
+        function test_round_off(self)
+            % a dot product that is barely over one should be zero degrees instead of a complex number
+            vec = [1 + eps; 0; 0];
+            self.verifyEqual(matspace.vectors.vec_angle(vec, self.vec1, UseCross=false), 0);
+            self.verifyEqual(matspace.vectors.vec_angle([vec, vec], self.vec1, UseCross=false), [0 0]);
         end
     end
 end

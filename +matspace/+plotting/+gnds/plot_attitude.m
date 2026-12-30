@@ -3,8 +3,8 @@ function [fig_hand, err] = plot_attitude(kf1, kf2, varargin)
 % PLOT_ATTITUDE  plots the attitude quaternion histories, and the differences between them.
 %
 % Input:
-%     kf1 .... : (struct) Kalman filter output, with fields name, time and att
-%     kf2 .... : (struct) second filter output for potential comparison
+%     kf1 .... : (struct) Kalman filter output, with fields name, time and att, or empty
+%     kf2 .... : (struct) second filter output for potential comparison, or empty
 %     varargin : (char, value) pairs for other options, from:
 %         Opts ......... : (class) plotting options, see Opts.m for more information
 %         Truth ........ : (struct) filter output that is considered truth, not yet implemented
@@ -49,6 +49,7 @@ function [fig_hand, err] = plot_attitude(kf1, kf2, varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
 %     2.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     3.  Updated by David C. Stauffer in December 2026 to allow empty inputs, or ones that are missing the field.
 
 %% Imports
 import matspace.plotting.make_quaternion_plot
@@ -83,12 +84,13 @@ log_level        = p.Results.LogLevel;
 unmatched        = p.Unmatched;
 
 % check optional inputs
-% if isempty(kf1)
-%     kf1 = Kf();
-% end
-% if isempty(kf2)
-%     kf2 = Kf();
-% end
+no_data = isempty(kf1) && isempty(kf2);
+if isempty(kf1)
+    kf1 = struct('time', []);
+end
+if isempty(kf2)
+    kf2 = struct('time', []);
+end
 if isempty(fields)
     fields = dictionary('att', 'Attitude Quaternion');
 end
@@ -157,14 +159,18 @@ for k = 1:length(all_keys)
         end
         printed = true;
     end
+    % check for the field, which may only exist in one of the inputs
+    if ~no_data && ~isfield(kf1, field) && ~isfield(kf2, field)
+        error('matspace:plotting:MissingField', 'Neither input has a "%s" field.', field);
+    end
     % make plots
     unmatched_args = namedargs2cell(unmatched);
     [out_figs, out_err] = make_quaternion_plot(...
         description, ...
         kf1.time, ...
-        kf1.(field), ...
+        get_data(kf1, field), ...
         kf2.time, ...
-        kf2.(field), ...
+        get_data(kf2, field), ...
         unmatched_args{:}, ...
         NameOne=name_one, ...
         NameTwo=name_two, ...
@@ -191,9 +197,21 @@ for k = 1:length(all_keys)
 end
 
 % Setup plots
-if ~skip_setup_plots
+if ~skip_setup_plots && ~isempty(fig_hand)
     setup_plots(fig_hand, this_opts);
 end
 if printed && log_level >= 4
     fprintf(1, '... done.\n');
+end
+
+
+%% Subfunctions - get_data
+function [data] = get_data(kf, field)
+
+% GET_DATA  gets the data for the given field, or empty if the filter doesn't have it.
+
+if isfield(kf, field)
+    data = kf.(field);
+else
+    data = [];
 end

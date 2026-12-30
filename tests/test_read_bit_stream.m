@@ -6,6 +6,7 @@ classdef test_read_bit_stream < matlab.unittest.TestCase  %#ok<*PROP>
     %     End of file
     %     Partial packet
     %     Reset (with all the lines, past the end of the file, and with a partial packet)
+    %     Reset to a location that is not the start of the file
 
     properties
         data,
@@ -79,6 +80,24 @@ classdef test_read_bit_stream < matlab.unittest.TestCase  %#ok<*PROP>
             self.verifyEqual(position, 0);
             [~, position] = self.read(self.data(1:12), 'ieee-be', 10, true);
             self.verifyEqual(position, 0);
+        end
+
+        function test_reset_partway(self)
+            folder = self.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+            filename = fullfile(folder.Folder, 'data.bin');
+            % all the lines, past the end of the file, and with a partial packet
+            for x = {self.data, self.data, self.data(1:12); 2, 10, 10}
+                fid = fopen(filename, 'w');
+                fwrite(fid, [255 * ones(1, 8), x{1}], 'uint8');
+                fclose(fid);
+                fid = fopen(filename, 'r', 'ieee-be');
+                cleanup = onCleanup(@() fclose(fid));
+                fseek(fid, 8, 'bof');
+                text = evalc('matspace.utils.read_bit_stream(fid, x{2}, true)');
+                self.verifySubstring(text, '4294967293');
+                self.verifyEqual(ftell(fid), 8);
+                clear('cleanup');
+            end
         end
     end
 end

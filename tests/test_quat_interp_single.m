@@ -3,6 +3,7 @@ classdef test_quat_interp_single < matlab.unittest.TestCase  %#ok<*PROP>
     % Tests the quat_interp_single function with the following cases:
     %     Nominal
     %     Extrapolation
+    %     Positive scalar
 
     properties
         time,
@@ -31,6 +32,13 @@ classdef test_quat_interp_single < matlab.unittest.TestCase  %#ok<*PROP>
         function test_extrapolation(self)
             self.verifyError(@() matspace.quaternions.quat_interp_single(self.time(1:2), self.quat(:, 1:2), 10), ...
                 'matspace:QInterpBadTimeBounds');
+        end
+
+        function test_positive_scalar(self)
+            % interpolates past 180 degrees, where the sign needs to change
+            quat = matspace.quaternions.qrot(1, [0.9*pi, 1.1*pi]);
+            qout = matspace.quaternions.quat_interp_single([0 1], quat, 0.9);
+            self.verifyEqual(qout, [-sin(0.54*pi); 0; 0; -cos(0.54*pi)], AbsTol=1e-14);
         end
     end
 end
