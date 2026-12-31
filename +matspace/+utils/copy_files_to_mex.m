@@ -44,7 +44,6 @@ switch nargin
 end
 
 %% Setup information
-% TODO: clean-up for Matlab R2019B
 temp         = split(function_name, '.');
 temp_path    = join("+" + temp(1:end-1), filesep);
 temp_name    = temp(end) + ".m";

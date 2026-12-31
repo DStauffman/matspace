@@ -65,10 +65,7 @@ classdef test_plot_classification < matlab.unittest.TestCase
                 matspace.plotting.plot_classification(self.fig, opt{i}, 'test', true);
                 % check the colors and labels
                 ax = findall(self.fig, 'Tag', 'scribeOverlay');
-                anons = get(ax, 'Children');
-                if iscell(anons)
-                    anons = vertcat(anons{:});
-                end
+                anons = vertcat(ax.Children);
                 for j = 1:length(anons)
                     a = anons(j);
                     if strcmp(a.Tag, 'ClassificationText')

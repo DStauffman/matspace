@@ -139,13 +139,13 @@ norm_vec   = realsqrt(sum(vec .^ 2));
 % check for zero norm vectors
 norm_fix   = norm_vec;
 norm_fix(norm_fix == 0) = 1;
-ax         = bsxfun(@rdivide, vec, norm_fix);
+ax         = vec ./ norm_fix;
 % find delta quaternion rotation angle
 ang        = 2 * asin(norm_vec);
 % scale rotation angle based on time
 scaled_ang = ang .* (ti(ix_calc) - t1) ./ (t2 - t1);
 % find scaled delta quaternion
-dq         = [bsxfun(@times, ax, sin(scaled_ang / 2)); cos(scaled_ang / 2)];
+dq         = [ax .* sin(scaled_ang / 2); cos(scaled_ang / 2)];
 % calculate desired quaternion
 qout_temp  = quat_norm(quat_mult(dq, q1));
 % store into output structure

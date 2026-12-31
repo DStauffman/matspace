@@ -4,8 +4,8 @@ function [fig] = plot_histogram(description, data, bins, varargin)
 %
 % Input:
 %     description : (row) text to put on the plot titles [char]
-%     data ...... : (1xN) data to put into the bins, must be empty if using Counts [num]
-%     bins ...... : (1xA) boundaries of the bins [num]
+%     data ...... : (1xN) data to put into the bins, must be empty if using Counts [num or datetime]
+%     bins ...... : (1xA) boundaries of the bins [num or datetime]
 %     varargin .. : (char, value) pairs for other options, from:
 %         Counts ......... : (1xB) already processed counts to use instead of data [num]
 %         Opts ........... : (class) plotting options, see Opts.m for more information
@@ -13,14 +13,16 @@ function [fig] = plot_histogram(description, data, bins, varargin)
 %         XLabel ......... : (row) label for the X axis, default is 'Data' [char]
 %         YLabel ......... : (row) label for the Y axis, default is 'Number' [char]
 %         SecondYLabel ... : (row) label for the second Y axis, default is 'Distribution [%]' [char]
-%         XLim ........... : (1x2) limits for the X axis, default is automatic [num]
+%         XLim ........... : (1x2) limits for the X axis, default is automatic [num or datetime]
 %         Units .......... : (row) units to put on the X axis [char]
 %         Formatter ...... : (row) format for the CDF values in the legend, default is '%.3g' [char]
 %         NormalizeSpacing : (scalar) true/false flag to draw all the bins with the same width, default is false [bool]
 %         UseExactCounts . : (scalar) true/false flag to only count values that exactly equal the bins, default is false [bool]
 %         ShowCdf ........ : (scalar) true/false flag to draw the cumulative distribution (CDF), default is false [bool]
-%         CdfX ........... : (1xC) X values at which to draw lines on the CDF [num]
-%         CdfY ........... : (1xD) CDF values at which to draw lines, from 0 to 1 [num]
+%         CdfX ........... : (1xC) X values at which to draw lines on the CDF, labeled with the percentage of
+%             the data that is less than or equal to them [num or datetime]
+%         CdfY ........... : (1xD) CDF values at which to draw lines, from 0 to 1, labeled with the first data
+%             point where it gets there [num]
 %         CdfColormap .... : (row), (Nx3) or ColorMap class with the colors for the CDF lines [char or num]
 %         CdfSameAxis .... : (scalar) true/false flag to draw the CDF on the same axes, default is false [bool]
 %         CdfRoundToBin .. : (scalar) true/false flag to round the CDF to the bin edges, default is false [bool]
@@ -53,6 +55,10 @@ function [fig] = plot_histogram(description, data, bins, varargin)
 %     1.  Written by David C. Stauffer in February 2021.
 %     2.  Translated into Matlab by David C. Stauffer in 2026.
 %     3.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     4.  Updated by David C. Stauffer in December 2026 to show dates on the X axis, and to allow dates with the CDF.
+%     5.  Updated by David C. Stauffer in December 2026 to match the Python version of the CDF, including with
+%         normalized spacing, and without showing the CDF itself.
+%     6.  Updated by David C. Stauffer in December 2026 to draw any data outside the bins as its own bar.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -91,7 +97,7 @@ addParameter(p, 'Formatter', '%.3g', @ischar);
 addParameter(p, 'NormalizeSpacing', false, @islogical);
 addParameter(p, 'UseExactCounts', false, @islogical);
 addParameter(p, 'ShowCdf', false, @islogical);
-addParameter(p, 'CdfX', [], @isnumeric);
+addParameter(p, 'CdfX', [], @(x) isnumeric(x) || isdatetime(x));
 addParameter(p, 'CdfY', [], @isnumeric);
 addParameter(p, 'CdfColormap', [], @fun_is_colormap);
 addParameter(p, 'CdfSameAxis', false, @islogical);
@@ -171,8 +177,34 @@ else
 end
 assert(~isempty(counts), 'counts should always be set from this point forward.');
 num = numel(bins);
+if use_exact_counts
+    data_bins = 1:num + 1;
+else
+    % edges in the units of the data, without any infinities
+    data_bins = bins;
+    is_inf = isinf(data_bins);
+    if any(is_inf)
+        if isdatetime(data_bins)
+            is_pos = posixtime(data_bins) > 0;
+            limits = datetime([-1e10 1e10], ConvertFrom='datenum', TimeZone=data_bins.TimeZone);
+        else
+            is_pos = data_bins > 0;
+            limits = [-1e10 1e10];
+        end
+        if ~isempty(data)
+            % replace with the furthest data, but without going past any of the other bins
+            limits = [reshape(data, 1, []), reshape(data_bins(~is_inf), 1, [])];
+        end
+        data_bins(is_inf & is_pos) = max(limits);
+        data_bins(is_inf & ~is_pos) = min(limits);
+    end
+end
 if normalize_spacing || use_exact_counts
-    xlab = string(arrayfun(@num2str, bins, UniformOutput=false));
+    if isdatetime(bins)
+        xlab = string(bins);
+    else
+        xlab = string(arrayfun(@num2str, bins, UniformOutput=false));
+    end
     if use_exact_counts
         num = num + 1;
     end
@@ -181,26 +213,16 @@ if normalize_spacing || use_exact_counts
     end
     plotting_bins = 1:num;
 else
-    plotting_bins = bins;
-    if isdatetime(plotting_bins)
-        plotting_bins = datenum(plotting_bins);  %#ok<DATNM>
+    plotting_bins = data_bins;
+end
+if missing > 0
+    % put the unbinned data in an extra bar after the last bin, using the average width of the bins
+    unbinned_width = (max(plotting_bins) - min(plotting_bins)) / (numel(plotting_bins) - 1);
+    if unbinned_width == 0
+        unbinned_width = 1;
     end
-    ix_pinf = isinf(plotting_bins) & (sign(plotting_bins) > 0);
-    ix_ninf = isinf(plotting_bins) & (sign(plotting_bins) < 0);
-    if any(ix_pinf)
-        if isempty(data)
-            plotting_bins(ix_pinf) = 1e10;
-        else
-            plotting_bins(ix_pinf) = max(data);
-        end
-    end
-    if any(ix_ninf)
-        if isempty(data)
-            plotting_bins(ix_ninf) = -1e10;
-        else
-            plotting_bins(ix_ninf) = min(data);
-        end
-    end
+    unbinned_edges = plotting_bins(end) + [0 unbinned_width];
+    unbinned_center = plotting_bins(end) + unbinned_width / 2;
 end
 % create plot
 if isempty(fig_ax) || isempty(fig_ax{1})
@@ -216,21 +238,24 @@ else
 end
 hold(ax, 'on');
 title(ax, description);
-patch_group = hggroup();
+patch_group = hggroup(ax);
 for i = 1:num - 1
-    verts = [plotting_bins(i) 0; plotting_bins(i+1) 0; plotting_bins(i+1) counts(i); plotting_bins(i) counts(i)];
-    patch(ax, Faces=[1 2 3 4], Vertices=verts, FaceColor=color, EdgeColor='k', Parent=patch_group);
+    % Note: dates only work when given as positional arguments
+    patch(ax, plotting_bins([i i+1 i+1 i]), [0 0 counts(i) counts(i)], 'k', FaceColor=color, EdgeColor='k', Parent=patch_group);
 end
 if missing > 0
-    verts = [plotting_bins(end-1) 0; plotting_bins(end) 0; plotting_bins(end) counts(i); plotting_bins(end-1) counts(i)];
-    patch(ax, Faces=[1 2 3 4], Vertices=verts, FaceColor=color, EdgeColor='k', Parent=patch_group);
+    patch(ax, unbinned_edges([1 2 2 1]), [0 0 missing missing], 'k', FaceColor=color, EdgeColor='k', Parent=patch_group);
+    if ~normalize_spacing && ~use_exact_counts
+        % label the bar directly, as the X axis is in the units of the data
+        text(ax, unbinned_center, 0, ' Unbinned Data', Rotation=90, Clipping='on');
+    end
 end
 grid(ax, 'on');
 xlabel(ax, ifelse(~isempty(units), x_label + " [" + units + "]", x_label));
 ylabel(ax, y_label);
 if isempty(x_lim)
     if missing > 0
-        xlim(ax, [min(plotting_bins), max(plotting_bins) + 1]);
+        xlim(ax, [min(plotting_bins), unbinned_edges(2)]);
     else
         xlim(ax, [min(plotting_bins), max(plotting_bins)]);
     end
@@ -240,10 +265,14 @@ end
 if cdf_same_axis
     ylim(ax, [0 data_size]);
 else
-    ylim(ax, [0 1.05 * max(counts)]);
+    ylim(ax, [0 1.05 * max([max(counts), missing])]);
 end
-if normalize_spacing
-    xticks(ax, plotting_bins);
+if normalize_spacing && ~use_exact_counts
+    if missing > 0
+        xticks(ax, [plotting_bins, unbinned_center]);
+    else
+        xticks(ax, plotting_bins);
+    end
     xticklabels(ax, xlab);
 elseif use_exact_counts
     if missing > 0
@@ -264,80 +293,85 @@ if using_cdf
     end
     cm = ColorMap(cdf_colormap);
     % create fake items to add to legend
-    area(ax, [0 0], [nan nan], FaceColor=color, EdgeColor='none', DisplayName='PDF');
+    area(ax, plotting_bins([1 1]), [nan nan], FaceColor=color, EdgeColor='none', DisplayName='PDF');
     % create the CDF
+    % which starts at zero on the left side of the plot, and uses its location in the units of the data
     if cdf_round_to_bin
-        cdf = [0, cumsum(counts)] ./ data_size;
-        cdf_bin = plotting_bins;
+        cdf = [0, cumsum(reshape(counts, 1, []))] ./ data_size;
+        cdf_bin = reshape(data_bins, 1, []);
     else
+        sorted_data = sort(reshape(data, 1, []));
         cdf = (0:data_size) ./ data_size;
-        cdf_bin = [0, sort(data)];
+        if use_exact_counts
+            cdf_bin = sorted_data([1 1:end]);
+        else
+            cdf_bin = [data_bins(1), sorted_data];
+        end
     end
+    % convert from the units of the data to the location on the plot
+    if normalize_spacing
+        get_x_loc = @(x) interp_bins(x, data_bins, plotting_bins);
+    else
+        get_x_loc = @(x) x;
+    end
+    % scale the CDF to the full height of the plot
+    cdf_scale = ax.YLim(2);
 end
 if show_cdf
     % plot the CDF
     if ~cdf_same_axis
         ax3 = axes(fig);
-        hold(ax3, 'on');
-        linkaxes([ax ax3], 'x');
-        ax3.XTick = [];
+        % Note: these axes only show the scale, as the CDF is plotted on ax to line up with the bars
+        ax3.XAxis.Visible = 'off';
+        ax3.PickableParts = 'none';
         ax3.YAxisLocation = 'right';
         ax3.Position = ax.Position .* [1 1 1.06 1];
         ylim(ax3, [0 100]);
         ax3.Color = 'none';
         ax3.YColor = cm.get_color(color_ix);
         ylabel(ax3, 'CDF Distribution [%]');
-    else
-        ax3 = ax;
+        % keep the scale correct when zooming or panning
+        ax.YAxis(1).LimitsChangedFcn = @(~, event) ylim(ax3, 100 / cdf_scale * event.NewLimits);
+        % leave the original axes as the current ones
+        fig.CurrentAxes = ax;
     end
-    % Note: plot on transformed axes instead of ax3 to maintain constant pan/zoom
-    if normalize_spacing
-        temp = discretize_mex(cdf_bin, bins);
-        bins_temp = arrayfun(@(x) bins(x), temp, UniformOutput=false);
-        bins_plus = arrayfun(@(x) bins(x + 1), temp, UniformOutput=false);  % np.array([bins[t + 1] for t in temp])
-        cdf_scaled = temp + (cdf_bin - bins_temp) / (bins_plus - bins_temp);
-        stairs(ax3, cdf_scaled, 100*cdf, color=cm.get_color(color_ix), DisplayName='CDF');  % ZOrder=8, Transform=trans
-    else
-        stairs(ax3, cdf_bin, 100*cdf, Color=cm.get_color(color_ix), DisplayName='CDF');  % ZOrder=8, Transform=trans
+    x_loc = get_x_loc(cdf_bin);
+    y_loc = cdf_scale * cdf;
+    if cdf_round_to_bin
+        % step at the start of each bin instead of at the end
+        x_loc = x_loc([1 1:end]);
+        y_loc = y_loc([1:end end]);
     end
+    stairs(ax, x_loc, y_loc, LineStyle='-', Color=cm.get_color(color_ix), DisplayName='CDF');
     color_ix = color_ix + 1;
 end
-if ~isempty(cdf_x)
-    for i = 1:length(cdf_x)
-        this_x = cdf_x(i);
-        this_ix = find(cdf_bin >= this_x, 1, 'first');
-        if normalize_spacing
-            this_bin = cdf_scaled(this_ix);
-        else
-            this_bin = cdf_bin(this_ix);
-        end
-        this_cdf = 100*cdf(this_ix);
-        this_label = [num2str(this_x, formatter),unit_pad,char(units),'=',num2str(this_cdf, formatter),'%'];
-        yline(ax3, this_cdf, Color=cm.get_color(color_ix), DisplayName=this_label); % zorder=9
-        plot(ax3, ...
-            this_bin, ...
-            this_cdf, ...
-            Marker='o', ...
-            MarkerEdgeColor=cm.get_color(color_ix), ...
-            MarkerFaceColor='none', ...
-            DisplayName=''); % zorder=10
-        color_ix = color_ix + 1;
+for i = 1:length(cdf_x)
+    this_x = cdf_x(i);
+    if cdf_round_to_bin
+        % use the next bin edge, or the last one if past the end
+        this_ix = find([cdf_bin(1:end-1) >= this_x, true], 1, 'first');
+        this_bin = get_x_loc(cdf_bin(this_ix));
+    else
+        % use the amount of data that is less than or equal to this value
+        this_ix = nnz(sorted_data <= this_x) + 1;
+        this_bin = get_x_loc(this_x);
     end
+    this_cdf = cdf(this_ix);
+    this_label = [format_value(this_x, formatter),unit_pad,char(units),'=',num2str(100 * this_cdf, formatter),'%'];
+    yline(ax, cdf_scale * this_cdf, Color=cm.get_color(color_ix), DisplayName=this_label);
+    plot(ax, this_bin, cdf_scale * this_cdf, Marker='o', MarkerEdgeColor=cm.get_color(color_ix), ...
+        MarkerFaceColor='none', HandleVisibility='off');
+    color_ix = color_ix + 1;
 end
-if ~isempty(cdf_y)
-    for i = 1:length(cdf_y)
-        this_cdf = cdf_y(i);
-        this_ix = find(cdf >= this_cdf, 1, 'first');
-        this_label = [num2str(100 * this_cdf, formatter),'%=',num2str(cdf_bin(this_ix), formatter),unit_pad,char(units)];
-        if normalize_spacing
-            this_bin = cdf_scaled(this_ix);
-        else
-            this_bin = cdf_bin(this_ix);
-        end
-        xline(ax3, this_bin, DisplayName=this_label, Color=cm.get_color(color_ix));  % zorder=9
-        plot(ax3, this_bin, 100*cdf(this_ix), Marker='x', Color=cm.get_color(color_ix), DisplayName='');  % zorder=10, transform=trans
-        color_ix = color_ix + 1;
-    end
+for i = 1:length(cdf_y)
+    this_cdf = cdf_y(i);
+    % use the last point if it never gets there, such as from round-off
+    this_ix = find([cdf(1:end-1) >= this_cdf, true], 1, 'first');
+    this_label = [num2str(100 * this_cdf, formatter),'%=',format_value(cdf_bin(this_ix), formatter),unit_pad,char(units)];
+    this_bin = get_x_loc(cdf_bin(this_ix));
+    xline(ax, this_bin, Color=cm.get_color(color_ix), DisplayName=this_label);
+    plot(ax, this_bin, cdf_scale * cdf(this_ix), Marker='x', Color=cm.get_color(color_ix), HandleVisibility='off');
+    color_ix = color_ix + 1;
 end
 if using_cdf
     % Add a legend now, since there is something to display
@@ -348,4 +382,35 @@ if using_cdf
 end
 if ~skip_setup_plots
     setup_plots(fig, opts);
+end
+
+
+%% Subfunctions - format_value
+function [text] = format_value(value, formatter)
+
+% FORMAT_VALUE  converts a number or date to text for use in the legend.
+
+if isdatetime(value)
+    text = char(value);
+else
+    text = num2str(value, formatter);
+end
+
+
+%% Subfunctions - interp_bins
+function [loc] = interp_bins(x, data_bins, plotting_bins)
+
+% INTERP_BINS  finds the location on the plot, while allowing for bins with no width, unlike interp1.
+
+loc = zeros(size(x));
+for i = 1:numel(x)
+    ix = nnz(data_bins <= x(i));
+    if ix == 0
+        loc(i) = plotting_bins(1);
+    elseif ix == length(data_bins)
+        loc(i) = plotting_bins(end);
+    else
+        frac = (x(i) - data_bins(ix)) / (data_bins(ix + 1) - data_bins(ix));
+        loc(i) = plotting_bins(ix) + frac * (plotting_bins(ix + 1) - plotting_bins(ix));
+    end
 end

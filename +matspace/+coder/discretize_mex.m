@@ -37,7 +37,7 @@ arguments
 end
 
 % count the number of bins that are greater than the current value and sum across.
-bins = sum(bsxfun(@ge, x(:), edges(:)'), 2);
+bins = sum(x(:) >= edges(:)', 2);
 
 % take care of values that fall outside the bins.
 bins(bins < 1) = nan;

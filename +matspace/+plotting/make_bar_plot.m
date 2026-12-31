@@ -76,6 +76,8 @@ function [fig_hand] = make_bar_plot(description, time, data, varargin)
 %     1.  Written by David C. Stauffer in March 2021.
 %     2.  Translated in Matlab by David C. Stauffer in January 2026.
 %     3.  Updated in December 2026 to use the legend scale option.
+%     4.  Updated by David C. Stauffer in December 2026 to draw the bars at the correct times for dates.
+%     5.  Updated by David C. Stauffer in December 2026 to use the FigAx option, and to match the legend to the bars.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -216,12 +218,12 @@ end
 y_labels_r = get_ylabels(num_channels, y_label, Elements=elements, SingleLines=false, Description=description, Units=units);
 y_labels = y_labels_r(end:-1:1);
 
-if isempty(fig_ax)
-    temp = create_figure(1, 1, 1, Description=description, Visible=fig_visible);
-    fig_ax = temp{1};
+if isempty(fig_ax) || isempty(fig_ax{1})
+    fig_ax = create_figure(1, 1, 1, Description=description, Visible=fig_visible);
 end
-fig_hand = fig_ax{1};
-ax = fig_ax{2};
+fig_hand = fig_ax{1}{1};
+ax = fig_ax{1}{2};
+hold(ax, 'on');
 
 for i = num_channels:-1:1
     this_ylabel = y_labels{i};
@@ -238,20 +240,16 @@ for i = num_channels:-1:1
         end
     end
     if ~ignore_plot_data(datum{i}, ignore_empties)
-        % plot fake data to force the plot to be a datetime
-        area(ax, times{i}, nan(size(times{i})), DisplayName=this_label);
+        % plot fake data to force the plot to be a datetime, and to be used in the legend
+        area(ax, times{i}, nan(size(times{i})), FaceColor=cm.get_color(i), EdgeColor='none', DisplayName=this_label);
         xlim(ax, 'auto');
-        if time_is_date
-            this_time = datenum(times{i});  %#ok<DATNM>
-        else
-            this_time = times{i};
-        end
+        this_time = times{i};
         this_y = [bottoms{i}(:), bottoms{i}(:) + datum{i}(:)]';
-        patch_group = hggroup();
-        set(get(get(hggroup,'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'off');
+        patch_group = hggroup(ax);
+        patch_group.Annotation.LegendInformation.IconDisplayStyle = 'off';
         for j = 1:length(this_time) - 1
-            verts = [this_time(j) this_y(1, j); this_time(j+1) this_y(1, j); this_time(j+1) this_y(2, j); this_time(j) this_y(2, j)];
-            patch(ax, Faces=1:4, Vertices=verts, FaceColor=cm.get_color(i), EdgeColor='none', Parent=patch_group);
+            % Note: dates only work when given as positional arguments
+            patch(ax, this_time([j j+1 j+1 j]), this_y([1 1 2 2], j), cm.get_color(i), EdgeColor='none', Parent=patch_group);
         end
     end
     if i == 1

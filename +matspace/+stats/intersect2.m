@@ -33,10 +33,6 @@ function [c, ia, ib] = intersect2(A, B, precision, flag, setOrder)  %#codegen
 % See Also:
 %     intersect
 %
-% Notes:
-%     1.  Intersect was updated in MATLAB 2012A and includes additional inputs that were not part
-%         of earlier releases.  This function will support either version
-%
 % Change Log:
 %     1.  Written by David C. Stauffer in Feb 2010.
 %     2.  Updated by David C. Stauffer in Mar 2010 for PGPR 1045.
@@ -57,7 +53,6 @@ switch nargin
             is_stable = true;
         end
     case 5
-        % this version will have a warning on old versions of MATLAB prior to 2012A
         func = @(a, b) intersect(a, b, flag, setOrder);
         if strcmpi(flag, 'stable') || strcmpi(setOrder, 'stable')
             is_stable = true;
@@ -137,7 +132,7 @@ if ~is_stable && ~issorted(c)
     [~, ix2] = sort(B(ib));
     ib = ib(ix2);
 end
-% convert indices to always be column vectors for consistency across Matlab versions
+% convert indices to always be column vectors
 ia = ia(:);
 ib = ib(:);
 % convert output back to datetime if that's the way it originally came

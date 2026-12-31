@@ -114,5 +114,49 @@ classdef test_make_bar_plot < matlab.unittest.TestCase  %#ok<*PROP>
             leg = findobj(self.fig_hand, Type='legend');
             self.verifyTrue(any(contains(leg.String, 'RMS: 0.500 frac')));
         end
+
+        function test_legend_colors(self)
+            colors = [1 0 0; 0 1 0; 0 0 1];
+            self.fig_hand = matspace.plotting.make_bar_plot(self.description, 1:5, 30 * ones(3, 5), ...
+                ColorMap=colors, FigVisible=self.fig_visible);
+            % items in the legend are in reverse order, to match how they are stacked
+            items = findall(self.fig_hand, Type='area');
+            for i = 1:3
+                item = items(startsWith({items.DisplayName}, ['Channel ', int2str(i)]) | ...
+                    startsWith({items.DisplayName}, [' Channel ', int2str(i)]));
+                self.verifyEqual(item.FaceColor, colors(i, :));
+            end
+            bars = findall(self.fig_hand, Type='patch');
+            for i = 1:length(bars)
+                channel = round(min(bars(i).YData) / 30) + 1;
+                self.verifyEqual(bars(i).FaceColor, colors(channel, :));
+            end
+        end
+
+        function test_fig_ax(self)
+            fig = figure(Visible='off');
+            ax = axes(fig);
+            self.fig_hand = [fig, figure(Visible='off')];
+            other = axes(self.fig_hand(2));
+            out = matspace.plotting.make_bar_plot(self.description, 1:5, 50 * ones(2, 5), FigAx={{fig, ax}});
+            self.verifyEqual(out, fig);
+            self.verifyLength(findall(ax, Type='patch'), 8);
+            self.verifyEmpty(findall(other, Type='patch'));
+        end
+
+        function test_datetimes(self)
+            time = datetime(2020, 1, 1:5);
+            self.fig_hand = matspace.plotting.make_bar_plot(self.description, time, 50 * ones(2, 5), ...
+                TimeUnits='datetime', FigVisible=self.fig_visible);
+            bars = findall(self.fig_hand, Type='patch');
+            self.verifyLength(bars, 8);
+            all_x = [bars.XData];
+            self.verifyClass(all_x, 'datetime');
+            self.verifyEqual(min(all_x, [], 'all'), time(1));
+            self.verifyEqual(max(all_x, [], 'all'), time(end));
+            % check that the axis doesn't go much further than the data
+            ax = findall(self.fig_hand, Type='axes');
+            self.verifyLessThanOrEqual(ax(1).XLim(2) - ax(1).XLim(1), days(6));
+        end
     end
 end

@@ -201,11 +201,10 @@ function [] = remove_old_classifications(this_fig)
 % Find the axes that potentially contain the annotations
 ax = findall(this_fig, Tag='scribeOverlay');
 % then find their children (which might be the actual annotations)
-anons = get(ax, 'Children');
-if iscell(anons)
-    % In R2019B this returns a cell array, where R2018B and older do not
-    anons = vertcat(anons{:});
+if isempty(ax)
+    return
 end
+anons = vertcat(ax.Children);
 % check the tags for any labeled with Classification and delete them
 ix = startsWith(arrayfun(@(x) x.Tag, anons, UniformOutput=false), 'Classification');
 if any(ix)
