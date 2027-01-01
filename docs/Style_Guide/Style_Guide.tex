@@ -41,15 +41,6 @@
 \setcounter{tocdepth}{4}    % how many sectioning levels to show in ToC
 
 \usepackage[american]{babel}
-\usepackage{csquotes}
-\usepackage[backend=biber,
-    doi=true,
-    natbib=true,
-    sorting=none,
-    style=numeric,]{biblatex}
-\addbibresource{../References.bib}
-\DeclareLanguageMapping{american}{american-apa}
-
 \usepackage[]{hyperref}
 \hypersetup{colorlinks=true,allcolors=blue} %linkcolor=blue,urlcolor=blue
 
@@ -60,13 +51,13 @@
 
 % Definitions for Matlab code
 \definecolor{MatlabCode}{rgb}{0,0,0}
-\definecolor{MatlabComment}{rgb}{0,0.8,0}
+\definecolor{MatlabComment}{rgb}{0,0.5,0}
 \definecolor{MatlabReserved}{rgb}{0,0,1}
 \definecolor{MatlabString}{rgb}{0.8,0,0.2}
 \definecolor{MatlabGlobals}{rgb}{0,0,0.8}
 \definecolor{MatlabBackground}{rgb}{0.98,0.98,0.98}
 
-% Define PlainText and Python listings
+% Define PlainText and Matlab listings
 \lstnewenvironment{PlainText}
     {\lstset{language=TeX,
         basicstyle=\ttfamily\footnotesize,
@@ -100,19 +91,17 @@
         % Comments
         commentstyle=\color{MatlabComment}\slshape,
         % Strings
+        morestring=[b]",
         stringstyle=\color{MatlabString},
         % Keywords
-        morekeywords={for, end, if, case, switch, break, return, continue, ...},
+        morekeywords={arguments, classdef, enumeration, import, methods, properties},
         keywordstyle=\color{MatlabReserved}\bfseries,
-        % Additional Keywoards
-        morekeywords={persistent, global},
-        keywordstyle=\color{MatlabGlobals},
-        % additional keywords
         linewidth=6.5in
     }
 }{}
 
 % Custom commands
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \renewcommand{\UrlFont}{\ttfamily\small}
 \newcommand{\cfootnote}[1]{\footnote{\centering #1}}
 \renewcommand{\footnoterule}{%
@@ -123,11 +112,12 @@
 
 
 % Document
+\sloppy % so that code does not run into the margin
 \begin{document}
 
 \title{DStauffman's MATLAB Style Guide}
 \author{David C. Stauffer}
-\date{June 25, 2018}
+\date{December 31, 2026}
 \maketitle
 
 \begin{abstract}\label{Abstract}
@@ -136,6 +126,7 @@ This document defines the style paradigms used by DStauffman when writing MATLAB
 
 \begin{versionhistory}
     \vhEntry{--}{2018-06-25}{DCS}{Initial Release.}
+    \vhEntry{A}{2026-12-31}{DCS}{Written out based on the code in matspace.}
 \end{versionhistory}
 \addcontentsline{toc}{section}{Revision History}
 
@@ -144,8 +135,6 @@ This document defines the style paradigms used by DStauffman when writing MATLAB
 \addcontentsline{toc}{section}{Contents}
 
 \pagebreak
-\listoffigures
-\addcontentsline{toc}{section}{List of Figures}
 \listoftables
 \addcontentsline{toc}{section}{List of Tables}
 
@@ -155,19 +144,450 @@ There are many different ways to write code that does the same thing.  There are
 
 This guide is strongly inspired by \href{https://www.python.org/dev/peps/pep-0008/}{PEP 8} in \href{https://www.python.org/}{Python}.  Many of the rules come straight out of that guide, so if you are familiar with it, then that is useful.  It also has a much larger support audience, so even if you are not coding in Python, I still recommend reading it.  Sometimes I depart from the PEP due to personal preference, and will usually call those out directly.  Some additional guidelines are specific to MATLAB instead of Python and thus are not covered in that guide.
 
-\section{About This Guide}\label{h2:about_guide}
-This document is available on GitHub at:
-\newline\url{https://github.com/DStauffman/matlab/docs/Style_Guide.pdf}
+\section{About This Guide}\label{h1:about_guide}
+This document is part of the matspace library, and its source is available on GitHub at:
+\newline\url{https://github.com/DStauffman/matspace/tree/main/docs/Style_Guide}
 
-\section{Code lay-out}
+The rules describe how the code in matspace is written.  Three words are used on purpose:
+\begin{itemize}
+    \item \textbf{Must} rules have no exceptions.  Many of them are checked automatically, see Section~\ref{h1:checks}.
+    \item \textbf{Should} rules apply unless there is a good reason not to.
+    \item \textbf{May} means that either way is fine.
+\end{itemize}
+
+Some of the code is older than some of the rules.  When editing an existing file, consistency within that file is more important than consistency with this guide.  Bring a file up to date as a change of its own, instead of mixing it with a change in behavior.
+
+\section{Code Layout}\label{h1:layout}
 
 \subsection{Indentation}
-Use 4 spaces per indentation level.
+Use 4 spaces per indentation level.  The body of a function is not indented, but everything within a class is.
 
 \subsection{Spaces, Never Tabs}
-Tabs should never exist in a MATLAB m-file.  All indentation should be done with spaces.
+Tabs must never exist in a MATLAB m-file.  All indentation should be done with spaces.
 
 \subsection{Maximum Line Length}
 Limit all lines to a maximum of 100 characters.  If you have only one or two lines that are just a couple characters over this limit, and would otherwise be the only thing that is wrapped, then you can exceed the limit.
+
+\subsection{Line Continuation}
+Break long lines after a comma or before an operator, using \code{...} with a space before it, and indent the next line by one extra level.  When a call has many inputs, prefer to group them in a readable way over filling each line.
+
+\begin{Matlab}
+fig_hand = matspace.plotting.plot_histogram(description, data, bins, ...
+    ShowCdf=true, CdfY=0.5, FigVisible=false);
+\end{Matlab}
+
+\subsection{Blank Lines}
+\begin{itemize}
+    \item Put one blank line between the function line and its help, and one between the help and the code.
+    \item Use single blank lines to separate the logical steps within a function.
+    \item Put two blank lines before each subfunction.
+    \item Put one blank line between the methods of a class.
+\end{itemize}
+
+\subsection{File Endings}
+The last line of code must be the end of the file, with no line break after it.  Lines must not have any trailing whitespace.  Many editors add a final line break by default, so check new files.
+
+\subsection{Spaces Within a Line}
+\begin{itemize}
+    \item Put one space on each side of \code{=}, comparisons and logical operators.
+    \item Do not put spaces around the \code{=} of a name-value argument: \code{AbsTol=1e-12}.
+    \item Put a space after each comma, including when indexing: \code{x(:, i)}.
+    \item Do not put spaces just inside of parentheses, brackets or braces.
+    \item Put spaces around math operators.  When mixing priorities, the spaces may be removed from the higher priority ones to show the grouping: \code{b1.*a4 + b2.*a3}.
+    \item Extra spaces may be used to line up related assignments or the columns of a matrix, when it makes them easier to compare.
+\end{itemize}
+
+\begin{Matlab}
+% Yes
+c = [ a(4)  a(3) -a(2)  a(1); ...
+     -a(3)  a(4)  a(1)  a(2)];
+y = x(:, 1) + 2*x(:, 2);
+
+% No
+y=x( :,1 )+2 * x(:,2);
+\end{Matlab}
+
+\subsection{Statements}
+Put one statement on each line.  End statements with a semicolon, so that nothing is displayed by accident.  To display something on purpose, use \code{disp} or \code{fprintf}.
+
+Do not put parentheses around the whole condition of an \code{if} or \code{while}, but do use them to group the parts of a longer condition.
+
+\begin{Matlab}
+if (na == 4) && (nb == 4)
+    c = -c;
+end
+\end{Matlab}
+
+\section{Naming}\label{h1:naming}
+
+\begin{table}[H]
+\centering
+\caption{Naming conventions}\label{tab:naming}
+\setlength{\tabcolsep}{0.7em}
+\begin{tabular}{lll}
+\toprule
+\textbf{Item} & \textbf{Style} & \textbf{Example} \\
+\midrule
+Function & \code{snake_case} & \code{quat_from_euler} \\
+Variable & \code{snake_case} & \code{time_units} \\
+Package & lower case & \code{+quaternions} \\
+Class or enumeration & \code{CamelCase} & \code{ColorMap}, \code{MeasStatus} \\
+Constant & \code{UPPER_CASE} & \code{DEG2RAD} \\
+Name-value argument & \code{CamelCase} & \code{FigVisible} \\
+Validation function & \code{mustBe...} & \code{mustBeQuat} \\
+Enumeration value & \code{snake_case} & \code{accepted} \\
+Unit test & \code{test_<function>} & \code{test_quat_mult} \\
+Compilable replacement & \code{<function>_mex} & \code{discretize_mex} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Some additional guidelines:
+\begin{itemize}
+    \item Prefer full words over abbreviations, unless the abbreviation is common in the field, such as \code{lat}, \code{rms} or \code{prn}.
+    \item Start functions with a verb when they do something (\code{get_}, \code{make_}, \code{plot_}), and use \code{<from>2<to>} or \code{<from>_to_<to>} for conversions.
+    \item In plotting, \code{make_*} functions are the lower-level plotters, and \code{plot_*} functions are mostly the higher-level wrappers.
+    \item Use \code{i} and \code{j} for simple loop counters, and write the imaginary unit as \code{1i}.
+    \item Use \code{self} for the object in class methods.
+    \item Do not reuse the names of common built-in functions, such as \code{sum} or \code{size}.
+\end{itemize}
+
+\section{Files and Packages}\label{h1:packages}
+\begin{itemize}
+    \item Everything in the library must be within the \code{+matspace} package, in the subpackage for its topic.
+    \item Each file must have only one public function, and the same name as that function.
+    \item Helpers that are only used by one function should be subfunctions at the bottom of its file.
+    \item Helpers that are shared within a subpackage should go in a \code{+private} package.  This is a package and not a MATLAB \code{private} folder, so its functions still need to be imported.
+    \item Constants must be functions in \code{+const} with no inputs, instead of global variables or numbers repeated in the code.
+\end{itemize}
+
+\subsection{Imports}
+Call functions from other packages by their full name, or import them at the top of the function, after any \code{arguments} blocks.  When importing:
+\begin{itemize}
+    \item Use one \code{import} per line, in alphabetical order.
+    \item Import each function by name, and never use a wildcard such as \code{import matspace.utils.*}.
+    \item Remember that an import only applies to the function that it is in.  Subfunctions and class methods need their own.
+\end{itemize}
+
+\subsection{Subfunctions}
+Start each subfunction with a section title, and give it a short help comment.  Full headers are not needed, since they are not visible outside of the file.
+
+\begin{Matlab}
+%% Subfunctions - throw_error
+function [] = throw_error(message)
+
+% THROW_ERROR  throws the error from the function that called mustBeQuat.
+
+throwAsCaller(MException('matspace:BadQuat', '%s', message));
+\end{Matlab}
+
+\section{Functions}\label{h1:functions}
+
+\subsection{Function Line}
+Put brackets around the outputs, even when there is only one, or none: \code{function [out] = my_func(x)}.  Do not close functions with an \code{end}, except in classes, where MATLAB requires it.
+
+\subsection{Inputs}
+Validate the inputs with an \code{arguments} block, which also gives the sizes, types and default values in one place.
+\begin{itemize}
+    \item Required inputs come first, then optional ones by position, then name-value arguments.
+    \item Options and flags should be name-value arguments, declared as \code{kwargs.Name}.  A call such as \code{my_func(x, true, false)} does not tell the reader anything.
+    \item Give the size and type of each input when possible: \code{q (4, :) double}.
+    \item Use the built-in validation functions, such as \code{mustBeMember}, before writing new ones.
+    \item Label the block as \code{arguments (Input)} when there is also an \code{arguments (Output)} block.
+\end{itemize}
+
+Older functions, and many of the plotting ones, use \code{inputParser} or \code{switch nargin} instead.  Do not use these in new functions, but do follow them when editing a file that already does.
+
+\subsection{Calling With Options}
+Pass name-value arguments as \code{Name=value}, not as \code{'Name', value}.
+
+\begin{Matlab}
+% Yes
+self.verifyEqual(out, expected, AbsTol=1e-12);
+
+% No
+self.verifyEqual(out, expected, 'AbsTol', 1e-12);
+\end{Matlab}
+
+\subsection{Unused Outputs}
+Use \code{~} for the outputs that are not needed: \code{[~, ix] = max(x);}
+
+\section{Documentation}\label{h1:docs}
+
+\subsection{Function Header}
+Every public function must have a header with these sections, in this order:
+
+\begin{table}[H]
+\centering
+\caption{Header sections}\label{tab:header}
+\setlength{\tabcolsep}{0.7em}
+\begin{tabular}{llp{3.9in}}
+\toprule
+\textbf{Section} & \textbf{Needed} & \textbf{Contents} \\
+\midrule
+First line & Yes & Function name in upper case, two spaces, and what it does in one sentence.  This is the line that \code{lookfor} and \code{help} use. \\
+Summary & Optional & More details, if one sentence is not enough. \\
+Input & Yes & Each input, with its size, description and units. \\
+Output & Yes & Each output, in the same form as the inputs. \\
+Prototype & Yes & A short example that runs. \\
+See Also & Optional & Related functions, by their full names. \\
+Notes & Optional & Numbered notes on the behavior and its limits. \\
+References & Optional & Numbered sources for the algorithms. \\
+Change Log & Yes & Numbered history of who, when and what. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Constants only need the first line.
+
+\subsection{Inputs and Outputs}
+Each entry has the form \code{name : (size) description [units]}.
+\begin{itemize}
+    \item Give the size as \code{(scalar)}, \code{(row)}, \code{(1xN)}, \code{(3xN)} and so on, using the same letter for sizes that have to match.
+    \item Give the units in brackets, such as \code{[rad]}, \code{[m]} or \code{[sec]}, and use \code{[ndim]} for values without any.  When units do not apply, give the type instead: \code{[num]}, \code{[char]} or \code{[bool]}.
+    \item Mark optional inputs with \code{|opt|}, and always give the default value.
+    \item Line up the colons, using periods to fill the longer gaps.
+\end{itemize}
+
+\subsection{Prototype}
+The code in the Prototype section must run by itself, since all of them are run as tests.  To make that work:
+\begin{itemize}
+    \item Use the full package name of each function.
+    \item Use \code{assert} to check the answer when there is a simple one.
+    \item Close any figures that it makes.
+    \item Follow it with another section, as this is how its end is found.
+\end{itemize}
+
+\subsection{Change Log}
+Add an entry for each significant change, and not for things like fixing a typo.  Version control has the full history, so an entry only needs to say what somebody using the function would want to know.
+
+\begin{Matlab}
+% Change Log:
+%     1.  Written by David C. Stauffer in April 2020.
+%     2.  Updated by David C. Stauffer in January 2026 to use arguments.
+\end{Matlab}
+
+\subsection{Comments}
+\begin{itemize}
+    \item Comments should say why, or what a block of code is for, instead of repeating what the line does.
+    \item Put comments on their own line above the code, starting with a lower case letter for short ones.
+    \item Keep comments up to date.  A comment that is wrong is worse than not having one.
+    \item Use \texttt{\%\%} section titles to split up longer functions, such as \texttt{\%\% Imports}.
+    \item Mark unfinished items with \code{TODO:}.
+\end{itemize}
+
+\subsection{Complete Example}\label{h2:example}
+This function shows all the parts together.  Section~\ref{h1:testing} has the test for it.
+
+\begin{Matlab}
+function [out] = limit_rate(data, max_step, kwargs)
+
+% LIMIT_RATE  limits how much the data can change from one point to the next.
+%
+% Input:
+%     data ... : (1xN) data to limit [num]
+%     max_step : (scalar) largest change allowed between points [num]
+%     Start .. : |opt| (scalar) value before the first point, default is the first point [num]
+%
+% Output:
+%     out : (1xN) data with the changes limited [num]
+%
+% Prototype:
+%     out = matspace.utils.limit_rate([0 1 5 5], 2);
+%     assert(all(out == [0 1 3 5]));
+%
+% See Also:
+%     matspace.utils.unit_vec
+%
+% Change Log:
+%     1.  Written by David C. Stauffer in December 2026.
+
+arguments (Input)
+    data (1, :) double
+    max_step (1, 1) double {mustBePositive}
+    kwargs.Start double {mustBeScalarOrEmpty} = []
+end
+arguments (Output)
+    out (1, :) double
+end
+
+out = data;
+if isempty(data)
+    return
+end
+
+% start from the first point unless told otherwise
+if isempty(kwargs.Start)
+    last = data(1);
+else
+    last = kwargs.Start;
+end
+
+% each point depends on the previous result, so this can't be vectorized
+for i = 1:length(data)
+    out(i) = last + min(max(data(i) - last, -max_step), max_step);
+    last = out(i);
+end
+\end{Matlab}
+
+\section{Programming Recommendations}\label{h1:recommendations}
+
+\subsection{Text}
+Use character vectors (\code{'text'}) for single pieces of text, and string arrays (\code{["a", "b"]}) for lists of them.  Compare text with \code{strcmp}, or with \code{==} only when both sides are known to be strings.
+
+\subsection{Logic}
+\begin{itemize}
+    \item Use \code{&&} and \code{||} for scalar conditions, and \code{&} and \code{|} only for arrays.
+    \item Use \code{~} for not, and \code{~=} for not equal.
+    \item Use \code{isempty(x)} instead of \code{length(x) == 0}.
+    \item Do not compare to true or false: use \code{if flag}, not \code{if flag == true}.
+    \item Give every \code{switch} an \code{otherwise}, which should usually be an error.
+    \item Do not test floating point values for being exactly equal, unless they come from the same source.
+\end{itemize}
+
+\subsection{Loops and Arrays}
+\begin{itemize}
+    \item Use vectorized code when it is clear.  A simple loop is better than a complicated vectorized line.
+    \item Preallocate arrays before filling them in a loop.
+    \item Expand sizes by using the operators directly, instead of \code{repmat} or \code{bsxfun}.
+    \item Give the dimension to functions such as \code{sum} and \code{any} when the input might be a matrix, because a matrix with only one row changes which dimension is the default.
+    \item Think about what should happen for empty inputs and for NaNs, and test both.
+\end{itemize}
+
+\subsection{Errors and Warnings}
+Give every error and warning an identifier of the form \code{matspace:package:CamelCase}, such as \code{matspace:plotting:NoData}, so that tests can check for it, and callers can catch it or turn it off.  Functions in a subpackage use the name of the top one.  Only the identifiers used across packages, \code{matspace:UnexpectedNargin} and \code{matspace:BadQuat}, leave out the package.  The message should say what was wrong, including the bad value if that helps.
+
+\begin{Matlab}
+error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+\end{Matlab}
+
+Check inputs before doing anything with side effects, such as creating a figure or a file.  Use \code{assert} in library code only for things that should never happen.
+
+\subsection{Things to Avoid}
+\begin{itemize}
+    \item \code{eval}, except when running code is the purpose of the function.
+    \item Global variables.  A \code{persistent} variable may be used to save the result of something slow.
+    \item Changing the path or the current folder, except in functions made to do so.
+    \item \code{clear}, \code{clc} and \code{close all} within functions.
+    \item \code{datenum} and \code{datestr}.  Use \code{datetime} and \code{duration} instead.
+\end{itemize}
+
+\subsection{Code Analyzer Messages}
+Fix the messages from the MATLAB code analyzer instead of hiding them.  If one does not apply, hide it only on that line and by its name, such as \texttt{\%\#ok<AGROW>}.  Never use a plain \texttt{\%\#ok}, since it hides everything on the line.
+
+\section{Classes and Enumerations}\label{h1:classes}
+Prefer functions over classes, and use a class when there is a set of options or some state to keep together.
+\begin{itemize}
+    \item Classes use the same header as functions, and list their methods in it.
+    \item Methods must be closed with an \code{end}.
+    \item Enumerations should come from a numeric type, such as \code{int32}, with the value of each member given, so that they can be saved and compared.
+\end{itemize}
+
+\section{Data Conventions}\label{h1:data}
+\begin{itemize}
+    \item Store vectors over time with one column per time point, such as 3xN for positions and 4xN for quaternions.  Plotting functions have a \code{DataAsRows} option for the other direction.
+    \item Quaternions have the scalar component last, and \code{[0; 0; 0; 1]} is the identity.  Functions that create them should return a scalar component that is not negative.
+    \item Use radians for angles and SI units for everything else, unless the name or the inputs say otherwise.
+    \item Use the constants in \code{+const} and the functions in \code{+units} to convert between units.
+\end{itemize}
+
+\section{Plotting Functions}\label{h1:plotting}
+\begin{itemize}
+    \item Return the figure handles, so that the caller can change, save or close them.
+    \item Get the shared settings from an \code{Opts} instance, and let individual name-value arguments override it.
+    \item Always give the figure or axes to plot on (\code{plot(ax, x, y)}), instead of depending on which ones are current.
+    \item Allow the figure to be hidden with \code{FigVisible=false}, and existing axes to be used with \code{FigAx={{fig, ax}}}.
+    \item Label the axes with units, and give each figure a title.
+    \item Support \code{datetime} values for time.
+\end{itemize}
+
+\section{Code for MATLAB Coder}\label{h1:coder}
+Functions that can be compiled have \texttt{\%\#codegen} at the end of their first line.  For these:
+\begin{itemize}
+    \item Use only the parts of MATLAB that Coder supports.
+    \item Give each dependency its own \code{import} line, because the build reads these lines to find them.
+    \item Add new functions, or changes to their inputs, to \code{get_args_ex} in \code{mex/make/make_mex_files.m}.
+    \item Make sure that they also work without being compiled.
+\end{itemize}
+
+\section{Testing}\label{h1:testing}
+Every public function should have a test class in \code{tests/test_<function>.m}.
+\begin{itemize}
+    \item List the cases in a comment at the top of the class.
+    \item Put shared data in \code{properties}, and set it in a \code{TestMethodSetup} method named \code{initialize}.
+    \item Start each test method with \code{test_}, and check one thing in each.
+    \item Cover the nominal case, each option, empty inputs and the errors.
+    \item When fixing a bug, add a test that fails without the fix.
+    \item Compare floating point results with an \code{AbsTol} or \code{RelTol}.
+    \item Check errors by their identifiers with \code{verifyError}.
+    \item Do more than run the code: verify the values, and for plots verify the data, limits or labels.
+    \item Keep figures hidden, and close them in a \code{TestMethodTeardown} method.
+    \item Tests must not depend on each other, on the current folder, or on random numbers without a fixed seed.
+\end{itemize}
+
+This is the test for the example in Section~\ref{h2:example}:
+
+\begin{Matlab}
+classdef test_limit_rate < matlab.unittest.TestCase
+
+    % Tests the limit_rate function with the following cases:
+    %     Nominal
+    %     Start value
+    %     Empty
+    %     Bad step size
+
+    properties
+        data,
+        max_step,
+    end
+
+    methods (TestMethodSetup)
+        function initialize(self)
+            self.data = [0 1 5 5];
+            self.max_step = 2;
+        end
+    end
+
+    methods (Test)
+        function test_nominal(self)
+            out = matspace.utils.limit_rate(self.data, self.max_step);
+            self.verifyEqual(out, [0 1 3 5]);
+        end
+
+        function test_start(self)
+            out = matspace.utils.limit_rate(self.data, self.max_step, Start=-3);
+            self.verifyEqual(out, [-1 1 3 5], AbsTol=1e-14);
+        end
+
+        function test_empty(self)
+            self.verifyEmpty(matspace.utils.limit_rate([], self.max_step));
+        end
+
+        function test_bad_step(self)
+            self.verifyError(@() matspace.utils.limit_rate(self.data, 0), ...
+                'MATLAB:validators:mustBePositive');
+        end
+    end
+end
+\end{Matlab}
+
+\section{Automatic Checks}\label{h1:checks}
+
+\begin{table}[H]
+\centering
+\caption{Ways to check the code}\label{tab:checks}
+\setlength{\tabcolsep}{0.7em}
+\begin{tabular}{lp{4.1in}}
+\toprule
+\textbf{Script} & \textbf{Checks} \\
+\midrule
+\code{run_all_checks.m} & Code analyzer messages in the library, and tabs, trailing whitespace and line breaks at the end of the file for all of the m-files. \\
+\code{run_all_doctests.m} & Runs the Prototype of every function.  It needs the MATLAB desktop. \\
+\code{runtests} & Runs the unit tests.  These also run on GitHub for each push. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before committing, run the checks and the tests for any function that changed.  Everything else in this guide depends on the author and the reviewer.
 
 \end{document}
