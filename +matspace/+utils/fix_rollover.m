@@ -36,6 +36,7 @@ function [out] = fix_rollover(data, roll, log_level, dim)
 %     3.  Added to matspace tools by David C. Stauffer in March 2020.
 %     4.  Updated by David C. Stauffer in April 2020 to support matrices and a dimension argument,
 %         and put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % Imports
 import matspace.utils.fix_rollover % Note: this calls itself recursively
@@ -59,7 +60,7 @@ switch nargin
                     out(i, :) = fix_rollover(data(i, :), roll, log_level);
                 end
             otherwise
-                error('matspace:rollBadDim', 'Unexpected dimension: "%i"', dim);
+                error('matspace:utils:BadDimension', 'Unexpected dimension: "%i"', dim);
         end
         return
     otherwise
@@ -81,7 +82,7 @@ else
         out = data;
         return
     else
-        error('matspace:rollVector', 'Input argument ''in'' must be a vector.')
+        error('matspace:utils:NotVector', 'Input argument ''in'' must be a vector.')
     end
 end
 
@@ -98,7 +99,7 @@ if ~isempty(roll_ix)
     end
     % display a warning based on the log level
     if log_level >= 5
-        warning('matspace:rollover', ['corrected ', num2str(length(roll_ix)-1),' bottom to top rollover(s)']);
+        warning('matspace:utils:Rollover', ['corrected ', num2str(length(roll_ix)-1),' bottom to top rollover(s)']);
     end
 end
 
@@ -115,7 +116,7 @@ if ~isempty(roll_ix)
     end
     % display a warning based on the log level
     if log_level >= 5
-        warning('matspace:rollover', ['corrected ', num2str(length(roll_ix)-1),' top to bottom rollover(s)']);
+        warning('matspace:utils:Rollover', ['corrected ', num2str(length(roll_ix)-1),' top to bottom rollover(s)']);
     end
 end
 
@@ -125,7 +126,7 @@ out = data + compensation_b2t + compensation_t2b;
 % double check for remaining rollovers
 if any(diff(out)> (roll/2)) || any(diff(out) < -(roll/2))
     if log_level >= 5
-        warning('matspace:doubleRoll','A rollover was fixed recursively');
+        warning('matspace:utils:RepeatedRollover','A rollover was fixed recursively');
     end
     out = fix_rollover(out,roll,log_level);
 end

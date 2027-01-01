@@ -21,11 +21,12 @@ function [] = write_text_file(filename, text)
 %     1.  Written by David C. Stauffer in February 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in December 2026 to write an empty file when there are no lines.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % open file for writing
 fid = fopen(filename, 'wt');
 if fid == -1
-    error('matspace:BadFileOpen', 'Unable to open "%s" for writing.', filename);
+    error('matspace:utils:BadFileOpen', 'Unable to open "%s" for writing.', filename);
 end
 
 % check or simple character array case

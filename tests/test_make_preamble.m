@@ -54,7 +54,7 @@ classdef test_make_preamble < matlab.unittest.TestCase
 
         function test_numbered_false2(self)
             self.verifyError(@() matspace.latex.make_preamble(self.caption, self.label, self.cols, 'ShortCap', ...
-                'Short cap', 'Numbered', false), '', 'Only numbered captions can have short versions.');
+                'Short cap', 'Numbered', false), 'matspace:latex:BadShortCap', 'Only numbered captions can have short versions.');
         end
     end
 end

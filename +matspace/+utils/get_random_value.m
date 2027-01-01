@@ -32,6 +32,7 @@ function [value] = get_random_value(distribution, num, coeffs, minmax, kwargs)
 % Change Log:
 %     1.  Written by David C. Stauffer in June 2018.
 %     2.  Updated by David C. Stauffer in October 2022 to not require any special toolboxes.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     distribution (1,:) char
@@ -143,7 +144,7 @@ switch lower(distribution)
             b = coeffs(2);
             c = coeffs(3);
             if ~(a <= b && b <= c)
-                error('Require a <= b <= c for a triangular distribution.');
+                error('matspace:utils:BadCoefficients', 'Require a <= b <= c for a triangular distribution.');
             end
             Fc = (b - a) / (c - a);
             U = rand(num);
@@ -154,7 +155,7 @@ switch lower(distribution)
             value = apply_minmax(value, minmax);
         end
     otherwise
-        error('matspace:UnexpectedRandomDistribution', 'Unexpected value for distribution: "%s"', distribution');
+        error('matspace:utils:BadDistribution', 'Unexpected value for distribution: "%s"', distribution');
 end
 end
 
@@ -168,7 +169,7 @@ end
 
 function mustBeLessThanXElems(a, b)
     if length(a) > b
-        eidType = 'matspace:mustBeLessThanXElems:tooManyElements';
+        eidType = 'matspace:utils:TooManyElements';
         msgType = 'Input must be a less than %i elements, upper triangular matrix.';
         throwAsCaller(MException(eidType, msgType, b));
     end
@@ -189,12 +190,12 @@ function mustHaveXCoeffs(dist, coeffs)
         case 'triangular'
             num_coeffs = 3;
         otherwise
-            eidType = 'matspace:mustHaveXCoeffs:badDist';
+            eidType = 'matspace:utils:BadDistribution';
             msgType = 'Unexpected Distribution of %s.';
             throwAsCaller(MException(eidType, msgType, dist));
     end
     if ~isempty(coeffs) && length(coeffs) ~= num_coeffs
-        eidType = 'matspace:mustHaveXCoeffs:wrongNumCoeffs';
+        eidType = 'matspace:utils:WrongNumCoefficients';
         msgType = 'Distribution %s must have %i coefficients.';
         throwAsCaller(MException(eidType, msgType, dist, num_coeffs));
     end

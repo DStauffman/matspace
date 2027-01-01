@@ -65,8 +65,8 @@ classdef test_dcm_to_quat < matlab.unittest.TestCase
         end
 
         function test_bad_size(self)
-            self.verifyError(@() matspace.quaternions.dcm_to_quat(eye(4)), 'matspace:BadDcm');
-            self.verifyError(@() matspace.quaternions.dcm_to_quat(zeros(9, 2, 2)), 'matspace:BadDcmSize');
+            self.verifyError(@() matspace.quaternions.dcm_to_quat(eye(4)), 'matspace:quaternions:BadDcm');
+            self.verifyError(@() matspace.quaternions.dcm_to_quat(zeros(9, 2, 2)), 'matspace:quaternions:BadDcmSize');
         end
     end
 end

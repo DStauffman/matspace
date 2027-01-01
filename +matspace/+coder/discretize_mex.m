@@ -29,6 +29,7 @@ function [bins] = discretize_mex(x, edges, checks)  %#codegen
 % Change Log:
 %     1.  Written by David C. Stauffer in October 2016.
 %     2.  Moved to package by David C. Stauffer in April 2020.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     x
@@ -45,5 +46,5 @@ bins(bins >= length(edges)) = nan;
 
 % optionally make sure nothing was excluded
 if checks && any(isnan(bins))
-    error('matspace:BadDiscretization', 'Some values fell outside the bins.');
+    error('matspace:coder:BadDiscretization', 'Some values fell outside the bins.');
 end

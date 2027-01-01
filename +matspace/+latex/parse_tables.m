@@ -45,7 +45,9 @@ for ix = 1:length(text)
         temp = strfind(this_line, '\label{tab:');
         if ~isempty(temp)
             table_end = strfind(this_line, '}');
-            assert(~isempty(table_end));
+            if isempty(table_end)
+                error('matspace:latex:BadLabel', 'The label on line %i is not closed.', ix);
+            end
             this_name = ['tab:',this_line(temp+length('\label{tab:'):table_end-1)];
             continue
         end

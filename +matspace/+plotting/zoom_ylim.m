@@ -55,7 +55,7 @@ pad     = kwargs.Pad;
 zoom    = kwargs.Zoom;
 
 if isempty(time) && isempty(data) && isempty(findobj(ax, Type='line'))
-    warning("No data found on plot, so nothing was zoomed.")
+    warning("matspace:plotting:NoData", "No data found on plot, so nothing was zoomed.")
     return
 end
 
@@ -90,7 +90,7 @@ end
 ix_time = (time >= t_start) & (time <= t_final);
 % exit if no data is in this time window
 if ~any(ix_time)
-    warning("No data matched the given time interval.");
+    warning("matspace:plotting:NoData", "No data matched the given time interval.");
     return
 end
 % pull out the minimums/maximums from the data
@@ -108,7 +108,7 @@ else
 end
 % optionally pad the bounds
 if pad < 0.0
-    error("The pad cannot be negative.");
+    error("matspace:plotting:BadPad", "The pad cannot be negative.");
 end
 if pad > 0.0
     delta = this_ymax - this_ymin;
@@ -173,7 +173,7 @@ switch zoom
             top = nan;
         end
     otherwise
-        error('Unexpected value for zoom of "%s". Expect "in", "out", or "both".', zoom);
+        error('matspace:plotting:BadZoom', 'Unexpected value for zoom of "%s". Expect "in", "out", or "both".', zoom);
 end
 if ~isnan(bottom) || ~isnan(top)
     if isnan(bottom)

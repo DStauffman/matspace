@@ -15,6 +15,7 @@ function [mult] = get_time_factor(unit)
 % Change Log:
 %     1.  Written by David C. Stauffer in June 2020.
 %     2.  Ported into Matlab by David C. Stauffer in January 2026.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     unit {mustBeMember(unit, ["epoch", "sec", "min", "hr", "day"])}
@@ -35,5 +36,5 @@ switch unit
     case 'day'
         mult = 86400;
     otherwise
-        error('matspace:plotting:BadTimeUnit', 'Unexpected value for "%s".', unit);
+        error('matspace:plotting:BadTimeUnits', 'Unexpected value for "%s".', unit);
 end

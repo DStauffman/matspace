@@ -62,7 +62,7 @@ use_datashader = kwargs.UseDatashader;
 datashader_pts = kwargs.DatashaderPts;
 
 if use_datashader && numel(this_time) > datashader_pts
-    error('Not yet implemented.');
+    error('matspace:plotting:NotImplemented', 'Not yet implemented.');
     % ix_spot = np.round(np.linspace(0, this_time.size - 1, datashader_pts)).astype(int)
     % if not np.issubdtype(this_data.dtype, np.number):
     %     (categories, ix_extras) = np.unique(this_data, return_index=True)

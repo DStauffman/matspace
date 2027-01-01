@@ -19,7 +19,7 @@ classdef test_get_scale_and_units < matlab.unittest.TestCase
         end
 
         function test_bad_type(self)
-            self.verifyError(@() matspace.plotting.get_scale_and_units('bad'), 'matspace:badPlottingType');
+            self.verifyError(@() matspace.plotting.get_scale_and_units('bad'), 'matspace:plotting:BadPlotType');
         end
     end
 end

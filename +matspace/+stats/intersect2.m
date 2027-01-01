@@ -38,6 +38,7 @@ function [c, ia, ib] = intersect2(A, B, precision, flag, setOrder)  %#codegen
 %     2.  Updated by David C. Stauffer in Mar 2010 for PGPR 1045.
 %     3.  Updated by David C. Stauffer in Jul 2012 to make more robust to quantization problems.
 %     4.  Updated by David C. Stauffer in June 2020 to finally work on all boundary cases.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % define the appropriate function based on the input arguments
 is_stable = false;
@@ -83,7 +84,7 @@ end
 maxAorB = max(max(abs(A), [], 'all'), max(abs(B), [], 'all'));
 % check if largest component of A and B is too close to the precision floor
 if ~all_int && ((maxAorB/precision) > (0.01/eps))
-    warning('matspace:intersectPrecision','This function may have problems if precision gets too small');
+    warning('matspace:stats:LowPrecision','This function may have problems if precision gets too small');
 end
 
 % due to the splitting of the quanta, two very close numbers could still fail the intersect.

@@ -79,10 +79,10 @@ classdef test_disp_xlimits < matlab.unittest.TestCase
 
         function test_no_data_in_limits(self)
             func = @() matspace.plotting.disp_xlimits(self.fig, xmin=20);
-            self.verifyWarning(func, 'matspace:badDispLimits');
+            self.verifyWarning(func, 'matspace:plotting:BadDispLimits');
             self.verifyEqual(xlim(self.ax), [0, 10]);
             func = @() matspace.plotting.disp_xlimits(self.fig, xmax=-5);
-            self.verifyWarning(func, 'matspace:badDispLimits');
+            self.verifyWarning(func, 'matspace:plotting:BadDispLimits');
             self.verifyEqual(xlim(self.ax), [0, 10]);
         end
 
@@ -131,6 +131,10 @@ classdef test_disp_xlimits < matlab.unittest.TestCase
             self.plot_dates();
             matspace.plotting.disp_xlimits(self.fig, xmin=self.xmin, xmax=self.date_zero + seconds(5));
             self.verifyEqual(xlim(self.ax), self.date_zero + seconds([0, 5]));
+        end
+
+        function test_bad_figure(self)
+            self.verifyError(@() matspace.plotting.disp_xlimits(groot, xmin=1), 'matspace:plotting:BadFigure');
         end
     end
 end

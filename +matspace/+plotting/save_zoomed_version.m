@@ -29,6 +29,7 @@ function [] = save_zoomed_version(fig, ax, ylims, kwargs)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
 %     2.  Updated in December 2026 to work with only one Y axis, and with empty limits or options.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     fig
@@ -59,7 +60,7 @@ if has_right_axis
     elseif orig1(2) ~= 0 && orig2(2) ~= 0
         fact = orig2(2) / orig1(2);
     else
-        error('Unable to determine scale factor when limits are both zero.');
+        error('matspace:plotting:BadLimits', 'Unable to determine scale factor when limits are both zero.');
     end
 end
 ylim(ax, ylims);
@@ -84,7 +85,7 @@ end
 function mustBeOpts(x)
 import matspace.plotting.private.fun_is_opts
 if ~isempty(x) && ~fun_is_opts(x)
-    throwAsCaller(MException('matspace:plot_cor:BadOpts','Opts must be empty or an Opts class.'));
+    throwAsCaller(MException('matspace:plotting:BadOpts','Opts must be empty or an Opts class.'));
 end
 
 
@@ -92,5 +93,5 @@ end
 function mustBeEmptyOrTwo(x)
 
 if ~isempty(x) && length(x) ~= 2
-    throwAsCaller(MException('matspace:save_zoomed:BadLimits','Limits must be empty or have exactly two elements.'));
+    throwAsCaller(MException('matspace:plotting:BadLimits','Limits must be empty or have exactly two elements.'));
 end

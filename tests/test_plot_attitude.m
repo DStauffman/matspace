@@ -123,7 +123,7 @@ classdef test_plot_attitude < matlab.unittest.TestCase %#ok<*PROP>
         end
 
         function test_truth(self)
-            self.verifyError(@() self.call(Truth=self.kf1), ?MException);
+            self.verifyError(@() self.call(Truth=self.kf1), 'matspace:plotting:NotImplemented');
         end
     end
 end

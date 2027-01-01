@@ -25,6 +25,7 @@ function varargout = load_check(filename, varargin)
 % Change Log:
 %     1.  Borrowed and slightly modified from RECAP version by David C. Stauffer in August 2019.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in December 2026 to use matspace error identifiers.
 
 %% Check inputs
 switch nargin
@@ -32,7 +33,7 @@ switch nargin
         % nop
     otherwise
         if nargout ~= nargin - 1
-            error('load_check:IOMismatch', 'Number of outputs must match number of inputs.');
+            error('matspace:utils:OutputMismatch', 'Number of outputs must match number of inputs.');
         end
 end
 
@@ -49,7 +50,7 @@ if isfile(filename)
 else
     % this function is intended to "cover" for missing files
     % throw a warning message instead of an error
-    warning('loadcheck:FileNotFound', 'File not found: "%s"', filename);
+    warning('matspace:utils:FileNotFound', 'File not found: "%s"', filename);
     return
 end
 

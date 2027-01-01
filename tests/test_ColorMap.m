@@ -57,5 +57,10 @@ classdef test_ColorMap < matlab.unittest.TestCase  %#ok<*PROP>
             cm = matspace.plotting.colors.ColorMap(matspace.plotting.colors.tab10());
             self.verifyEqual(cm.get_color(2), [1 0.4980392156862745 0.054901960784313725], AbsTol=1e-12);
         end
+
+        function test_bad_inputs(self)
+            self.verifyError(@() matspace.plotting.colors.ColorMap('bad'), 'matspace:plotting:BadColorMap');
+            self.verifyError(@() matspace.plotting.colors.ColorMap(self.rgb, Last='bad'), 'MATLAB:validators:mustBeMember');
+        end
     end
 end

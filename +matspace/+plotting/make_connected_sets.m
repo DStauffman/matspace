@@ -100,7 +100,9 @@ fig_visible     = ifelse(p.Results.FigVisible, 'on', 'off');
 
 % calculations
 if isempty(innovs)
-    assert(strcmpi(color_by, 'none'), 'If no innovations are given, then you must color by "none", not "%s".', color_by);
+    if ~strcmpi(color_by, 'none')
+        error('matspace:plotting:BadColorBy', 'If no innovations are given, then you must color by "none", not "%s".', color_by);
+    end
     plot_innovs = false;
 elseif hide_innovs
     plot_innovs = false;
@@ -153,7 +155,7 @@ elseif strcmpi(color_by, 'magnitude')
     colors_pred = colors_line;
     extra_text  = ' (Colored by Magnitude)';
 else
-    error('Unexpected value for color_by of "%s"', color_by);
+    error('matspace:plotting:BadColorBy', 'Unexpected value for color_by of "%s"', color_by);
 end
 
 % create figure and axes (needs to be done before building datashader information)

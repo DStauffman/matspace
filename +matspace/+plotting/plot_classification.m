@@ -57,6 +57,8 @@ function [] = plot_classification(fig_hand, classification, kwargs)
 %     5.  Updated by David C. Stauffer in April 2020 to remove old markers and handle variable sizes
 %         of text better, and then wrapped into a package.
 %     6.  Updated by David C. Stauffer in August 2023 to support arguments and custom colors.
+%     7.  Updated by David C. Stauffer in December 2026 to use matspace error identifiers.
+%     8.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % Arguments
 arguments
@@ -76,7 +78,7 @@ location   = kwargs.Location;
 % force conversion to newer figure objects
 if isnumeric(fig_hand)
     convert_figs = true;
-    warning('matspace:Utils:OldNumericFigure', ['Figures passed to plot_classification ' ...
+    warning('matspace:plotting:NumericFigure', ['Figures passed to plot_classification ' ...
         'are in old format, will be converted from numeric to gobject.']);
 else
     convert_figs = false;
@@ -125,7 +127,7 @@ for i = 1:length(fig_hand)
             color    = [1 0.65 0];
             text_str = 'TOP SECRET';
         otherwise
-            error('matspace:BadClassification', 'Unexpected value for classification: "%s".', ...
+            error('matspace:plotting:BadClassification', 'Unexpected value for classification: "%s".', ...
                 classification);
     end
     text_color = color;
@@ -164,7 +166,7 @@ for i = 1:length(fig_hand)
         case 'outside'
             text_pos   = [1, -height/2, 0, height];
         otherwise
-            error('matspace:BadClassLocation', 'Bad location given: "%s"', location);
+            error('matspace:plotting:BadLocation', 'Bad location given: "%s"', location);
     end
     annotation(this_fig, 'textbox', Position=text_pos, String=text_str, ...
         HorizontalAlignment=horz_align, VerticalAlignment='Middle', FitBoxToText='on', ...
@@ -221,12 +223,12 @@ if isstring(x)
     if isscalar(x)
         return
     end
-    eidType = 'ssc:plot_classification:badColor';
+    eidType = 'matspace:plotting:BadColor';
     msgType = 'Output must be single string colorname.';
     throwAsCaller(MException(eidType, msgType));
 end
 if ~isnumeric(x) || size(x, 2) ~= 3
-    eidType = 'ssc:plot_classification:badColor';
+    eidType = 'matspace:plotting:BadColor';
     msgType = 'Output must be a valid color, either a char, string or numeric value.';
     throwAsCaller(MException(eidType, msgType));
 end

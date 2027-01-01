@@ -39,8 +39,8 @@ classdef test_get_classification < matlab.unittest.TestCase
         end
 
         function test_bad(self)
-            self.verifyError(@() matspace.plotting.get_classification('X'), ?MException);
-            self.verifyError(@() matspace.plotting.get_classification('u'), ?MException);
+            self.verifyError(@() matspace.plotting.get_classification('X'), 'matspace:plotting:BadClassification');
+            self.verifyError(@() matspace.plotting.get_classification('u'), 'matspace:plotting:BadClassification');
         end
     end
 end

@@ -39,6 +39,7 @@ function [q] = dcm_to_quat(dcm)
 %     3.  Updated by David C. Stauffer in Mar 2010 to allow vectorized inputs and outputs.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in January 2026.
+%     6.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments (Input)
@@ -57,7 +58,7 @@ elseif n1 == 9 && n3 == 1
     num     = n2;
     two_dim = true;
 else
-    error('matspace:BadDcmSize', 'Unexpected dimensions for ''dcm''');
+    error('matspace:quaternions:BadDcmSize', 'Unexpected dimensions for ''dcm''');
 end
 
 %% preallocate q
@@ -151,7 +152,7 @@ end
 function mustBeDcm(dcm)
 % Test for equal size for time dimension (second dim)
 if size(dcm, 1) ~= 9 && (size(dcm, 1) ~= 3 || size(dcm, 2) ~=3)
-    eid = 'matspace:BadDcm';
+    eid = 'matspace:quaternions:BadDcm';
     msg = 'Input DCM must be 9xN or 3x3xN.';
     throwAsCaller(MException(eid, msg));
 end

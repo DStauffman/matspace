@@ -82,13 +82,13 @@ classdef test_opts_convert_dates < matlab.unittest.TestCase
         function test_missing_date_zero(self)
             opts = self.opts.convert_dates('datetime');
             opts.date_zero = [];
-            self.verifyError(@() opts.convert_dates('sec'), 'matspace:missingDateZero');
+            self.verifyError(@() opts.convert_dates('sec'), 'matspace:plotting:MissingDateZero');
             self.opts.date_zero = [];
-            self.verifyError(@() self.opts.convert_dates('datetime'), 'matspace:missingDateZero');
+            self.verifyError(@() self.opts.convert_dates('datetime'), 'matspace:plotting:MissingDateZero');
         end
 
         function test_bad_units(self)
-            self.verifyError(@() self.opts.convert_dates('min'), 'matspace:badTimeUnits');
+            self.verifyError(@() self.opts.convert_dates('min'), 'matspace:plotting:BadTimeUnits');
         end
     end
 end

@@ -35,8 +35,12 @@ if ~isscalar(bool)
 end
 
 % check inputs
-assert(numel(bool) == numel(a), 'Input a (%i) must have the same number of elements as bool (%i).', numel(a), numel(bool));
-assert(numel(bool) == numel(b), 'Input b (%i) must have the same number of elements as bool (%i).', numel(b), numel(bool));
+if numel(bool) ~= numel(a)
+    error('matspace:utils:SizeMismatch', 'Input a (%i) must have the same number of elements as bool (%i).', numel(a), numel(bool));
+end
+if numel(bool) ~= numel(b)
+    error('matspace:utils:SizeMismatch', 'Input b (%i) must have the same number of elements as bool (%i).', numel(b), numel(bool));
+end
 
 % initialize the whole array to input 'b'
 out = b;

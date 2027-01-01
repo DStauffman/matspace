@@ -16,11 +16,12 @@ function [lines] = read_text_file(filename)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
+%     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % open file for writing
 fid = fopen(filename, 'rt');
 if fid == -1
-    error('matspace:BadFileOpen', 'Unable to open "%s" for reading.', filename);
+    error('matspace:utils:BadFileOpen', 'Unable to open "%s" for reading.', filename);
 end
 
 % initialize the output

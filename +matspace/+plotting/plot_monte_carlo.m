@@ -52,6 +52,7 @@ function [fig_hand] = plot_monte_carlo(time_one, data_one, varargin)
 %     4.  Updated by David C. Stauffer in Jan 2018 to better set legends and use string arrays for names.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     6.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     7.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Imports
 import matspace.plotting.convert_time_to_date
@@ -160,10 +161,14 @@ names = opts.names;
 if length(names) > 1
     if length(names) == 2
         comp_mode = modes.nondeg;
-        assert(~isempty(data_one) && ~isempty(data_two));
+        if isempty(data_one) || isempty(data_two)
+            error('matspace:plotting:NoData', 'Both sets of data must be given when comparing two names.');
+        end
     else
         comp_mode = modes.multi;
-        assert(size(data_one, 1) == length(names), 'Badly sized data.');
+        if size(data_one, 1) ~= length(names)
+            error('matspace:plotting:SizeMismatch', 'Expected one row of data for each name, got %i and %i.', size(data_one, 1), length(names));
+        end
     end
 else
     comp_mode = modes.single;
@@ -480,6 +485,6 @@ if isempty(ix)
             ix = length(x);
         otherwise
             % Should be impossible to get here, as it should have errored in the find function call
-            error('matspace:UnexpectedDirection', 'Unexpected direction for find function: "%s"', direction);
+            error('matspace:plotting:BadDirection', 'Unexpected direction for find function: "%s"', direction);
     end
 end

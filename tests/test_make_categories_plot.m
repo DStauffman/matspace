@@ -134,7 +134,7 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
             cats(500:1000) = matspace.enum.MeasStatus.rejected;
             % TODO: update once datashader is implemented, for now it must not silently skip the data
             self.verifyError(@() matspace.plotting.make_categories_plot(self.description, time, data, cats, ...
-                UseDatashader=true, FigVisible=false), '');
+                UseDatashader=true, FigVisible=false), 'matspace:plotting:NotImplemented');
             self.fig_hand = findall(groot, Type='figure', Name=self.description + " Channel 1");
         end
 
@@ -244,6 +244,11 @@ classdef test_make_categories_plot < matlab.unittest.TestCase  %#ok<*PROP>
                 self.verifyLessThanOrEqual(all_axes(i).YLim(1), 0);
                 self.verifyGreaterThan(all_axes(i).YLim(2), 100);
             end
+        end
+
+        function test_bad_elements(self)
+            self.verifyError(@() matspace.plotting.make_categories_plot(self.description, self.time, self.data, self.cats, ...
+                Elements=["a", "b", "c", "d"], FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
         end
     end
 end

@@ -57,6 +57,7 @@ function generic_bin_cat(savename,location,filenums)
 %         files it can't read.
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % display status
 disp(['Starting "', savename,'" concatenation ...']);
@@ -64,7 +65,7 @@ disp(['Starting "', savename,'" concatenation ...']);
 fid = fopen(savename,'w','ieee-be');
 % throw warning if the file open has problems, else continue processing
 if fid == -1
-    warning('matspace:openBinFiles','Unable to open "%s" binary file.',savename);
+    warning('matspace:utils:BadFileOpen','Unable to open "%s" binary file.',savename);
 else
     % loop through files
     for i = 1:length(filenums)
@@ -72,7 +73,7 @@ else
         this_file = [location,num2str(filenums(i),'%03i'),'.bin'];
         if ~isfile(this_file)
             % throw warning if file doesn't exist
-            warning('matspace:findBinFiles','\nUnable to find "%s" binary file.',this_file);
+            warning('matspace:utils:FileNotFound','\nUnable to find "%s" binary file.',this_file);
         else
             % display progress
             fprintf([' Appending file ',num2str(filenums(i)),' ...']);
@@ -80,7 +81,7 @@ else
             tempfid = fopen(this_file,'r','ieee-be');
             if tempfid == -1
                 % throw warning if unable to open
-                warning('matspace:openBinFiles','\nUnable to open "%s" binary file.',this_file);
+                warning('matspace:utils:BadFileOpen','\nUnable to open "%s" binary file.',this_file);
             else
                 % read input file data
                 temp = fread(tempfid,inf,'*uint8');

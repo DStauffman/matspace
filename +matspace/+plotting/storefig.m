@@ -53,6 +53,7 @@ function storefig(fig_hand, path, format) %#ok<*MCPRT>
 % Change Log:
 %     1.  Added to matspace library in Sept 2013.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % Arguments
 arguments
@@ -68,12 +69,12 @@ import matspace.plotting.resolve_name
 for f = fig_hand
     hfig = f;
     if ~ishandle(hfig)
-        warning('matspace:plotting:storeFigBadHandle', 'Invalid figure handle specified: "%i".',hfig);
+        warning('matspace:plotting:BadFigure', 'Invalid figure handle specified: "%i".',hfig);
         return
     end
     haxs = get(hfig,'children');
     if isempty(haxs)
-        warning('matspace:plotting:storeFigBadAxes', 'Specified figure "%i" does not contain an axis.', hfig);
+        warning('matspace:plotting:BadAxes', 'Specified figure "%i" does not contain an axis.', hfig);
         return
     end
 end
@@ -111,7 +112,7 @@ for f = 1:length(fig_hand)
             case 'jpg'
                 print(fig_hand(f), '-djpeg', fullfile(path, [this_name,'.jpg']));
             otherwise
-                warning('matspace:plotting:storeFigBadExt', 'Unexpected extension type "%s"; plot not saved.', format{i});
+                warning('matspace:plotting:BadExtension', 'Unexpected extension type "%s"; plot not saved.', format{i});
         end
     end
 end

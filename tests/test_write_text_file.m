@@ -44,7 +44,7 @@ classdef test_write_text_file < matlab.unittest.TestCase
 
         function test_bad_file(self)
             bad_file = fullfile(self.filename, 'not_a_folder', 'file.txt');
-            self.verifyError(@() matspace.utils.write_text_file(bad_file, 'text'), 'matspace:BadFileOpen');
+            self.verifyError(@() matspace.utils.write_text_file(bad_file, 'text'), 'matspace:utils:BadFileOpen');
         end
     end
 end

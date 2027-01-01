@@ -70,8 +70,7 @@ classdef test_qrot < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_vector_mismatch(self)
-            % TODO: raises error
-            self.verifyError(@() matspace.quaternions.qrot(self.axis, [self.angle, self.angle2]), 'MATLAB:assertion:failed');
+            self.verifyError(@() matspace.quaternions.qrot(self.axis, [self.angle, self.angle2]), 'matspace:quaternions:SizeMismatch');
         end
 
         function test_larger_angle(self)

@@ -29,6 +29,7 @@ function [] = disp_xlimits(fig_or_axis, kwargs)
 %     2.  Modified by David C. Stauffer in May 2020 to come out of setup_plots and into lower level
 %         routines.
 %     3.  Updated in December 2026 to apply numeric limits, and not just datetimes.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     fig_or_axis
@@ -48,7 +49,7 @@ for i = 1:length(fig_or_axis)
     elseif isa(this, 'matlab.graphics.axis.Axes')
         ax(end + 1) = this; %#ok<AGROW>
     else
-        error('Unexpected item that is neither a figure nor axes.');
+        error('matspace:plotting:BadFigure', 'Unexpected item that is neither a figure nor axes.');
     end
 end
 % loop through axes
@@ -70,7 +71,7 @@ for i = 1:length(ax)
     end
     % check for limits that don't overlap with this axis
     if new_xmin >= new_xmax
-        warning('matspace:badDispLimits', 'The display limits do not overlap with the plot, so they were not used.');
+        warning('matspace:plotting:BadDispLimits', 'The display limits do not overlap with the plot, so they were not used.');
         continue
     end
     % modify xlimits (if any changes)

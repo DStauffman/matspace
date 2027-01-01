@@ -128,5 +128,14 @@ classdef test_plot_monte_carlo < matlab.unittest.TestCase
             self.verifyError(@() matspace.plotting.plot_monte_carlo('time', 2*sin(1:10)), ...
                 'MATLAB:InputParser:ArgumentFailedValidation');
         end
+
+        function test_bad_names(self)
+            opts = matspace.plotting.Opts();
+            opts.show_plot = false;
+            opts.names = ["One", "Two"];
+            self.verifyError(@() matspace.plotting.plot_monte_carlo(self.time, self.data, Opts=opts), 'matspace:plotting:NoData');
+            opts.names = ["One", "Two", "Three"];
+            self.verifyError(@() matspace.plotting.plot_monte_carlo(self.time, self.data(1, :), Opts=opts), 'matspace:plotting:SizeMismatch');
+        end
     end
 end

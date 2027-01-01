@@ -133,5 +133,18 @@ classdef test_make_error_bar_plot < matlab.unittest.TestCase
                 self.mins, self.maxs, IgnoreEmpties=true, FigVisible=self.fig_visible);
             self.verifyEmpty(self.fig_hand);
         end
+
+        function test_bad_elements(self)
+            self.verifyError(@() matspace.plotting.make_error_bar_plot(self.description, self.time, self.data, self.mins, self.maxs, ...
+                Elements=["a", "b", "c", "d"], FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
+        end
+
+        function test_bad_fig_ax(self)
+            fig = figure(Visible='off');
+            self.addTeardown(@close, fig);
+            ax = axes(fig);
+            self.verifyError(@() matspace.plotting.make_error_bar_plot(self.description, self.time, self.data, self.mins, self.maxs, ...
+                FigAx={{fig, ax}}), 'matspace:plotting:SizeMismatch');
+        end
     end
 end

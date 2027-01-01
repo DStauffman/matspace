@@ -24,6 +24,7 @@ function [] = shift_axes_up(figs, shift)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
+%     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % optional inputs
 switch nargin
@@ -36,17 +37,19 @@ switch nargin
 end
 
 % check shift values
-assert(shift >= 0 && shift <= 1, 'The shift should be a value between zero and one, not "%g"', shift);
+if ~(shift >= 0 && shift <= 1)
+    error('matspace:plotting:BadShift', 'The shift should be a value between zero and one, not "%g"', shift);
+end
 
 % confirm figures
 for hfig = figs
     if ~ishandle(hfig)
-        warning('matspace:AxisShiftBadFigure', 'Invalid figure handle specified: "%g".', hfig);
+        warning('matspace:plotting:BadFigure', 'Invalid figure handle specified: "%g".', hfig);
         return
     end
     haxs = get(hfig, 'children');
     if isempty(haxs)
-        warning('matspace:AxisShiftBadAxes', 'Specified figure (%g) does not contain axis.', hfig);
+        warning('matspace:plotting:BadAxes', 'Specified figure (%g) does not contain axis.', hfig);
         return
     end
 end

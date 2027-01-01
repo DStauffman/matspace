@@ -35,6 +35,7 @@ function qout = quat_interp(t, q, ti, inclusive)  %#codegen
 %         most of your desired time points.
 %     4.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     6.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -77,9 +78,9 @@ end
 ix_exclusive = ti < t(1) | ti > t(end);
 if any(ix_exclusive)
     if inclusive
-        error('matspace:QuatInterpExtrap', 'Desired time not found within input time vector.');
+        error('matspace:quaternions:Extrapolation', 'Desired time not found within input time vector.');
     else
-        warning('matspace:QuatInterpExtrap', 'Desired time not found within input time vector.');
+        warning('matspace:quaternions:Extrapolation', 'Desired time not found within input time vector.');
     end
 end
 

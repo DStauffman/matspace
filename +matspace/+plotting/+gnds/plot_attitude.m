@@ -144,7 +144,7 @@ err = [];
 printed = false;
 
 if ~isempty(truth)
-    error('Truth manipulations are not yet implemented.');
+    error('matspace:plotting:NotImplemented', 'Truth manipulations are not yet implemented.');
 end
 
 % call wrapper function for most of the details

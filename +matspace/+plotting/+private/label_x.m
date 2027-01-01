@@ -28,6 +28,7 @@ function [xlims] = label_x(this_axes, disp_xmin, disp_xmax, time_is_date, time_u
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
+%     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     this_axes
@@ -42,10 +43,14 @@ import matspace.plotting.disp_xlimits
 
 if time_is_date
     xlabel(this_axes, 'Date');
-    assert(time_units == "datetime", 'Expected time units of "datetime", not "%s".', time_units);
+    if time_units ~= "datetime"
+        error('matspace:plotting:BadTimeUnits', 'Expected time units of "datetime", not "%s".', time_units);
+    end
 else
     xlabel(this_axes, ['Time [',time_units,']',start_date]);
-    assert(time_units ~= "datetime", 'Expected time units of "seconds" or such, not "%s".', time_units);
+    if time_units == "datetime"
+        error('matspace:plotting:BadTimeUnits', 'Expected time units of "seconds" or such, not "%s".', time_units);
+    end
 end
 axis(this_axes, 'auto');
 disp_xlimits(this_axes, xmin=disp_xmin, xmax=disp_xmax);

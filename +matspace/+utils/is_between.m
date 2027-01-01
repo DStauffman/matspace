@@ -32,6 +32,7 @@ function out = is_between(value, lower, upper, is_closed)
 %     2.  Updated by Keith Rogers in July 2014 for inclusion in SSC Toolbox.
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% check for optional inputs
 switch nargin
@@ -47,7 +48,7 @@ end
 
 %% argument checks
 if numel(is_closed) ~= 2
-    error('matspace:is_between:BadBoundarySpecification',...
+    error('matspace:utils:BadBoundary',...
         'Badly formatted specification of open/closed boundary conditions.');
 end
 

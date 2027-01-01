@@ -27,6 +27,7 @@ function [colors] = get_xkcd_colors(filename)
 %     1.  Written by David C. Stauffer in December 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in January 2026 to use arguments and move into colors package.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % optional inputs
 arguments
@@ -46,7 +47,7 @@ num_header_lines = 1;
 % open file
 fid = fopen(filename, 'rt');
 if fid == -1
-    error('matspace:xkcdColors:BadFileOpen', 'Unable to open "%s" for reading.', filename);
+    error('matspace:plotting:BadFileOpen', 'Unable to open "%s" for reading.', filename);
 end
 
 % read the file

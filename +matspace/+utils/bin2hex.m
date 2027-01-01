@@ -36,6 +36,7 @@ function [hexstr] = bin2hex(binstr, capitalization, kwargs)
 %     1.  Written by David C. Stauffer in October 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in January 2023 to use function arguments.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     binstr {mustBeText, mustBeBinaryStr}
@@ -64,7 +65,7 @@ elseif isstring(binstr)
     end
 else
     % should not be possible to get here based on arguments validation
-    error('matspace:bin2hex:InvalidInputClass', 'Unexpected input class.');
+    error('matspace:utils:BadType', 'Unexpected input class.');
 end
 
 %% Subfunctions - bin2hex_func
@@ -95,7 +96,7 @@ switch lower(capitalization)
         hexstr = upper(hexstr);
     otherwise
         % should not be possible to get here based on arguments validation
-        error('matspace:bin2hex:BadOption', 'Unexpected option string of "%s"', capitalization);
+        error('matspace:utils:BadOption', 'Unexpected option string of "%s"', capitalization);
 end
 
 if kwargs.Group ~= 0
@@ -141,7 +142,7 @@ switch bin
     case '1111'
         hex = 'F';
     otherwise
-        error('matspace:bin2hex:BadBinary', 'Unexpected binary string of "%s"', bin);
+        error('matspace:utils:BadBinary', 'Unexpected binary string of "%s"', bin);
 end
 
 %% Subfunctions - add_pad
@@ -177,7 +178,7 @@ end
 function mustBeTwoMult(x)
 % validates the grouping options
 if ~any(x == [0 2 4 8 16 32])
-    eidType = 'matspace:bin2hex:badGrouping';
+    eidType = 'matspace:utils:BadGrouping';
     msgType = 'Output must be grouped by 0, 2, 4, 8, 16 or 32 bits.';
     throwAsCaller(MException(eidType, msgType));
 end
@@ -200,6 +201,6 @@ else
 end
 extra = setdiff(chars, allowed_chars);
 if ~isempty(extra)
-    throwAsCaller(MException('matspace:bin2hex:BadChars', ...
+    throwAsCaller(MException('matspace:utils:BadChars', ...
         'The following characters are not allowed in the input "%s".', extra));
 end

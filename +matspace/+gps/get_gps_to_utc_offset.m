@@ -43,7 +43,9 @@ function [gps_to_utc_offset] = get_gps_to_utc_offset(days_since_gps_date_zero)
 
 import matspace.coder.discretize_mex
 
-assert(all(days_since_gps_date_zero >= 0), 'Days since origin must be positive.');
+if ~all(days_since_gps_date_zero >= 0, 'all')
+    error('matspace:gps:BadDays', 'Days since origin cannot be negative.');
+end
 % get the days since GPS origin that leap seconds are added
 day_bounds = [...
     0, 542, 907, 1272, 2003, 2917, 3648, 4013, 4560, 4925, 5290, 5839, 6386, 6935, 9492, 10588, ...

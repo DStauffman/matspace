@@ -30,6 +30,7 @@ function [qout] = quat_interp_single(t, q, ti) %#codegen
 %     2.  Updated per PGPR_1001 2009 June (Sims and Stauffer)
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     t (1, 2) double  % TODO datetime?
@@ -47,7 +48,7 @@ import matspace.quaternions.quat_mult_single
 
 % check for desired times that are outside the time vector
 if ti < t(1) || ti > t(end)
-    error('matspace:QInterpBadTimeBounds', 'Desired time not found within input time vector.');
+    error('matspace:quaternions:Extrapolation', 'Desired time not found within input time vector.');
 end
 
 % pull out bounding times and quaternions

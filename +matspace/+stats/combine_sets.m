@@ -41,6 +41,7 @@ function [n,u,s] = combine_sets(n1,u1,s1,n2,u2,s2)
 %     1.  Written by David C. Stauffer in July 2012.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in December 2026 to fix round-off errors and results when one set is empty.
+%     4.  Updated by David C. Stauffer in December 2026 to use matspace error identifiers.
 
 arguments
     n1 (1, 1) double
@@ -75,7 +76,7 @@ end
 
 % check for bad sizes, as two non-empty sets must have at least two points
 if n1 < 1 || n2 < 1
-    error('stats:badSetSize', 'Data sets must be empty or have at least one item.');
+    error('matspace:stats:BadSetSize', 'Data sets must be empty or have at least one item.');
 end
 
 % calculate the combined mean

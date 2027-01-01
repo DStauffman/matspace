@@ -201,7 +201,7 @@ if isempty(elements)
     elements = "Channel " + arrayfun(@string, 1:num_channels);
 end
 if length(elements) ~= num_channels
-    error('The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
 end
 
 % build RMS indices
@@ -266,7 +266,9 @@ if isempty(fig_ax)
         fig_ax = repmat(fig_ax, [1 num_channels]);
     end
 end
-assert(length(fig_ax) == num_channels, 'Expecting a (figure, axes) pair for each channel in data.');
+if length(fig_ax) ~= num_channels
+    error('matspace:plotting:SizeMismatch', 'Expecting a (figure, axes) pair for each channel in data.');
+end
 fig_hand = fig_ax{1}{1};
 if single_lines
     ax = cellfun(@(x) x{2}, fig_ax);

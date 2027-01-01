@@ -497,5 +497,39 @@ classdef test_make_difference_plot < matlab.unittest.TestCase  %#ok<*PROP>
             self.verifyEmpty(self.fig_hand);
             self.assertEqual(length(self.fig_hand), 0);
         end
+
+        function test_bad_sizes(self)
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, self.data_one, ...
+                self.time_two, self.data_two(1, :), FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, self.data_one, ...
+                self.time_two, self.data_two, Elements="x", FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
+        end
+
+        function test_bad_quats(self)
+            quat = repmat([0; 0; 0; 1], 1, length(self.time_one));
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, quat, ...
+                self.time_two, self.data_two, DiffType="quat_comp", FigVisible=self.fig_visible), 'matspace:BadQuat');
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, self.data_one, ...
+                self.time_two, quat, DiffType="quat_comp", FigVisible=self.fig_visible), 'matspace:BadQuat');
+        end
+
+        function test_bad_fig_ax(self)
+            fig = figure(Visible='off');
+            self.addTeardown(@close, fig);
+            ax = axes(fig);
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, self.data_one, ...
+                self.time_two, self.data_two, FigAx={{fig, ax}}), 'matspace:plotting:SizeMismatch');
+        end
+
+        function test_mixed_times(self)
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, self.data_one, ...
+                datetime(2026, 1, 1) + self.time_two, self.data_two, FigVisible=self.fig_visible), 'matspace:plotting:MixedTimeTypes');
+        end
+
+        function test_quats_without_elements(self)
+            quat = repmat([0; 0; 0; 1], 1, length(self.time_one));
+            self.verifyError(@() matspace.plotting.make_difference_plot(self.description, self.time_one, quat, ...
+                self.time_two, quat, DiffType="quat_comp", FigVisible=self.fig_visible), 'matspace:plotting:MissingElements');
+        end
     end
 end

@@ -9,6 +9,7 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
     %     Null data
     %     Bad legend
     %     With Colormap
+    %     Sliding mean and subsampling, for both rows and columns
 
     properties
         fig_hand,
@@ -39,6 +40,28 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
     methods (TestMethodTeardown)
         function closeFigure(self)
             close(self.fig_hand);
+        end
+    end
+
+    methods
+        function check_same(self, exp_data, exp_time, varargin)
+            % checks that the options give the same bars as the expected data, for both rows and columns
+            func = @matspace.plotting.plot_bar_breakdown;
+            fig_exp = func(self.description, exp_time, exp_data, FigVisible=self.fig_visible);
+            fig_rows = func(self.description, self.time, self.data, varargin{:}, FigVisible=self.fig_visible);
+            fig_cols = func(self.description, self.time, self.data.', varargin{:}, DataAsRows=false, ...
+                FigVisible=self.fig_visible);
+            self.fig_hand = [fig_exp, fig_rows, fig_cols];
+            exp_bars = findall(fig_exp, Type='patch');
+            self.assertNotEmpty(exp_bars);
+            for fig = [fig_rows, fig_cols]
+                bars = findall(fig, Type='patch');
+                self.assertLength(bars, length(exp_bars));
+                for i = 1:length(bars)
+                    self.verifyEqual(bars(i).XData, exp_bars(i).XData);
+                    self.verifyEqual(bars(i).YData, exp_bars(i).YData, AbsTol=1e-10);
+                end
+            end
         end
     end
 
@@ -90,7 +113,7 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
 
         function test_bad_elements(self)
             self.verifyError(@() matspace.plotting.plot_bar_breakdown(self.description, self.time, ...
-                self.data, elements=self.elements(:, 1:end-1), FigVisible=self.fig_visible), '');
+                self.data, elements=self.elements(:, 1:end-1), FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
         end
 
         function test_single_point(self)
@@ -117,6 +140,34 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
             self.fig_hand = matspace.plotting.plot_bar_breakdown(self.description, self.time, ...
                 self.data', opts=self.opts, elements=self.elements, DataAsRows=false, FigVisible=self.fig_visible);
             self.verifyEqual(length(self.fig_hand), 1);
+        end
+
+        function test_slide_by(self)
+            % average of each point and the next two, except at the end, and without changing any NaNs
+            self.time = 1:5;
+            self.data = [0.1 0.2 0.6 0.4 0.8; 0.4 nan 0.2 0.1 0.3];
+            self.check_same([0.3 0.4 0.6 0.6 0.8; 0.3 nan 0.2 0.2 0.3], self.time, SlideBy=3);
+        end
+
+        function test_slide_by_one(self)
+            self.check_same(self.data, self.time, SlideBy=1);
+        end
+
+        function test_slide_by_everything(self)
+            % more points than there are in the data
+            self.time = 1:3;
+            self.data = [0.1 0.2 0.6];
+            self.check_same([0.3 0.4 0.6], self.time, SlideBy=10);
+        end
+
+        function test_sub_by(self)
+            self.check_same(self.data(:, 1:4:end), self.time(1:4:end), SubBy=4);
+        end
+
+        function test_slide_and_sub(self)
+            self.time = 1:5;
+            self.data = [0.1 0.3 0.6 0.4 0.8];
+            self.check_same([0.2 0.5 0.8], [1 3 5], SlideBy=2, SubBy=2);
         end
     end
 end

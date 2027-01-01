@@ -22,6 +22,7 @@ function [classification, caveat] = get_classification(classify)
 %     1.  Written by David C. Stauffer in March 2020.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in December 2026 to allow strings.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % check for empty case, default to unclassified
 if isempty(char(classify))
@@ -34,7 +35,9 @@ end
 % get the classification based solely on the first letter and check that it is valid
 classify       = char(classify);
 classification = classify(1);
-assert(any(strcmp(classification, {'U', 'C', 'S', 'T'})), 'Unexpected classification of "%s" found', classification);
+if ~any(strcmp(classification, {'U', 'C', 'S', 'T'}))
+    error('matspace:plotting:BadClassification', 'Unexpected classification of "%s" found', classification);
+end
 
 % pull out anything past the first // as the caveat(s)
 slashes = strfind(classify, '//');

@@ -27,6 +27,8 @@ function [counter] = read_all_prototypes(folder, recursive, fid, counter, kwargs
 %     2.  Incorporated by David C. Stauffer into matspace library in Dec 2016.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Updated by David C. Stauffer in January 2026 to use arguments and have a verbose option.
+%     5.  Updated by David C. Stauffer in December 2026 to use matspace error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % Arguments
 arguments
@@ -54,7 +56,7 @@ if isempty(fid)
     end
     fid = fopen(filename,'wt');
     if fid == -1
-        error('matspace:AllPrototypesWriting','Unable to open "%s" for writing.',filename);
+        error('matspace:utils:BadFileOpen','Unable to open "%s" for writing.',filename);
     end
     fprintf(fid,'%s\n','function [] = all_prototypes() %#ok<*DEFNU>');
     fprintf(fid,'%s\n\n','    main()');
@@ -88,7 +90,7 @@ for i = 1:length(list)
             end
             temp_fid = fopen(this_name,'rt');
             if temp_fid == -1
-                error('matspace:AllPrototypesReading', 'Unable to open "%s" for reading.', this_name);
+                error('matspace:utils:BadFileOpen', 'Unable to open "%s" for reading.', this_name);
             end
             % read file
             lines = textscan(temp_fid, '%s', inf, 'Delimiter', '\n');
@@ -104,16 +106,16 @@ for i = 1:length(list)
             ix2 = find_lines(lines, ["% See Also:", "% Change Log:", "% References:" "% Notes:"]);
             % throw warning if prototype is not found
             if isempty(ix1) || isempty(ix2)
-                warning('utils:findPrototype', 'Prototype not found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
+                warning('matspace:utils:PrototypeNotFound', 'Prototype not found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
                 continue
             end
             if length(ix1) > 1
-                warning('utils:findPrototype', 'Multiple Prototype seconds found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
+                warning('matspace:utils:MultiplePrototypes', 'Multiple Prototype seconds found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
             end
             ix1_first = ix1(1);
             ix2_first = min(ix2(ix2 > ix1_first));
             if isempty(ix2_first) || ix2_first < ix1_first
-                error('utils:findPrototype', 'Invalid prototype bounds found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
+                error('matspace:utils:BadPrototype', 'Invalid prototype bounds found for <a href="matlab: web(''%s'',''-browser'');">%s</a>', this_name, this_name);
             end
             % increment counter
             counter = counter + 1;
@@ -138,7 +140,7 @@ if isscalar(dbstack)
     fprintf(fid, '%s\n', '    try');
     fprintf(fid, '%s\n', '        eval(this_name);');
     fprintf(fid, '%s\n', '    catch exception');
-    fprintf(fid, '%s\n', '        warning(''utils:prototypeFailed'', ''Protoype for "%s" failed.'', this_name);');
+    fprintf(fid, '%s\n', '        warning(''matspace:utils:PrototypeFailed'', ''Protoype for "%s" failed.'', this_name);');
     fprintf(fid, '%s\n', '    end');
     fprintf(fid, '%s', 'end');
     fclose(fid);

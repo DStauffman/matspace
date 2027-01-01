@@ -33,7 +33,7 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
 
     methods (Test)
         function test_nominal(self)
-            out = verifyWarning(self, @() matspace.utils.fix_rollover(self.data, self.roll, self.log_level), 'matspace:rollover');
+            out = verifyWarning(self, @() matspace.utils.fix_rollover(self.data, self.roll, self.log_level), 'matspace:utils:Rollover');
             self.verifyEqual(out, self.exp);
         end
 
@@ -49,7 +49,7 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
             self.dim   = 2;
             self.data2 = [self.data; self.data];
             exp        = [self.exp; self.exp];
-            out        = verifyWarning(self, @() matspace.utils.fix_rollover(self.data2, self.roll, self.log_level, self.dim), 'matspace:rollover');
+            out        = verifyWarning(self, @() matspace.utils.fix_rollover(self.data2, self.roll, self.log_level, self.dim), 'matspace:utils:Rollover');
             self.verifyEqual(out, exp);
         end
 
@@ -61,9 +61,9 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_optional_inputs(self)
             import matlab.unittest.fixtures.SuppressedWarningsFixture
-            self.applyFixture(SuppressedWarningsFixture('matspace:rollover'));
+            self.applyFixture(SuppressedWarningsFixture('matspace:utils:Rollover'));
             out = matspace.utils.fix_rollover(self.data, self.roll);
-            % out = verifyWarning(self, @() matspace.utils.fix_rollover(self.data, self.roll), 'matspace:rollover');
+            % out = verifyWarning(self, @() matspace.utils.fix_rollover(self.data, self.roll), 'matspace:utils:Rollover');
             self.verifyEqual(out, self.exp);
         end
 
@@ -89,11 +89,11 @@ classdef test_fix_rollover < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_ndims(self)
-            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll), 'matspace:rollVector');
+            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll), 'matspace:utils:NotVector');
         end
 
         function test_bad_dim(self)
-            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll, 1, 3), 'matspace:rollBadDim');
+            self.verifyError(@() matspace.utils.fix_rollover(zeros(2, 5), self.roll, 1, 3), 'matspace:utils:BadDimension');
         end
 
         function test_with_nans(self)

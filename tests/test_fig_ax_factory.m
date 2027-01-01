@@ -51,7 +51,7 @@ classdef test_fig_ax_factory < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_1d_bad_layout(self)
-            self.verifyError(@() matspace.plotting.fig_ax_factory(NumAxes=4, Layout='rowwise'), '');
+            self.verifyError(@() matspace.plotting.fig_ax_factory(NumAxes=4, Layout='rowwise'), 'matspace:plotting:BadLayout');
         end
 
         function test_multi_figures(self)
@@ -73,7 +73,7 @@ classdef test_fig_ax_factory < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_2d_bad_layout(self)
-            self.verifyError(@() matspace.plotting.fig_ax_factory(NumAxes=[4, 4], Layout='rows'), '');
+            self.verifyError(@() matspace.plotting.fig_ax_factory(NumAxes=[4, 4], Layout='rows'), 'matspace:plotting:BadLayout');
         end
 
         function test_suptitle(self)
@@ -101,6 +101,10 @@ classdef test_fig_ax_factory < matlab.unittest.TestCase  %#ok<*PROP>
             for i = 1:3
                 self.verifyTrue(isempty(fig_ax{i}));
             end
+        end
+
+        function test_bad_num_axes(self)
+            self.verifyError(@() matspace.plotting.fig_ax_factory(NumAxes=[1 2 3], Layout='rowwise'), 'matspace:plotting:BadVecLength');
         end
     end
 end

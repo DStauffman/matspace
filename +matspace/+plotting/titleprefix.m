@@ -52,11 +52,12 @@ function titleprefix(fig_hand,prefix)
 % Change Log:
 %     1.  Added to matspace library from GARSE in Sept 2013.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Tests
 % confirm that handles are valid figures, and that they have at least one axis child
 if any(~ishandle(fig_hand))
-    warning('matspace:utils:titleprefix','invalid figure handle specified');
+    warning('matspace:plotting:BadFigure','invalid figure handle specified');
     return
 end
 haxs = get(fig_hand,'children');
@@ -64,7 +65,7 @@ if ~iscell(haxs)
     haxs = {haxs};
 end
 if any(cellfun(@isempty,haxs))
-    warning('matspace:utils:titleprefix','specified figure does not contain axis');
+    warning('matspace:plotting:BadAxes','specified figure does not contain axis');
     return
 end
 

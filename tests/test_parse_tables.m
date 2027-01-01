@@ -42,5 +42,10 @@ classdef test_parse_tables < matlab.unittest.TestCase
             tables = matspace.latex.parse_tables(self.text);
             self.verifyEqual({tables.name}, {'tab:one', ''});
         end
+
+        function test_bad_label(self)
+            self.text(4) = "\label{tab:one";
+            self.verifyError(@() matspace.latex.parse_tables(self.text), 'matspace:latex:BadLabel');
+        end
     end
 end

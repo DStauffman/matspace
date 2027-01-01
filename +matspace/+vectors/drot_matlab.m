@@ -37,6 +37,7 @@ function [t] = drot_matlab(k, a)  %#codegen
 %     3.  Renamed by David C. Stauffer in June 2014 to avoid coder bug.
 %     4.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     6.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     k (1, 1) {mustBeMember(k, [1 2 3])}
@@ -59,5 +60,5 @@ switch k
     case 3
         t = [-sa ca 0; -ca -sa 0; 0 0 0];
     otherwise
-        error('matspace:InvalidDrotAxis', 'Invalid axis: "%i"', k);
+        error('matspace:vectors:BadAxis', 'Invalid axis: "%i"', k);
 end

@@ -102,7 +102,7 @@ classdef test_send2base < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_case_sensitivity_1(self)
             test = self.test; name_one = self.name_one; name_two = self.name_two; %#ok<NASGU>
-            self.verifyError(@() matspace.utils.send2base('Test'), 'matspace:BadSendVarsName');
+            self.verifyError(@() matspace.utils.send2base('Test'), 'matspace:utils:VariableNotFound');
         end
 
         function test_case_sensitivity_2(self)
@@ -172,7 +172,7 @@ classdef test_send2base < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_bad_option(self)
             test = self.test; name_one = self.name_one; name_two = self.name_two; %#ok<NASGU>
-            self.verifyError(@() matspace.utils.send2base('Test', '-exclusions', 'name*'), 'matspace:BadSendVarsOption');
+            self.verifyError(@() matspace.utils.send2base('Test', '-exclusions', 'name*'), 'matspace:utils:BadOption');
         end
 
     end

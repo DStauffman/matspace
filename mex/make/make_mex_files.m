@@ -32,7 +32,7 @@ for i = 1:length(coder_files)
     try
         args_ex = get_args_ex(function_name);
     catch exception
-        if strcmp(exception.identifier, 'matspace:mex:unknownFunction')
+        if strcmp(exception.identifier, 'matspace:mex:UnknownFunction')
             fprintf(1, 'Skipping %s\n', function_name);
             continue
         end
@@ -137,6 +137,6 @@ switch function_name
     % case 'intersect2'
     %     args_ex = {row_vector, row_vector, scalar, chr, chr};  % TODO: need to debug
     otherwise
-        error('matspace:mex:unknownFunction', 'Unexpected function.');
+        error('matspace:mex:UnknownFunction', 'Unexpected function.');
 end
 end

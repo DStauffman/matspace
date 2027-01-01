@@ -29,6 +29,7 @@ function [result] = vec_angle(vec1, vec2, kwargs)
 % Change Log:
 %     1.  Written by David C. Stauffer in September 2020.
 %     2.  Translated into Matlab by David C. Stauffer in February 2026.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % arguments
 arguments (Input)
@@ -51,7 +52,7 @@ import matspace.utils.where
 [r1, c1] = size(vec1);
 [r2, c2] = size(vec2);
 if r1 ~= r2
-    error('matspace:vecAngle:BadSize', 'Size mismatch between vectors.');
+    error('matspace:vectors:SizeMismatch', 'Size mismatch between vectors.');
 end
 if c1 ~= c2
     if c1 == 1
@@ -59,7 +60,7 @@ if c1 ~= c2
     elseif c2 == 1
         vec2 = repmat(vec2, [1 c1]);
     else
-        error('matspace:vecAngle:BadSize', 'Size mismatch between vectors.');
+        error('matspace:vectors:SizeMismatch', 'Size mismatch between vectors.');
     end
 end
 

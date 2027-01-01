@@ -55,6 +55,7 @@ function [fig_hand] = plot_correlation_matrix(data, labels, units, kwargs)
 %     2.  Updated to accept varargin for lots of other options in March 2016.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -146,7 +147,7 @@ else
 end
 % check lengths
 if length(xlab) ~= m || length(ylab) ~= n
-    error('matspace:BadLabelSize', 'Incorrecly sized labels.');
+    error('matspace:plotting:BadLabelSize', 'Incorrecly sized labels.');
 end
 
 %% Determine if symmetric
@@ -237,7 +238,7 @@ end
 function mustBeOpts(x)
 import matspace.plotting.private.fun_is_opts
 if ~fun_is_opts(x)
-    throwAsCaller(MException('matspace:plot_cor:BadOpts','Opts must be empty, a struct, or Opts class.'));
+    throwAsCaller(MException('matspace:plotting:BadOpts','Opts must be empty, a struct, or Opts class.'));
 end
 
 
@@ -245,7 +246,7 @@ end
 function mustBeColorMap(x)
 import matspace.plotting.private.fun_is_colormap
 if ~fun_is_colormap(x)
-    throwAsCaller(MException('matspace:plot_cor:BadCM', 'ColorMap must be a valid name or 3xN matrix or ColorMap class.'));
+    throwAsCaller(MException('matspace:plotting:BadColorMap', 'ColorMap must be a valid name or 3xN matrix or ColorMap class.'));
 end
 
 
@@ -255,7 +256,7 @@ if isempty(x)
     return
 end
 if ~isstring(x) && (~iscell(x) || length(x) ~= 2)
-    throwAsCaller(MException('matspace:plot_cor:BadLabels', 'Labels must be a string array, or a two element cell array of string arrays.'));
+    throwAsCaller(MException('matspace:plotting:BadLabels', 'Labels must be a string array, or a two element cell array of string arrays.'));
 end
 
 
@@ -263,7 +264,7 @@ end
 function mustBe2ndUnits(x)
 import matspace.plotting.private.fun_is_2nd_units
 if ~fun_is_2nd_units(x)
-    throwAsCaller(MException('matspace:plot_cor:BadLegScale', 'Legend Scale is not valid.'));
+    throwAsCaller(MException('matspace:plotting:BadLegScale', 'Legend Scale is not valid.'));
 end
 
 
@@ -271,7 +272,7 @@ end
 function mustBeFigAx(x)
 import matspace.plotting.private.fun_is_fig_ax
 if ~fun_is_fig_ax(x)
-    throwAsCaller(MException('matspace:plot_cor:BadFigAx', 'FigAx input is not valid.'));
+    throwAsCaller(MException('matspace:plotting:BadFigAx', 'FigAx input is not valid.'));
 end
 
 %% mustBeScalarOrEmptyText
@@ -289,5 +290,5 @@ else
     bad = true;
 end
 if bad
-    throwAsCaller(MException('matspace:plot_cor:BadText', 'Text input is not valid.'));
+    throwAsCaller(MException('matspace:plotting:BadText', 'Text input is not valid.'));
 end

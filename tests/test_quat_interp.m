@@ -51,13 +51,13 @@ classdef test_quat_interp < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_extra1(self)
-            exp_error = 'matspace:QuatInterpExtrap';
+            exp_error = 'matspace:quaternions:Extrapolation';
             self.verifyError(@() matspace.quaternions.quat_interp(self.time, self.quat, self.ti_extra, true), exp_error);
         end
 
         function test_extra2(self)
             import matlab.unittest.fixtures.SuppressedWarningsFixture
-            self.applyFixture(SuppressedWarningsFixture('matspace:QuatInterpExtrap'));
+            self.applyFixture(SuppressedWarningsFixture('matspace:quaternions:Extrapolation'));
             qout = matspace.quaternions.quat_interp(self.time, self.quat, self.ti_extra, false);
             self.verifyEqual(qout(:, 2:end-1), self.qout, AbsTol=self.tolerance);
             self.verifyEqual(qout(:, [1 end]), nan(4, 2));

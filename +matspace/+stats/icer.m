@@ -49,6 +49,7 @@ function [inc_cost, inc_qaly, icer_out, order, data] = icer(cost, qaly, names, b
 %     2.  Updated by David C. Stauffer in May 2016 to allow a specified baseline, and to optionally
 %         make a plot.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Imports
 import matspace.plotting.Opts
@@ -77,14 +78,22 @@ switch nargin
 end
 
 %% check inputs
-assert(all(cost > 0), 'Costs must be positive (and not NaNs).');
-assert(all(qaly > 0), 'Qalys must be positive (and not NaNs).');
+if ~all(cost > 0, 'all')
+    error('matspace:stats:BadValue', 'Costs must be positive (and not NaNs).');
+end
+if ~all(qaly > 0, 'all')
+    error('matspace:stats:BadValue', 'Qalys must be positive (and not NaNs).');
+end
 
 % force to be column vectors
 cost = cost(:);
 qaly = qaly(:);
-assert(length(cost) == length(qaly), 'Cost and Qalys must have same size.');
-assert(~isempty(cost), 'Costs and Qalys cannot be empty.');
+if length(cost) ~= length(qaly)
+    error('matspace:stats:SizeMismatch', 'Cost and Qalys must have same size.');
+end
+if isempty(cost)
+    error('matspace:stats:NoData', 'Costs and Qalys cannot be empty.');
+end
 
 %% Solve ICERs
 % check for identical qalys, and drop the higher cost (or keep the first if costs are the same)
@@ -117,7 +126,7 @@ while true
         % find the first occurence (increment by one to find the one less effective than the last)
         bad = find(diff(sorted_qaly) < 0, 1, 'first') + 1;
         if isempty(bad)
-            error('matspace:badIcerReduction','Index should never be empty, something unexpected happened.');
+            error('matspace:stats:BadIcerReduction','Index should never be empty, something unexpected happened.');
         end
         % update the mask and continue to next pass of while loop
         keep(ix_sort(bad)) = [];
@@ -134,7 +143,7 @@ while true
         % find the first bad occurence
         bad = find(diff(icer_out) < 0, 1, 'first');
         if isempty(bad)
-            error('matspace:badIcerReduction','Index should never be empty, something unexpected happened.');
+            error('matspace:stats:BadIcerReduction','Index should never be empty, something unexpected happened.');
         end
         % update mask and continue to next pass
         keep(ix_sort(bad)) = [];

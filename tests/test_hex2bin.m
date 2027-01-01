@@ -74,7 +74,7 @@ classdef test_hex2bin < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_pad(self)
-            self.verifyError(@() matspace.utils.hex2bin(self.hex, group=15), 'matspace:hex2bin:badGrouping');
+            self.verifyError(@() matspace.utils.hex2bin(self.hex, group=15), 'matspace:utils:BadGrouping');
         end
 
         function test_precision(self)
@@ -128,7 +128,7 @@ classdef test_hex2bin < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_chars(self)
-            self.verifyError(@() matspace.utils.hex2bin('01-EF'), 'matspace:hex2bin:BadChars');
+            self.verifyError(@() matspace.utils.hex2bin('01-EF'), 'matspace:utils:BadChars');
         end
 
         function test_bad_options(self)

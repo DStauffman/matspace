@@ -23,7 +23,7 @@ dcs_open    = getenv('DCS_MATLAB_OPEN');
 % warning('off', 'MATLAB:dispatcher:pathWarning');
 % warning('off', 'MATLAB:ClassInstanceExists');
 warning('off', 'MATLAB:modes:InteractionOptions:UnsupportedOnLegacyModes');
-warning('off', 'matspace:pathsetPackage');
+warning('off', 'matspace:paths:PackageFolder');
 
 %% Restore old style plot controls
 % set(groot, 'defaultFigureCreateFcn', @(fig, ~) addToolbarExplorationButtons(fig));
@@ -81,7 +81,7 @@ if ~isempty(dcs_open)
     if isfile(dcs_open)
         edit(dcs_open);
     else
-        warning('matspace:startupOpen', 'Unable to open "%s".', dcs_open);
+        warning('matspace:startup:BadFileOpen', 'Unable to open "%s".', dcs_open);
     end
 end
 

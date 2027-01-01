@@ -141,7 +141,7 @@ classdef test_plot_options < matlab.unittest.TestCase %#ok<*PROP>
         function test_setup_plots_inputs(self)
             matspace.plotting.setup_plots(gobjects(1, 0), self.opts);
             matspace.plotting.setup_plots([], self.opts);
-            self.verifyError(@() matspace.plotting.setup_plots('bad', self.opts), 'matspace:setup_plots:BadFigures');
+            self.verifyError(@() matspace.plotting.setup_plots('bad', self.opts), 'matspace:plotting:BadFigures');
         end
     end
 end

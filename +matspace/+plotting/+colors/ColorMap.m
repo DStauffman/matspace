@@ -49,7 +49,7 @@ classdef ColorMap
             elseif isnumeric(cmap) && size(cmap, 2) == 3
                 self.cmap = cmap;
             else
-                error('Unsupported format');  % TODO: suppport validatecolor char names?
+                error('matspace:plotting:BadColorMap', 'Unsupported format');  % TODO: suppport validatecolor char names?
             end
             switch last
                 case 'hold'
@@ -57,7 +57,7 @@ classdef ColorMap
                 case 'wrap'
                     self.wrap = true;
                 otherwise
-                    error('Invalid command.');
+                    error('matspace:plotting:BadOption', 'Invalid command.');
             end
         end
 

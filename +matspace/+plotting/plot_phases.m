@@ -36,6 +36,7 @@ function [] = plot_phases(ax, times, colors, labels)
 %     3.  Updated by David C. Stauffer in May 2020 to be able to plot multiple segments with the
 %         same color and name.
 %     4.  Updated by David C. Stauffer in January 2026 to use arguments with custom defaults.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     ax (1,1) matlab.graphics.axis.Axes
@@ -100,7 +101,7 @@ ylim(ax, ylims);
 function mustBeOneOrTwoByN(x)
 
 if ~ismember(size(x, 1), [1 2])
-    throwAsCaller(MException('matspace:plot_phases:BadTimeSize','Input must be exactly one or two rows.'))
+    throwAsCaller(MException('matspace:plotting:BadTimeSize','Input must be exactly one or two rows.'))
 end
 
 

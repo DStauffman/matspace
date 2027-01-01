@@ -51,6 +51,7 @@ function [] = setup_plots(fig_hand, opts)
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Updated by David C. Stauffer in March 2026 to remove X-scale and Y-scale options.
 %     5.  Updated in December 2026 to allow no figures and to allow the case name to be a string.
+%     6.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -117,5 +118,5 @@ end
 function mustBeFigures(x)
 
 if ~isempty(x) && ~isa(x, 'matlab.ui.Figure')
-    throwAsCaller(MException('matspace:setup_plots:BadFigures','Must be empty or an array of figures.'));
+    throwAsCaller(MException('matspace:plotting:BadFigures','Must be empty or an array of figures.'));
 end

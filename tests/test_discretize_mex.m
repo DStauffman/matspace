@@ -26,17 +26,17 @@ classdef test_discretize_mex < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_min(self)
-            self.verifyError(@() matspace.coder.discretize_mex([-5 5], self.edges, true), 'matspace:BadDiscretization');
+            self.verifyError(@() matspace.coder.discretize_mex([-5 5], self.edges, true), 'matspace:coder:BadDiscretization');
             self.verifyEqual(matspace.coder.discretize_mex([-5 5], self.edges), [nan; 5]);
         end
 
         function test_bad_max(self)
-            self.verifyError(@() matspace.coder.discretize_mex([5 25], self.edges, true), 'matspace:BadDiscretization');
+            self.verifyError(@() matspace.coder.discretize_mex([5 25], self.edges, true), 'matspace:coder:BadDiscretization');
             self.verifyEqual(matspace.coder.discretize_mex([5 25], self.edges), [5; nan]);
         end
 
         function test_bad_both(self)
-            self.verifyError(@() matspace.coder.discretize_mex([25 -5 5], self.edges, true), 'matspace:BadDiscretization');
+            self.verifyError(@() matspace.coder.discretize_mex([25 -5 5], self.edges, true), 'matspace:coder:BadDiscretization');
         end
 
         function test_empty(self)
@@ -44,11 +44,11 @@ classdef test_discretize_mex < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_nans(self)
-            self.verifyError(@() matspace.coder.discretize_mex([1 10 nan], self.edges, true), 'matspace:BadDiscretization');
+            self.verifyError(@() matspace.coder.discretize_mex([1 10 nan], self.edges, true), 'matspace:coder:BadDiscretization');
         end
 
         function test_scalar(self)
-            self.verifyError(@() matspace.coder.discretize_mex(-0.5, [0 1], true), 'matspace:BadDiscretization');
+            self.verifyError(@() matspace.coder.discretize_mex(-0.5, [0 1], true), 'matspace:coder:BadDiscretization');
         end
     end
 end

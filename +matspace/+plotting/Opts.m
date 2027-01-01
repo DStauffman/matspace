@@ -47,6 +47,7 @@ classdef Opts
     %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
     %     5.  Updated in December 2026 to use the names from the arguments and structures.
     %     6.  Updated in December 2026 to convert dates back to seconds and handle other base units.
+    %     7.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
     properties
         case_name,
@@ -93,7 +94,7 @@ classdef Opts
                     elseif isstruct(overrides) || isempty(overrides)
                         % nop
                     else
-                        error('matspace:UnexpectedType', 'Unexpected input type.');
+                        error('matspace:plotting:BadType', 'Unexpected input type.');
                     end
                 otherwise
                     error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
@@ -251,7 +252,7 @@ classdef Opts
                         self.time_base = 'sec';
                     end
                 otherwise
-                    error('matspace:badTimeUnits', 'Unexpected units of "%s".', time_units);
+                    error('matspace:plotting:BadTimeUnits', 'Unexpected units of "%s".', time_units);
             end
             self.time_unit = time_units;
         end
@@ -268,7 +269,7 @@ classdef Opts
                     time = -inf;
                 end
             elseif isempty(self.date_zero)
-                error('matspace:missingDateZero', 'There is no date_zero to use to convert from datetime objects.');
+                error('matspace:plotting:MissingDateZero', 'There is no date_zero to use to convert from datetime objects.');
             else
                 time = seconds(date - datetime(self.date_zero));
             end
@@ -312,6 +313,6 @@ end
 %% Custom validator functions
 function mustBeStructOrEmpty(x)
     if ~isempty(x) && ~isstruct(x)
-        throwAsCaller(MException('matspace:Opts:BadKf','Input must be empty or a GND structure.'))
+        throwAsCaller(MException('matspace:plotting:BadKf','Input must be empty or a GND structure.'))
     end
 end

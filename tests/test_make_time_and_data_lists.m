@@ -25,12 +25,13 @@ classdef test_make_time_and_data_lists < matlab.unittest.TestCase
     end
 
     methods
-        function check_error(self, message, varargin)
-            % checks the message, as these errors do not have identifiers
+        function check_error(self, identifier, message, varargin)
+            % checks the identifier and the message, as some of the errors share an identifier
             try
                 self.func(varargin{:});
                 self.verifyFail('Expected an error.');
             catch exception
+                self.verifyEqual(exception.identifier, identifier);
                 self.verifySubstring(exception.message, message);
             end
         end
@@ -109,11 +110,11 @@ classdef test_make_time_and_data_lists < matlab.unittest.TestCase
         end
 
         function test_errors(self)
-            self.check_error('Must be a 4-element quaternion', 1:4, ones(3, 4), DataAsRows=true, IsQuat=true);
-            self.check_error('must be normalized', 1:4, ones(4, 4), DataAsRows=true, IsQuat=true);
-            self.check_error('must have the same length', 1:2, {[0 0], [0 0], [0 0], 1}, DataAsRows=true, IsQuat=true);
-            self.check_error('data_one must be 0d, 1d or 2d', 1:2, ones(2, 2, 2), DataAsRows=true);
-            self.check_error('must match the number of data channels, not 1 and 2', {1:4}, self.data, DataAsRows=true);
+            self.check_error('matspace:BadQuat', 'Must be a 4-element quaternion', 1:4, ones(3, 4), DataAsRows=true, IsQuat=true);
+            self.check_error('matspace:BadQuat', 'must be normalized', 1:4, ones(4, 4), DataAsRows=true, IsQuat=true);
+            self.check_error('matspace:BadQuat', 'must have the same length', 1:2, {[0 0], [0 0], [0 0], 1}, DataAsRows=true, IsQuat=true);
+            self.check_error('matspace:plotting:BadDataSize', 'data_one must be 0d, 1d or 2d', 1:2, ones(2, 2, 2), DataAsRows=true);
+            self.check_error('matspace:plotting:SizeMismatch', 'must match the number of data channels, not 1 and 2', {1:4}, self.data, DataAsRows=true);
         end
     end
 end

@@ -29,6 +29,7 @@ function cor = cor_prn(prn1, prn2, shift, form)
 %     2.  Moved to gps subfolder in Feb 2009.
 %     3.  Incorporated into matspace tools in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     prn1 (1, :) double
@@ -52,7 +53,7 @@ switch form
     case 'one-one'
         % nop
     otherwise
-        error('matspace:GpsUnexpectedForm', 'Unexpected form: "%s"', form);
+        error('matspace:gps:BadForm', 'Unexpected form: "%s"', form);
 end
 
 cor = zeros(size(shift));

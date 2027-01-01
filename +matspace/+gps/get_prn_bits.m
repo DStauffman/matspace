@@ -22,6 +22,7 @@ function [b1, b2] = get_prn_bits(sat)
 %     2.  Moved to gps subfolder in Feb 2009.
 %     3.  Incorporated into matspace tools in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     sat (1, 1) double {mustBeMember(sat, 1:37)}
@@ -107,5 +108,5 @@ switch sat
     case 37
         b1 = 4;b2 = 10;
     otherwise
-        error('matspace:GpsUnexpectedSatellite', 'Unexpected satellite number: "%i"', sat);
+        error('matspace:gps:BadSatellite', 'Unexpected satellite number: "%i"', sat);
 end

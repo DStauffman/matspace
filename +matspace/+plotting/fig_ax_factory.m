@@ -58,12 +58,12 @@ if isscalar(num_axes)
         num_row = 1;
         num_col = num_axes;
     else
-        error('Unexpected layout: "%s".', layout);
+        error('matspace:plotting:BadLayout', 'Unexpected layout: "%s".', layout);
     end
 else
     is_1d = false;
     if ~any(strcmp(layout, ["rowwise", "colwise"]))
-        error('Unexpected layout: "%s".', layout);
+        error('matspace:plotting:BadLayout', 'Unexpected layout: "%s".', layout);
     end
     assert(length(num_axes) == 2, "Expected a tuple with exactly two elements.");
     num_row = num_axes(1);

@@ -69,7 +69,7 @@ classdef test_zoom_ylim < matlab.unittest.TestCase
         end
 
         function test_bad_pad(self)
-            self.verifyError(@() matspace.plotting.zoom_ylim(self.ax, self.time, self.data, Pad=-10), '');
+            self.verifyError(@() matspace.plotting.zoom_ylim(self.ax, self.time, self.data, Pad=-10), 'matspace:plotting:BadPad');
         end
 
         function test_no_pad(self)
@@ -82,6 +82,16 @@ classdef test_zoom_ylim < matlab.unittest.TestCase
             self.verifyLessThan(old_ylims(1), new_ylims(1));
             self.verifyEqual(new_ylims(1), self.t_start^2);
             self.verifyEqual(new_ylims(2), self.t_final^2, RelTol=0.5e-4);
+        end
+
+        function test_bad_zoom(self)
+            self.verifyError(@() matspace.plotting.zoom_ylim(self.ax, self.time, self.data, Zoom="bad"), 'matspace:plotting:BadZoom');
+        end
+
+        function test_no_data(self)
+            self.verifyWarning(@() matspace.plotting.zoom_ylim(self.ax, self.time, self.data, TStart=50), 'matspace:plotting:NoData');
+            cla(self.ax);
+            self.verifyWarning(@() matspace.plotting.zoom_ylim(self.ax, [], []), 'matspace:plotting:NoData');
         end
     end
 end

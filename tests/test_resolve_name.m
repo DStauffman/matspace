@@ -33,7 +33,7 @@ classdef test_resolve_name < matlab.unittest.TestCase  %#ok<*PROP>
             self.exp_class_unix = "(U__FOUO) Test file [\deg].txt";
             self.exp_no_class_win = "Test file [_deg].txt";
             self.exp_no_class_unix = "Test file [\deg].txt";
-            self.exp_warning = 'matspace:plotting:storeFigIllegalChars';
+            self.exp_warning = 'matspace:plotting:IllegalChars';
         end
     end
 

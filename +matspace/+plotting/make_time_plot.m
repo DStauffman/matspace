@@ -186,7 +186,7 @@ if isempty(elements)
     elements = arrayfun(@(x) ['Channel ', int2str(x)], 1:num_channels, UniformOutput=false);
 end
 if length(elements) ~= num_channels
-    error('The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
 end
 
 % build RMS (or mean) indices and calculate the values
@@ -213,7 +213,7 @@ switch plot_type
     case 'scatter'
         symbol = '.';
     otherwise
-        error('Unexpected plot_type of %s.', plot_type);
+        error('matspace:plotting:BadPlotType', 'Unexpected plot_type of %s.', plot_type);
 end
 
 % get labels
@@ -234,7 +234,9 @@ if isempty(fig_ax) || isempty(fig_ax{1})
     end
 end
 assert(~isempty(fig_ax));
-assert(num_channels == 0 || length(fig_ax) == num_channels, 'Expecting a (figure, axes) pair for each channel in data.');
+if num_channels ~= 0 && length(fig_ax) ~= num_channels
+    error('matspace:plotting:SizeMismatch', 'Expecting a (figure, axes) pair for each channel in data.');
+end
 fig = fig_ax{1}{1};
 if single_lines
     ax = gobjects(1, length(fig_ax));
@@ -302,7 +304,7 @@ end
 
 % overlay the datashaders (with appropriate time units information)
 if ~isempty(datashaders)
-    error('Datashader not yet implemented in Matlab');
+    error('matspace:plotting:NotImplemented', 'Datashader not yet implemented in Matlab');
 %     for i = 1:length(datashaders)
 %         this_ds = datashaders(i);
 %         this_ds.time_units = time_units;

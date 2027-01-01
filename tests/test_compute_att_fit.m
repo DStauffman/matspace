@@ -32,10 +32,10 @@ classdef test_compute_att_fit < matlab.unittest.TestCase
         function test_nans(self)
             self.q_A(:, 3)      = nan;
             self.q_B(:, [5 10]) = nan;
-            q_A_B = self.verifyWarning(@() matspace.quaternions.compute_att_fit(self.q_A, self.q_B), 'matspace:QuatAttFitNans');
+            q_A_B = self.verifyWarning(@() matspace.quaternions.compute_att_fit(self.q_A, self.q_B), 'matspace:quaternions:DroppedNans');
             self.verifyEqual(q_A_B, self.q_A_B, AbsTol=1e-14);
             [~, id] = lastwarn();
-            self.verifyEqual(id, 'matspace:QuatAttFitNans');
+            self.verifyEqual(id, 'matspace:quaternions:DroppedNans');
             self.verifySubstring(lastwarn(), 'Dropped 3 quaternions');
         end
 
@@ -44,7 +44,7 @@ classdef test_compute_att_fit < matlab.unittest.TestCase
         end
 
         function test_bad_sizes(self)
-            self.verifyError(@() matspace.quaternions.compute_att_fit(self.q_A, self.q_B(:, 1:5)), 'matspace:QuatAttBadSize');
+            self.verifyError(@() matspace.quaternions.compute_att_fit(self.q_A, self.q_B(:, 1:5)), 'matspace:quaternions:SizeMismatch');
         end
     end
 end

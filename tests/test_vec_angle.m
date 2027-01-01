@@ -64,8 +64,8 @@ classdef test_vec_angle < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_sizes(self)
-            self.verifyError(@() matspace.vectors.vec_angle(rand(3, 4), rand(2, 4)), 'matspace:vecAngle:BadSize');
-            self.verifyError(@() matspace.vectors.vec_angle(rand(3, 3), rand(3, 5)), 'matspace:vecAngle:BadSize');
+            self.verifyError(@() matspace.vectors.vec_angle(rand(3, 4), rand(2, 4)), 'matspace:vectors:SizeMismatch');
+            self.verifyError(@() matspace.vectors.vec_angle(rand(3, 3), rand(3, 5)), 'matspace:vectors:SizeMismatch');
         end
 
         function test_not_normalized(self)

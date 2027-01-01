@@ -164,7 +164,7 @@ classdef test_plot_correlation_matrix < matlab.unittest.TestCase
         end
 
         function test_bad_labels(self)
-            self.verifyError(@() matspace.plotting.plot_correlation_matrix(self.data, "a"), 'matspace:BadLabelSize');
+            self.verifyError(@() matspace.plotting.plot_correlation_matrix(self.data, "a"), 'matspace:plotting:BadLabelSize');
         end
 
         function test_label_values(self)

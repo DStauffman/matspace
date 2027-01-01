@@ -142,7 +142,7 @@ end
 % data checks (do before any figures are generated)
 using_cdf = show_cdf || ~isempty(cdf_x) || ~isempty(cdf_y);
 if using_cdf && ~cdf_round_to_bin && isempty(data)
-    error('CDF bins must be rounded to the bin edges if you specified counts instead of data.');
+    error('matspace:plotting:CdfNeedsData', 'CDF bins must be rounded to the bin edges if you specified counts instead of data.');
 end
 % convert inputs
 num_cdf_x = length(cdf_x);
@@ -157,7 +157,9 @@ if isempty(legend_loc)
     legend_loc = opts.leg_spot;
 end
 if isempty(counts)
-    assert(~isempty(data));
+    if isempty(data)
+        error('matspace:plotting:NoData', 'Either data or counts must be given.');
+    end
     data_size = numel(data);
     if use_exact_counts
         counts = nan(size(bins));
@@ -171,7 +173,9 @@ if isempty(counts)
     end
     missing = data_size - sum(counts, 'All');
 else
-    assert(isempty(data));
+    if ~isempty(data)
+        error('matspace:plotting:DataAndCounts', 'The data must be empty when using counts.');
+    end
     data_size = sum(counts);
     missing = 0;
 end

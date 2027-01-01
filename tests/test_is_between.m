@@ -73,7 +73,7 @@ classdef test_is_between < matlab.unittest.TestCase
         end
 
         function test_bad_boundaries(self)
-            self.verifyError(@() matspace.utils.is_between(1,2,3,[1 1 1]),'matspace:is_between:BadBoundarySpecification');
+            self.verifyError(@() matspace.utils.is_between(1,2,3,[1 1 1]),'matspace:utils:BadBoundary');
         end
 
         function test_datetimes(self)

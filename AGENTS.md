@@ -64,7 +64,9 @@ tests keep figures hidden (`opts.show_plot = false` or `FigVisible=false`) and c
   instead; follow the file you are in.
 - Optional settings are name-value arguments in `CamelCase`, passed as `Name=value`
   (`FigVisible=false`), and usually declared as `kwargs.Name` in `arguments` blocks.
-- Error identifiers generally start with `matspace:`, for example `matspace:UnexpectedNargin`.
+- Every `error` and `warning` has an identifier of the form `matspace:<package>:<CamelCase>`, for example
+  `matspace:plotting:NoData`. Subpackages use the top one (`plotting`, not `colors`). Only the two used
+  across packages, `matspace:UnexpectedNargin` and `matspace:BadQuat`, have no package.
 - Every public function has a help header in this order. Copy the style of a neighboring file:
 
 ```matlab

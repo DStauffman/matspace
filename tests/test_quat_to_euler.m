@@ -42,7 +42,7 @@ classdef test_quat_to_euler < matlab.unittest.TestCase  %#ok<*PROP>
             bad_sequences = setdiff([a(:), b(:), c(:)], self.valid_sequences, 'rows');
             self.verifySize(bad_sequences, [21 3]);
             for seq = bad_sequences'
-                self.verifyError(@() matspace.quaternions.quat_to_euler([0; 0; 0; 1], seq'), 'matspace:QuatBadEulerSequence');
+                self.verifyError(@() matspace.quaternions.quat_to_euler([0; 0; 0; 1], seq'), 'matspace:quaternions:BadEulerSequence');
             end
         end
 

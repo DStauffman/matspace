@@ -74,13 +74,13 @@ classdef test_icer < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_values(self)
-            self.verifyError(@() matspace.stats.icer([1 -2 3], [4 5 6]), '');
-            self.verifyError(@() matspace.stats.icer([1 2 3], [4 -5 6]), '');
+            self.verifyError(@() matspace.stats.icer([1 -2 3], [4 5 6]), 'matspace:stats:BadValue');
+            self.verifyError(@() matspace.stats.icer([1 2 3], [4 -5 6]), 'matspace:stats:BadValue');
         end
 
         function test_bad_input_sizes(self)
-            self.verifyError(@() matspace.stats.icer([], []), '');
-            self.verifyError(@() matspace.stats.icer([1 2 3], [4 5]), '');
+            self.verifyError(@() matspace.stats.icer([], []), 'matspace:stats:NoData');
+            self.verifyError(@() matspace.stats.icer([1 2 3], [4 5]), 'matspace:stats:SizeMismatch');
         end
 
         function test_all_dominated_by_last(self)

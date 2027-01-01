@@ -53,7 +53,12 @@ classdef test_make_connected_sets < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_bad_inputs(self)
             self.verifyError(@() matspace.plotting.make_connected_sets(self.description, self.points, ...
-                self.innovs, ColorBy="bad_option", FigVisible=self.fig_visible), '');
+                self.innovs, ColorBy="bad_option", FigVisible=self.fig_visible), 'matspace:plotting:BadColorBy');
+        end
+
+        function test_color_by_without_innovs(self)
+            self.verifyError(@() matspace.plotting.make_connected_sets(self.description, self.points, [], ...
+                ColorBy="direction", FigVisible=self.fig_visible), 'matspace:plotting:BadColorBy');
         end
     end
 end

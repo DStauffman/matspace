@@ -241,5 +241,26 @@ classdef test_make_time_plot < matlab.unittest.TestCase  %#ok<*PROP>
             self.verifyLength(findobj(self.fig, Type='line'), 3);
             self.verifyLength(findobj(self.fig, Type='legend'), 3);
         end
+
+        function test_bad_elements(self)
+            self.verifyError(@() matspace.plotting.make_time_plot(self.description, self.time, self.data, ...
+                Elements=["a", "b", "c", "d"], FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
+        end
+
+        function test_bad_time_units(self)
+            self.verifyError(@() matspace.plotting.make_time_plot(self.description, self.time, self.data, TimeUnits='datetime', ...
+                FigVisible=self.fig_visible), 'matspace:plotting:BadTimeUnits');
+            self.verifyError(@() matspace.plotting.make_time_plot(self.description, datetime(2026, 1, 1) + self.time, self.data, ...
+                TimeUnits='sec', FigVisible=self.fig_visible), 'matspace:plotting:BadTimeUnits');
+            self.fig = findall(groot, Type='figure', Name=self.description);
+        end
+
+        function test_bad_fig_ax(self)
+            fig = figure(Visible='off');
+            self.addTeardown(@close, fig);
+            ax = axes(fig);
+            self.verifyError(@() matspace.plotting.make_time_plot(self.description, self.time, [self.data; self.data], ...
+                FigAx={{fig, ax}}), 'matspace:plotting:SizeMismatch');
+        end
     end
 end

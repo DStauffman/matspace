@@ -66,9 +66,9 @@ if ~isnumeric(location)
             location(4) = hh;
         case {'tile'}
             % TODO:
-            error('Not yet implemented.');
+            error('matspace:plotting:NotImplemented', 'Not yet implemented.');
         otherwise
-            error('Unexpected option for location.');
+            error('matspace:plotting:BadLocation', 'Unexpected option for location.');
     end
 end
 

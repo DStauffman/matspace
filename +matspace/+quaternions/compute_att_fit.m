@@ -38,6 +38,7 @@ function [q_A_B, angles, rms_err] = compute_att_fit(q_A, q_B)
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in January 2026 to use arguments.
 %     6.  Updated by David C. Stauffer in December 2026 to warn when NaNs are dropped.
+%     7.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % arguments
 arguments (Input)
@@ -74,14 +75,14 @@ if any(ix_nan_B)
     q_B = q_B(:, ~ix_nan_B);
 end
 if dropped_data > 0
-    warning('matspace:QuatAttFitNans', 'Dropped %i quaternions from fit calculations.', dropped_data);
+    warning('matspace:quaternions:DroppedNans', 'Dropped %i quaternions from fit calculations.', dropped_data);
 end
 
 % find number of points
 n = size(q_A, 2);
 % check for consistency
 if n ~= size(q_B, 2)
-    error('matspace:QuatAttBadSize', 'Unevely sized quaternions.');
+    error('matspace:quaternions:SizeMismatch', 'Unevely sized quaternions.');
 end
 
 % create linear system

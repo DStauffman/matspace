@@ -79,5 +79,12 @@ classdef test_plot_classification < matlab.unittest.TestCase
         function test_bad_option(self)
             self.verifyError(@() matspace.plotting.plot_classification(self.fig, 'BadOption'), 'MATLAB:validators:mustBeMember');
         end
+
+        function test_bad_color(self)
+            for color = {["red", "blue"], [1 0]}
+                self.verifyError(@() matspace.plotting.plot_classification(self.fig, 'U', Color=color{1}), ...
+                    'matspace:plotting:BadColor');
+            end
+        end
     end
 end

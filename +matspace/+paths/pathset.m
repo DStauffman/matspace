@@ -32,6 +32,7 @@ function [folders] = pathset(location, exclude)
 %     6.  Updated by David C. Stauffer in September 2018 to use new string arrays, making the
 %         function much more compact and easier to understand.
 %     7.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     8.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -60,7 +61,7 @@ ix = strfind(location, [filesep,'+']);
 if ~isempty(ix)
     % if in a package, then get the parent
     folders = string(location(1:ix(1)-1));
-    warning('matspace:pathsetPackage', 'Location: "%s" is a package, so its root of "%s" was set instead.', location, folders);
+    warning('matspace:paths:PackageFolder', 'Location: "%s" is a package, so its root of "%s" was set instead.', location, folders);
 else
     % nominal situation, generate included paths recursively
     folders = string(genpath(location)).split(pathsep);

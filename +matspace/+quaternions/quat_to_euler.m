@@ -39,6 +39,7 @@ function [euler] = quat_to_euler(q, seq)  %#codegen
 %     2.  Updated by Matt Beck in June 2009.
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % Imports
 %#ok<*EMIMP>
@@ -134,7 +135,7 @@ for i = 1:n
             c1_c2                     =  C(1, 1);
             c2_c3                     =  C(3, 3);
         otherwise
-            error('matspace:QuatBadEulerSequence', 'Invalid axis rotation sequence: "%s".', seq_str);
+            error('matspace:quaternions:BadEulerSequence', 'Invalid axis rotation sequence: "%s".', seq_str);
     end
 
     %% Compute angles

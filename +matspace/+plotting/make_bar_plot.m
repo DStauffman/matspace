@@ -168,7 +168,7 @@ leg_format = '%1.3f';
 
 % check for valid data
 if ignore_plot_data(data, ignore_empties)
-    error('You must have some data to plot.');
+    error('matspace:plotting:NoData', 'You must have some data to plot.');
 elseif isempty(data)
     fig_hand = gobjects(1, 0);
     return
@@ -184,7 +184,7 @@ if isempty(elements)
     elements = "Channel " + arrayfun(@string, 1:num_channels);
 end
 if length(elements) ~= num_channels
-    error('The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
 end
 
 % build RMS indices

@@ -341,12 +341,18 @@ classdef test_plot_histogram < matlab.unittest.TestCase
 
         function test_counts_replacement3(self)
             self.verifyError(@() matspace.plotting.plot_histogram(self.description, [], self.bins, ...
-                counts=self.counts, ShowCdf=true, FigVisible=self.fig_visible), '');
+                counts=self.counts, ShowCdf=true, FigVisible=self.fig_visible), 'matspace:plotting:CdfNeedsData');
         end
 
         function test_counts_replacement4(self)
             self.fig_hand = matspace.plotting.plot_histogram(self.description, [], [-inf 0 inf], ...
                 counts=[0.2 0.5 0.3], FigVisible=self.fig_visible);
+        end
+
+        function test_bad_data_and_counts(self)
+            self.verifyError(@() matspace.plotting.plot_histogram(self.description, [], self.bins, FigVisible=self.fig_visible), 'matspace:plotting:NoData');
+            self.verifyError(@() matspace.plotting.plot_histogram(self.description, self.data, self.bins, Counts=self.counts, ...
+                FigVisible=self.fig_visible), 'matspace:plotting:DataAndCounts');
         end
     end
 end

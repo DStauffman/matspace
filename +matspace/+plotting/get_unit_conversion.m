@@ -83,7 +83,7 @@ elseif isempty(units) || strcmp(units, 'unitless')
     elseif strcmp(conversion, 'pico')
         new_units = 'ppt';
     elseif label
-        error('The unit conversion given doesn''t work for empty units.')
+        error('matspace:plotting:BadUnitConversion', 'The unit conversion given doesn''t work for empty units.');
     else
         new_units = [label, units];
     end

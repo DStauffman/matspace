@@ -108,5 +108,10 @@ classdef test_get_random_value < matlab.unittest.TestCase
             %exp = ones(num);
             %self.verifyEqual(value, exp);
         end
+
+        function test_bad_triangular(self)
+            self.verifyError(@() matspace.utils.get_random_value('Triangular', 1, [3 2 1], [], use_toolbox=false), ...
+                'matspace:utils:BadCoefficients');
+        end
     end
 end

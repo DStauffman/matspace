@@ -50,7 +50,9 @@ if isempty(short_cap)
         cap_str = ['    \caption*{', caption, '}%'];
     end
 else
-    assert(numbered, 'Only numbered captions can have short versions.');
+    if ~numbered
+        error('matspace:latex:BadShortCap', 'Only numbered captions can have short versions.');
+    end
     cap_str = ['    \caption[', short_cap, ']{', caption, '}%'];
 end
 % build table based on minipage or not

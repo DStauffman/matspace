@@ -10,7 +10,7 @@ function [fig_hand] = plot_bar_breakdown(description, time, data, varargin)
 %         Opts           : (class) plotting options
 %         IgnoreEmpties  : Removes any entries from the plot and legend that contain only zeros or only NaNs
 %         SkipSetupPlots : Whether to skip the setup_plots step, in case you are manually adding to an existing axis
-%         SlideBy        : If non-zero, then calculate a sliding mean over the given number of data points
+%         SlideBy        : If non-zero, then calculate a sliding mean over the given number of data points, starting from each one
 %         SubBy          : If non-zero, then only plot zero sub_by time point, holding values in-between
 %         (Extras)
 %
@@ -33,6 +33,7 @@ function [fig_hand] = plot_bar_breakdown(description, time, data, varargin)
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in February 2026 for SlideBy and SubBy options.
 %     4.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     5.  Updated by David C. Stauffer in December 2026 to fix the SlideBy option, and SubBy when the data is in columns.
 
 %% Imports
 import matspace.plotting.make_bar_plot
@@ -46,6 +47,7 @@ import matspace.plotting.private.fun_is_text
 import matspace.plotting.private.fun_is_time
 import matspace.plotting.private.kwargs_pop
 import matspace.plotting.setup_plots
+import matspace.utils.ifelse
 
 %% Parser
 % Argument parser
@@ -114,40 +116,23 @@ units = '%';
 % smooth over the given number of data points
 [data_as_rows, unmatched] = kwargs_pop(unmatched, 'DataAsRows', true);
 if slide_by ~= 0
-    if ~data_as_rows
-        error('This has not been coded.');  % TODO: is this true?
-    end
-    smooth_time = time;
-    smooth_data = data;
-    if isvector(smooth_data) && iscol(smooth_data)
-        axis = 1;
-    else
-        axis = 2;
-    end
-    for i = 1:size(smooth_data, axis)  % TODO: get rid of this loop
-        if axis == 1
-            smooth_data(i, :) = mean(smooth_data(i:i+slide_by, :), axis, 'OmitNaN');
-        else
-            smooth_data(:, i) = mean(smooth_data(:, i:i+slide_by), axis, 'OmitNaN');
-        end
-        smooth_data(isnan(data)) = nan;
-    end
+    % average each point with the ones after it, using fewer points at the end
+    smooth_data = movmean(data, [0, slide_by - 1], ifelse(data_as_rows, 2, 1), 'omitnan');
+    smooth_data(isnan(data)) = nan;
 else
-    smooth_time = time;
     smooth_data = data;
 end
 
 % subsample the (potentially smoothed) data points
 if sub_by ~= 0
+    sub_time = time(1:sub_by:end);
     if data_as_rows
-        sub_time = smooth_time(:, 1:sub_by:end);
         sub_data = smooth_data(:, 1:sub_by:end);
     else
-        sub_time = smooth_time(1:sub_by:end, :);
         sub_data = smooth_data(1:sub_by:end, :);
     end
 else
-    sub_time = smooth_time;
+    sub_time = time;
     sub_data = smooth_data;
 end
 

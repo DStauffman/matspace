@@ -84,7 +84,7 @@ classdef test_get_unit_conversion < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_unitless(self)
-            self.verifyError(@() matspace.plotting.get_unit_conversion('giga', ''), ?MException);
+            self.verifyError(@() matspace.plotting.get_unit_conversion('giga', ''), 'matspace:plotting:BadUnitConversion');
         end
     end
 end

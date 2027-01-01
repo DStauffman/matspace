@@ -220,7 +220,7 @@ if isempty(elements)
     elements = arrayfun(@(x) ['Channel ', int2str(x)], 1:num_channels, UniformOutput=false);
 end
 if length(elements) ~= num_channels
-    error('The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
 end
 
 % build RMS (or mean) indices and calculate the values

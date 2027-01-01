@@ -70,12 +70,12 @@ classdef test_save_zoomed_version < matlab.unittest.TestCase  %#ok<*PROP>
         function test_bad_limits(self)
             ylim(self.ax, [0 5]);
             self.add_right_axis([-1 0]);
-            self.verifyError(@() matspace.plotting.save_zoomed_version(self.fig, self.ax, [-1 1], Opts=self.opts), ?MException);
+            self.verifyError(@() matspace.plotting.save_zoomed_version(self.fig, self.ax, [-1 1], Opts=self.opts), 'matspace:plotting:BadLimits');
         end
 
         function test_bad_size(self)
             self.verifyError(@() matspace.plotting.save_zoomed_version(self.fig, self.ax, [1 2 3]), ...
-                'matspace:save_zoomed:BadLimits');
+                'matspace:plotting:BadLimits');
         end
 
         function test_no_display(self)

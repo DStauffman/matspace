@@ -227,10 +227,10 @@ fig_theme        = p.Results.FigTheme;
 is_quat_diff = startsWith(diff_type, "quat");
 if is_quat_diff
     if ~fun_is_quat(data_one)
-        error('quat_one is not a valid quaternion.');
+        error('matspace:BadQuat', 'quat_one is not a valid quaternion.');
     end
     if ~fun_is_quat(data_two)
-        error('quat_two is not a valid quaternion.');
+        error('matspace:BadQuat', 'quat_two is not a valid quaternion.');
     end
 end
 
@@ -243,7 +243,9 @@ have_both = have_data_one && have_data_two;
 if have_data_one
     time_is_date = isdatetime(times1{1});
     if have_data_two
-        assert(isdatetime(times2{1}) == time_is_date, "Both time vectors must be dates if either is.");
+        if isdatetime(times2{1}) ~= time_is_date
+            error('matspace:plotting:MixedTimeTypes', 'Both time vectors must be dates if either is.');
+        end
     end
 elseif have_data_two
     time_is_date = isdatetime(times2{1});
@@ -264,10 +266,12 @@ end
 % check sizing information
 num_channels = ifelse(have_data_one, length(times1), length(times2));
 if have_both && length(times1) ~= length(times2)
-    error('The given elements need to match the data sizes, got %i and %i.', length(times1), length(times2));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', length(times1), length(times2));
 end
 if is_quat_diff
-    assert(num_channels == 4, 'Quaternions must have 4 channels, not %i.', num_channels);
+    if num_channels ~= 4
+        error('matspace:BadQuat', 'Quaternions must have 4 channels, not %i.', num_channels);
+    end
 end
 switch diff_type
     case 'quat_mag'
@@ -286,11 +290,13 @@ end
 
 % optional inputs
 if isempty(elements)
-    assert(~is_quat_diff, 'Quaternion diffs should be explicitly specified outside this function.');
+    if is_quat_diff
+        error('matspace:plotting:MissingElements', 'Quaternion diffs should be explicitly specified outside this function.');
+    end
     elements = "Channel " + string(1:num_channels);
 end
 if length(elements) ~= num_channels
-    error('The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+    error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
 end
 
 % build RMS indices
@@ -312,7 +318,7 @@ if have_both
             diffs = cellfun(@(d1, d2) d2(d2_diff_ix) - d1(d1_diff_ix), datum1, datum2, UniformOutput=false);
         end
     else
-        error('Non-same time vectors are not implemented for diff plots yet.');  % TODO: implement this
+        error('matspace:plotting:NotImplemented', 'Non-same time vectors are not implemented for diff plots yet.');  % TODO: implement this
     end
 else
     time_overlap = [];
@@ -445,7 +451,9 @@ if isempty(fig_ax)
     end
 end
 expected_axes = ifelse(have_both, 2 * num_channels, num_channels);
-assert(length(fig_ax) == expected_axes, "Mismatch in the number of figures and axes.");
+if length(fig_ax) ~= expected_axes
+    error('matspace:plotting:SizeMismatch', 'Expecting %i (figure, axes) pairs, not %i.', expected_axes, length(fig_ax));
+end
 
 % Get main figures and axes
 fig_hand = [];
@@ -633,7 +641,7 @@ end
 
 % overlay the datashaders (with appropriate time units information)
 if ~isempty(datashaders)
-    error('Datashader not yet implemented in Matlab');
+    error('matspace:plotting:NotImplemented', 'Datashader not yet implemented in Matlab');
 %     for i = 1:length(datashaders)
 %         this_ds = datashaders(i);
 %         this_ds.time_units = time_units;

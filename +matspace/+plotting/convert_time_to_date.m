@@ -20,6 +20,7 @@ function [date] = convert_time_to_date(time, date_zero, units)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
+%     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 % simple check for whether we are already in a datetime class
 if isdatetime(time)
@@ -54,7 +55,7 @@ switch nargin
 end
 
 if isempty(date_zero)
-    error('matspace:missingDateZero', 'There is no date_zero to use to convert to datetime objects.');
+    error('matspace:plotting:MissingDateZero', 'There is no date_zero to use to convert to datetime objects.');
 end
 
 % do conversions
@@ -73,5 +74,5 @@ switch units
     case 'year'
         date = datetime(date_zero) + years(time);
     otherwise
-        error('matspace:badTimeUnits', 'Unexpected units of "%s".', units);
+        error('matspace:plotting:BadTimeUnits', 'Unexpected units of "%s".', units);
 end

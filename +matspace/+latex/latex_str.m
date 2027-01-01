@@ -20,6 +20,7 @@ function [value_str] = latex_str(value, digits, kwargs)
 % Change Log:
 %     1.  Ported from Python to Matlab by David C. Stauffer in January 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -87,5 +88,5 @@ end
 % Custom validator functions
 function mustBeNumOrChar(x)
 if ~isnumeric(x) && ~ischar(x)
-    throwAsCaller(MException('matspace:latex_str:BadNumChar','Input must be numeric or char.'))
+    throwAsCaller(MException('matspace:latex:BadType','Input must be numeric or char.'))
 end

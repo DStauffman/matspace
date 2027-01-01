@@ -54,11 +54,11 @@ classdef test_where < matlab.unittest.TestCase
         end
 
         function test_bad_sizes(self)
-            self.verifyError(@() matspace.utils.where([true false], [1, 2, 100], [3, 4]), '');
+            self.verifyError(@() matspace.utils.where([true false], [1, 2, 100], [3, 4]), 'matspace:utils:SizeMismatch');
         end
 
         function test_bad_chars(self)
-            self.verifyError(@() matspace.utils.where(true, 'text', 'some other text'), '');
+            self.verifyError(@() matspace.utils.where(true, 'text', 'some other text'), 'matspace:utils:SizeMismatch');
         end
     end
 end

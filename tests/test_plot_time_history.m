@@ -121,7 +121,7 @@ classdef test_plot_time_history < matlab.unittest.TestCase  %#ok<*PROP>
         function test_bad_3d(self)
             bad_data = rand(size(self.time, 1), 4, 5);
             self.verifyError(@() matspace.plotting.plot_time_history(self.description, self.time, ...
-                bad_data, opts=self.opts), '');
+                bad_data, opts=self.opts), 'matspace:plotting:BadDataSize');
         end
 
         function test_datetime(self)

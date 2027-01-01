@@ -41,6 +41,7 @@ function [sent_vars] = send2base(varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in June 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Initializations
 % default configuration
@@ -71,7 +72,7 @@ for i = 1:num_args
         continue
     end
     if strncmp(this_arg, '-', 1)
-        error('matspace:BadSendVarsOption', 'Unexpected option "%s".', this_arg);
+        error('matspace:utils:BadOption', 'Unexpected option "%s".', this_arg);
     end
 end
 
@@ -104,7 +105,7 @@ end
 bad_names = setdiff(all_vars, variables);
 if ~isempty(bad_names)
     bad_names_str = join(string(bad_names), ', ');
-    error('matspace:BadSendVarsName', 'Variable(s) named "%s" don''t exist', bad_names_str);
+    error('matspace:utils:VariableNotFound', 'Variable(s) named "%s" don''t exist', bad_names_str);
 end
 
 %% Exclusions

@@ -62,7 +62,7 @@ classdef test_combine_sets < matlab.unittest.TestCase
         end
 
         function test_bad_sizes(self)
-            self.verifyError(@() matspace.stats.combine_sets(0.5, 1, 0, 0.5, 1, 0), 'stats:badSetSize');
+            self.verifyError(@() matspace.stats.combine_sets(0.5, 1, 0, 0.5, 1, 0), 'matspace:stats:BadSetSize');
         end
     end
 end

@@ -36,6 +36,7 @@ function [binstr] = hex2bin(hexstr, leading_zeros, kwargs)
 %     1.  Written by David C. Stauffer in October 2018.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in January 2023 to use function arguments.
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     hexstr {mustBeText, mustBeHexStr}
@@ -64,7 +65,7 @@ elseif isstring(hexstr)
     end
 else
     % should not be possible to get here based on arguments validation
-    error('matspace:hex2bin:InvalidInputClass', 'Unexpected input class.');
+    error('matspace:utils:BadType', 'Unexpected input class.');
 end
 
 %% Subfunctions - hex2bin_func
@@ -91,7 +92,7 @@ switch lower(leading_zeros)
         % nop
     otherwise
         % should not be possible to get here based on arguments validation
-        error('matspace:hex2bin:BadOption', 'Unexpected option string of "%s"', leading_zeros);
+        error('matspace:utils:BadOption', 'Unexpected option string of "%s"', leading_zeros);
 end
 
 if kwargs.Group ~= 0
@@ -137,7 +138,7 @@ switch upper(hex)
     case 'F'
         bin = '1111';
     otherwise
-        error('Unexpected binary string of "%s"', hex);
+        error('matspace:utils:BadHex', 'Unexpected binary string of "%s"', hex);
 end
 
 %% Subfunctions - add_pad
@@ -173,7 +174,7 @@ end
 function mustBeTwoMult(x)
 % validates the grouping options
 if ~any(x == [0 2 4 8 16 32])
-    eidType = 'matspace:hex2bin:badGrouping';
+    eidType = 'matspace:utils:BadGrouping';
     msgType = 'Output must be grouped by 0, 2, 4, 8, 16 or 32 bits.';
     throwAsCaller(MException(eidType, msgType));
 end
@@ -197,6 +198,6 @@ else
 end
 extra = setdiff(chars, allowed_chars);
 if ~isempty(extra)
-    throwAsCaller(MException('matspace:hex2bin:BadChars', ...
+    throwAsCaller(MException('matspace:utils:BadChars', ...
         'The following characters are not allowed in the input "%s".', extra));
 end

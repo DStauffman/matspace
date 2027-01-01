@@ -23,7 +23,7 @@ switch class(cmp.colors)
     case 'py.numpy.ndarray'
         color_map = double(cmp.colors);
     otherwise
-        error('Unexpected python class output of %s', class(cmp.colors));
+        error('matspace:plotting:BadColorMap', 'Unexpected python class output of %s', class(cmp.colors));
 end
 
 if size(color_map, 2) == 4 && ~keep_alpha

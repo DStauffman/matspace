@@ -20,6 +20,7 @@ function [scale, units] = get_scale_and_units(type)
 % Change Log:
 %     1.  Functionalized by David C. Stauffer in September 2017.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 switch type
     case 'unity'
@@ -38,5 +39,5 @@ switch type
         scale = 1e-3;
         units = '$K''s';
     otherwise
-        error('matspace:badPlottingType', 'Unknown data type for plot: "%s".', type);
+        error('matspace:plotting:BadPlotType', 'Unknown data type for plot: "%s".', type);
 end

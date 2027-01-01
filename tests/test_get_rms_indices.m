@@ -86,7 +86,7 @@ classdef test_get_rms_indices < matlab.unittest.TestCase  %#ok<*PROP>
             xmin = date_zero + seconds(self.xmin);
             xmax = date_zero + seconds(self.xmax);
             self.verifyError(@() matspace.plotting.get_rms_indices(time_one, datetime('NaT'), time_overlap, ...
-                xmin=xmin, xmax=xmax), 'matspace:getRmsIndices:TimeZone');
+                xmin=xmin, xmax=xmax), 'matspace:plotting:TimeZoneMismatch');
             ix = matspace.plotting.get_rms_indices(time_one, time_two, time_overlap, xmin=xmin, xmax=xmax);
             self.exp.pts = date_zero + seconds(self.exp.pts);
             self.exp.two = false;
@@ -96,6 +96,25 @@ classdef test_get_rms_indices < matlab.unittest.TestCase  %#ok<*PROP>
                 field = fields{f};
                 self.verifyEqual(ix.(field), self.exp.(field), sprintf('Failed for field %s', field));
             end
+        end
+
+        function test_mixed_times(self)
+            % numbers and dates can't be combined
+            self.verifyError(@() matspace.plotting.get_rms_indices(self.time_one, datetime(2026, 1, 1), []), ...
+                'matspace:plotting:MixedTimeTypes');
+        end
+
+        function test_no_times(self)
+            self.verifyError(@() matspace.plotting.get_rms_indices(), 'matspace:plotting:NoData');
+        end
+
+        function test_bad_limits(self)
+            % the start is after the end, for both numbers and dates
+            self.verifyError(@() matspace.plotting.get_rms_indices(self.time_one, xmin=8, xmax=2), 'matspace:plotting:BadTimeLimits');
+            date_zero = datetime(2026, 1, 1);
+            self.verifyError(@() matspace.plotting.get_rms_indices(date_zero + self.time_one, xmin=date_zero + 8, xmax=date_zero + 2), ...
+                'matspace:plotting:BadTimeLimits');
+            self.verifyError(@() matspace.plotting.get_rms_indices([nan nan]), 'matspace:plotting:BadTimeLimits');
         end
     end
 end

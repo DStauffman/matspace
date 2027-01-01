@@ -68,5 +68,9 @@ classdef test_get_gps_to_utc_offset < matlab.unittest.TestCase
             exp = [-17, -17, -17, -18];
             self.verifyEqual(gps_to_utc_offset, exp);
         end
+
+        function test_negative_days(self)
+            self.verifyError(@() matspace.gps.get_gps_to_utc_offset([1 -1]), 'matspace:gps:BadDays');
+        end
     end
 end

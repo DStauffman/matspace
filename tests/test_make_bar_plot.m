@@ -158,5 +158,10 @@ classdef test_make_bar_plot < matlab.unittest.TestCase  %#ok<*PROP>
             ax = findall(self.fig_hand, Type='axes');
             self.verifyLessThanOrEqual(ax(1).XLim(2) - ax(1).XLim(1), days(6));
         end
+
+        function test_bad_elements(self)
+            self.verifyError(@() matspace.plotting.make_bar_plot(self.description, self.time, self.data, ...
+                Elements=["a", "b", "c", "d"], FigVisible=self.fig_visible), 'matspace:plotting:SizeMismatch');
+        end
     end
 end

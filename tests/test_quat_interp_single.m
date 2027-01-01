@@ -31,7 +31,7 @@ classdef test_quat_interp_single < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_extrapolation(self)
             self.verifyError(@() matspace.quaternions.quat_interp_single(self.time(1:2), self.quat(:, 1:2), 10), ...
-                'matspace:QInterpBadTimeBounds');
+                'matspace:quaternions:Extrapolation');
         end
 
         function test_positive_scalar(self)

@@ -25,6 +25,7 @@ function [new_name] = resolve_name(old_name, kwargs)
 %     1.  Written by David C. Stauffer in April 2020 based on code within storefig.m
 %     2.  Updated by David C. Stauffer in July 2022 to check for newlines within the name.
 %     3.  Updated by David C. Stauffer in April 2025 to handle string arrays
+%     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 %% Arguments
 arguments
@@ -77,7 +78,7 @@ end
 if any(bad_names)
     disp('Bad name(s):');
     disp(new_name(bad_names));
-    warning('matspace:plotting:storeFigIllegalChars', 'There were illegal characters in the figure name.');
+    warning('matspace:plotting:IllegalChars', 'There were illegal characters in the figure name.');
 end
 
 % return single case back to char

@@ -59,7 +59,7 @@ classdef test_generic_bin_cat < matlab.unittest.TestCase
             lastwarn('');
             evalc('matspace.utils.generic_bin_cat(self.filename, self.location, [1 9 3]);');
             [~, id] = lastwarn();
-            self.verifyEqual(id, 'matspace:findBinFiles');
+            self.verifyEqual(id, 'matspace:utils:FileNotFound');
             self.verifyEqual(self.read(), uint8([1 2 3 7]).');
         end
 
@@ -68,7 +68,7 @@ classdef test_generic_bin_cat < matlab.unittest.TestCase
             bad_file = fullfile(self.folder, 'not_a_folder', 'out.bin'); %#ok<NASGU>
             evalc('matspace.utils.generic_bin_cat(bad_file, self.location, 1);');
             [~, id] = lastwarn();
-            self.verifyEqual(id, 'matspace:openBinFiles');
+            self.verifyEqual(id, 'matspace:utils:BadFileOpen');
         end
     end
 end

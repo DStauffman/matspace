@@ -29,6 +29,7 @@ function [t] = rot(k, a)  %#codegen
 %     4.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     6.  Updated by David C. Stauffer in January 2026 to use arguments.
+%     7.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments (Input)
     k (1, 1) {mustBeMember(k, 1:3)}
@@ -51,5 +52,5 @@ switch k
     case 3
         t = [ca sa 0; -sa ca 0; 0 0 1];
     otherwise
-        error('matspace:rot:BadAxis', 'Unexpected axis: %i; must be 1, 2, or 3.', k);
+        error('matspace:vectors:BadAxis', 'Unexpected axis: %i; must be 1, 2, or 3.', k);
 end

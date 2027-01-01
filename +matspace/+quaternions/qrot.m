@@ -62,7 +62,9 @@ elseif isscalar(a)
 else
     % generic vector case
     num = length(k);
-    assert(num == length(a));
+    if num ~= length(a)
+        error('matspace:quaternions:SizeMismatch', 'The number of axes and angles must match, got %i and %i.', num, length(a));
+    end
     q = zeros(4, num);
     q(4, :) = cos(a/2);
     if num > 0

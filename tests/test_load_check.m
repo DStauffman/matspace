@@ -52,7 +52,12 @@ classdef test_load_check < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_mismatch_args(self)
-            self.verifyError(@() matspace.utils.load_check(self.filename, 'x', 'y', 'z'), 'load_check:IOMismatch');
+            self.verifyError(@() matspace.utils.load_check(self.filename, 'x', 'y', 'z'), 'matspace:utils:OutputMismatch');
+        end
+
+        function test_missing_file(self)
+            out = self.verifyWarning(@() matspace.utils.load_check('file_that_does_not_exist.mat'), 'matspace:utils:FileNotFound');
+            self.verifyEmpty(out);
         end
     end
 end

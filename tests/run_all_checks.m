@@ -55,5 +55,5 @@ end
 
 if total_funcs > 0
     fprintf(1, '\n%i files contained a total of %i issues.\n', total_funcs, found_probs);
-    throw(MException('matspace:codeChecks', 'Code checks found problems in the source.'));
+    throw(MException('matspace:tests:CodeChecks', 'Code checks found problems in the source.'));
 end

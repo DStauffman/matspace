@@ -44,7 +44,7 @@ if iscell(data)
 else
     this_data = data;
     if ~ismatrix(this_data)
-        error('data_one must be 0d, 1d or 2d.');
+        error('matspace:plotting:BadDataSize', 'data_one must be 0d, 1d or 2d.');
     end
     if data_as_rows
         datum = cell(1, size(this_data, 1));
@@ -60,18 +60,20 @@ else
 end
 num_chan = length(datum);
 if is_quat && num_chan ~= 4
-    error('Must be a 4-element quaternion');
+    error('matspace:BadQuat', 'Must be a 4-element quaternion');
 end
 if is_quat
     if ~isscalar(unique(cellfun(@numel, datum)))
-        error('All four quaternion components must have the same length.');
+        error('matspace:BadQuat', 'All four quaternion components must have the same length.');
     end
     % allow for missing data and single precision, as this is only for plotting
     all_quats = cell2mat(cellfun(@(x) reshape(x, [], 1), datum, UniformOutput=false)).';
     mustBeQuat(all_quats, Precision=1e-6, AllowNans=true);
 end
 if iscell(time)
-    assert(length(time) == num_chan, 'The number of time channels must match the number of data channels, not %i and %i.', length(time), num_chan);
+    if length(time) ~= num_chan
+        error('matspace:plotting:SizeMismatch', 'The number of time channels must match the number of data channels, not %i and %i.', length(time), num_chan);
+    end
     times = time;
 else
     [times(1:num_chan)] = {time};

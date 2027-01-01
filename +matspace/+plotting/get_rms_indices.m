@@ -28,6 +28,7 @@ function [ix] = get_rms_indices(time_one, time_two, time_overlap, kwargs)
 % Change Log:
 %     1.  Written by David C. Stauffer in May 2020 when it needed to handle datetime64 objects.
 %     2.  Translated into Matlab by David C. Stauffer in January 2026.
+%     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
     time_one (1, :) {mustBeDoubleOrDatetime} = zeros(1, 0)
@@ -84,11 +85,11 @@ elseif all(valid_date)
     end
     time_zone = unique(time_zones);
     if ~isscalar(time_zone)
-        error('matspace:getRmsIndices:TimeZone', 'All times must be in the same time zone.');
+        error('matspace:plotting:TimeZoneMismatch', 'All times must be in the same time zone.');
     end
     ix.pts = NaT(1, 0, TimeZone=time_zone(1));
 else
-    error('All inputs must be numeric or datetime, but you cannot mix and match');
+    error('matspace:plotting:MixedTimeTypes', 'All inputs must be numeric or datetime, but you cannot mix and match');
 end
 ix.one = false(1, 0);
 ix.two = false(1, 0);
@@ -115,7 +116,7 @@ elseif have2
     t_max = max(time_two);
 else
     % have neither time 1 nor time 2
-    assert(false, "At least one time vector must be given.");
+    error('matspace:plotting:NoData', 'At least one time vector must be given.');
 end
 if process(xmin, t_max, @lt)
     if have1
@@ -163,7 +164,10 @@ else
     end
     ix.pts = [ix.pts, t_max];
 end
-assert(length(ix.pts) == 2 && ix.pts(1) <= ix.pts(2), 'Time points aren''t as expected: "%f"', ix.pts);
+if ~(length(ix.pts) == 2 && ix.pts(1) <= ix.pts(2))
+    pts_text = join(fillmissing(string(ix.pts), 'constant', "NaN"), ', ');
+    error('matspace:plotting:BadTimeLimits', 'Time points aren''t as expected: "%s"', pts_text);
+end
 % calculate indices
 if have1
     ix.one = p1_min & p1_max;
