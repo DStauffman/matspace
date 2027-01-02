@@ -17,7 +17,7 @@ classdef test_setup_plots < matlab.unittest.TestCase  %#ok<*PROP>
 
     methods (TestMethodSetup)
         function initialize(self)
-            self.fig = figure(Name='Figure Title', Visible='off', Theme='light');
+            self.fig = matspace.plotting.private.new_figure(Name='Figure Title', Visible='off', Theme='light');
             self.ax = axes(self.fig);
             plot(self.ax, 0:0.1:10, 4.5*sin(0:0.1:10));
             title(self.ax, 'X vs Y');

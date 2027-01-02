@@ -14,7 +14,7 @@ classdef test_plot_vert_lines < matlab.unittest.TestCase
 
     methods (TestMethodSetup)
         function initialize(self)
-            self.fig = figure(Name='Data', Visible='off', Theme='light');
+            self.fig = matspace.plotting.private.new_figure(Name='Data', Visible='off', Theme='light');
             self.ax = axes(self.fig);
             plot(self.ax, 0:9, 0:9, DisplayName="Data");
             self.x = [2, 5];

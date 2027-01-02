@@ -4,15 +4,31 @@ on: [push]
 
 jobs:
   run_tests:
-    name: Run MATLAB Tests
-    runs-on: ubuntu-latest
+    name: Run MATLAB Tests (${{ matrix.release }})
+    # not ubuntu-latest, as the oldest release might not work on a newer version
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      # let the other releases finish when one of them fails
+      fail-fast: false
+      matrix:
+        # the main release must pass and gives the code coverage, while the others are only informative for now
+        include:
+        - release: R2022b
+          main: false
+        - release: R2024b
+          main: false
+        - release: R2026b
+          main: true
+    continue-on-error: ${{ !matrix.main }}
     steps:
     - name: Check out repository
       uses: actions/checkout@v7
 
     - name: Set up MATLAB
       uses: matlab-actions/setup-matlab@v3
+      with:
+        release: ${{ matrix.release }}
 
     - name: Run tests
       uses: matlab-actions/run-tests@v3
@@ -25,7 +41,7 @@ jobs:
         select-by-folder: tests
         test-results-pdf: test-results/results.pdf
         test-results-junit: test-results/results.xml
-        code-coverage-cobertura: code-coverage/coverage.xml
+        code-coverage-cobertura: ${{ matrix.main && 'code-coverage/coverage.xml' || '' }}
         
     - name: Test results summary
       uses: test-summary/action@v2
@@ -37,14 +53,14 @@ jobs:
     - name: Upload test results artifact
       uses: actions/upload-artifact@v7
       with:
-        name: test-results
+        name: test-results-${{ matrix.release }}
         path: test-results/results.xml
       if: always()
         
     - name: Upload test summary artifact
       uses: actions/upload-artifact@v7
       with:
-        name: test-summary
+        name: test-summary-${{ matrix.release }}
         path: test-summary.md
       if: always()
 
@@ -53,7 +69,7 @@ jobs:
       with:
         name: coverage-results
         path: code-coverage/coverage.xml
-      if: always()
+      if: always() && matrix.main
 
     - name: Code Coverage Summary Report
       uses: irongut/CodeCoverageSummary@v1.3.0
@@ -67,12 +83,14 @@ jobs:
         indicators: true
         output: both
         thresholds: '50 75'
-      if: always()
+      if: always() && matrix.main
 
     - name: Write test results to job summary
-      run: cat test-summary.md >> $GITHUB_STEP_SUMMARY
+      run: |
+        echo "## MATLAB ${{ matrix.release }}" >> $GITHUB_STEP_SUMMARY
+        cat test-summary.md >> $GITHUB_STEP_SUMMARY
       if: always()
 
     - name: Write code coverage results to job summary
       run: cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
-      if: always()
+      if: always() && matrix.main

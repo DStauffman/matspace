@@ -45,6 +45,7 @@ import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_color
 import matspace.plotting.private.fun_is_opts
 import matspace.plotting.private.fun_is_text
+import matspace.plotting.private.new_figure
 import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.utils.ifelse
@@ -98,7 +99,7 @@ y_values  = 1:num_pts;
 y_labels  = bins_to_str_ranges(age_bins, 1, 200);
 
 % create the figure and axis and set the title
-fig = figure(Name=title_, Visible=fig_visible, Theme=fig_theme);
+fig = new_figure(Name=title_, Visible=fig_visible, Theme=fig_theme);
 ax = axes(fig);
 
 % set hold on

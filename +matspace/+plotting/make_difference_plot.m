@@ -133,6 +133,7 @@ import matspace.plotting.private.get_units
 import matspace.plotting.private.get_ylabels
 import matspace.plotting.private.label_x
 import matspace.plotting.private.make_time_and_data_lists
+import matspace.plotting.private.new_figure
 import matspace.plotting.private.plot_linear
 import matspace.plotting.private.plot_zoh
 import matspace.plotting.show_zero_ylim
@@ -384,7 +385,7 @@ if isempty(fig_ax)
                     fig_ax = create_figure(1, num_channels, 2, Description=description, Visible=fig_visible, Theme=fig_theme);
                 else
                     fig_ax = cell(1, 2 * num_channels);
-                    fig = figure(Visible=fig_visible, Theme=fig_theme);
+                    fig = new_figure(Visible=fig_visible, Theme=fig_theme);
                     tiledlayout(fig, num_channels, 2, TileIndexing='columnmajor');
                     ax = gobjects(1, num_channels);
                     for i = 1:num_channels
@@ -400,7 +401,7 @@ if isempty(fig_ax)
                     linkaxes([ax ax2], 'x');
                 end
             elseif single_lines2
-                fig = figure(Visible=fig_visible, Theme=fig_theme);
+                fig = new_figure(Visible=fig_visible, Theme=fig_theme);
                 tiledlayout(fig, num_channels, 2, TileIndexing='columnmajor');
                 ax1 = nexttile(1, [num_channels, 1]);
                 hold(ax1, 'on');

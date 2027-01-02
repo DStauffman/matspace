@@ -48,8 +48,10 @@ For one file, use `fullfile(matspace.paths.get_root_dir(), 'tests', 'test_unit.m
 - `tests/run_all_doctests.m` collects the `Prototype` section of each function into `all_prototypes.m` in
   the current folder, opens it in the editor, then runs it. It needs the MATLAB desktop, and errors under
   `matlab -batch` because there is no editor. Do not commit the generated file. Failing prototypes are reported as warnings, not errors.
-- GitHub Actions (`.github/workflows/run_tests.yml`) runs `tests/` with coverage on every push. There is
-  also a GitLab CI configuration.
+- GitHub Actions (`.github/workflows/run_tests.yml`) runs `tests/` on every push with MATLAB R2022b,
+  R2024b and R2026b. Only R2026b has to pass, and gives the coverage. There is also a GitLab CI configuration.
+- Code should work in R2022b. Create figures with `matspace.plotting.private.new_figure` instead of setting
+  `Theme`, which needs R2025a.
 
 Tests are class-based (`matlab.unittest.TestCase`), one `tests/test_<function>.m` per function. Plotting
 tests keep figures hidden (`opts.show_plot = false` or `FigVisible=false`) and close them in teardown.

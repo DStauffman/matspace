@@ -66,6 +66,7 @@ import matspace.plotting.private.fun_is_data
 import matspace.plotting.private.fun_is_opts
 import matspace.plotting.private.fun_is_text
 import matspace.plotting.private.fun_is_time
+import matspace.plotting.private.new_figure
 import matspace.plotting.private.override_opts
 import matspace.plotting.setup_plots
 import matspace.utils.ifelse
@@ -230,7 +231,7 @@ end
 % determine if using datetimes
 use_datetime = isdatetime(time_one) || isdatetime(time_two) || isdatetime(truth_time);
 % create figure
-fig_hand(1) = figure(Name=[description,' vs. Time'], Visible=fig_visible, Theme=fig_theme);
+fig_hand(1) = new_figure(Name=[description,' vs. Time'], Visible=fig_visible, Theme=fig_theme);
 
 % set colororder
 set(fig_hand(1), DefaultAxesColorOrder=colors);
@@ -420,7 +421,7 @@ if comp_mode == modes.nondeg
         hold on;
         title(title_name, Interpreter='none');
     else
-        fig_hand(2) = figure(Name=title_name, Visible=fig_visible, Theme=fig_theme);
+        fig_hand(2) = new_figure(Name=title_name, Visible=fig_visible, Theme=fig_theme);
         ax2 = axes;
         hold on;
         title(title_name, Interpreter='none');

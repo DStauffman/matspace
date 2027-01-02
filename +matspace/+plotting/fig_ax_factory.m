@@ -39,6 +39,11 @@ arguments
     kwargs.Visible {mustBeMember(kwargs.Visible, ["on", "off"])} = 'on'
     kwargs.Theme {mustBeMember(kwargs.Theme, ["light", "dark", "auto"])} = 'light'
 end
+
+%% Imports
+import matspace.plotting.private.new_figure
+
+%% Alias keywords
 num_figs    = kwargs.NumFigs;
 num_axes    = kwargs.NumAxes;
 suptitle    = kwargs.SupTitle;
@@ -83,7 +88,7 @@ end
 figs = gobjects(1, 0);
 axes = cell(1, 0);
 for f = 1:num_figs
-    fig = figure(Visible=fig_visible, Theme=fig_theme);
+    fig = new_figure(Visible=fig_visible, Theme=fig_theme);
     ax = gobjects(1, num_row * num_col);
     c = 1;
     for i = 1:num_row

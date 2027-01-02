@@ -9,7 +9,7 @@
     variables:
         MATSPACE_ROOT: "$CI_PROJECT_DIR"
     image:
-        name: registry.gitlab.us.lmco.com:443/coresiminitiative/coresim-admin-utils/coresimdockerimages/docker-coresim:R2024b
+        name: registry.gitlab.us.lmco.com:443/coresiminitiative/coresim-admin-utils/coresimdockerimages/docker-coresim:R2026b
         entrypoint: [""]
     tags:
         - docker

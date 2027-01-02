@@ -63,6 +63,7 @@ arguments
 end
 
 %% Imports
+import matspace.plotting.private.new_figure
 import matspace.plotting.setup_plots
 
 %% check inputs
@@ -184,7 +185,7 @@ end
 %% Make a plot
 if make_plot
     % create a figure and axis
-    fig = figure(Name='Cost Benefit Frontier', Visible='on', Theme='light');
+    fig = new_figure(Name='Cost Benefit Frontier', Visible='on', Theme='light');
     ax = axes(fig);
     % plot the data
     plot(ax, qaly, cost, 'ko', DisplayName='strategies');

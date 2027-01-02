@@ -12,7 +12,7 @@ classdef test_show_zero_ylim < matlab.unittest.TestCase  %#ok<*PROP>
 
     methods (TestMethodSetup)
         function initialize(self)
-            self.fig = figure(Name='Figure Title', Visible='off', Theme='light');
+            self.fig = matspace.plotting.private.new_figure(Name='Figure Title', Visible='off', Theme='light');
             self.ax = axes(self.fig);
         end
     end
