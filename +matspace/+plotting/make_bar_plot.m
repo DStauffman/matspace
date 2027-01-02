@@ -78,6 +78,7 @@ function [fig_hand] = make_bar_plot(description, time, data, varargin)
 %     3.  Updated in December 2026 to use the legend scale option.
 %     4.  Updated by David C. Stauffer in December 2026 to draw the bars at the correct times for dates.
 %     5.  Updated by David C. Stauffer in December 2026 to use the FigAx option, and to match the legend to the bars.
+%     6.  Updated by David C. Stauffer in January 2027 to check that all the channels have the same times.
 
 %% Imports
 import matspace.plotting.colors.ColorMap
@@ -185,6 +186,11 @@ if isempty(elements)
 end
 if length(elements) ~= num_channels
     error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));
+end
+
+% the channels are stacked on each other, so they must have the same times
+if ~all(cellfun(@(x) isequaln(x(:), times{1}(:)), times))
+    error('matspace:plotting:SizeMismatch', 'Every channel must use the same time vector to be able to stack them.');
 end
 
 % build RMS indices

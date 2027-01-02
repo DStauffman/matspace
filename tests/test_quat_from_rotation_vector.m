@@ -7,6 +7,7 @@ classdef test_quat_from_rotation_vector < matlab.unittest.TestCase  %#ok<*PROP>
     %     Multiple vectors with different angles
     %     Null vector (x2)
     %     Empty
+    %     More than a full rotation
 
     properties
         angles,
@@ -74,6 +75,12 @@ classdef test_quat_from_rotation_vector < matlab.unittest.TestCase  %#ok<*PROP>
         function test_empty(self)
             quat = matspace.quaternions.quat_from_rotation_vector(zeros(3, 0));
             self.verifyEqual(quat, zeros(4, 0));
+        end
+
+        function test_larger_angle(self)
+            % 5.1*pi is the same as -0.9*pi, which has a positive scalar
+            quat = matspace.quaternions.quat_from_rotation_vector([0; 0; 5.1*pi]);
+            self.verifyEqual(quat, [0; 0; -sin(0.45*pi); cos(0.45*pi)], AbsTol=self.tolerance);
         end
     end
 end

@@ -5,6 +5,8 @@ classdef test_plot_velocity < matlab.unittest.TestCase
     %     Comparison with error output
     %     Units on the axis
     %     Custom fields
+    %     Labels and data
+    %     Truth (not implemented)
 
     properties
         fig_hand,
@@ -28,6 +30,29 @@ classdef test_plot_velocity < matlab.unittest.TestCase
     methods (TestMethodTeardown)
         function closeFigure(self)
             close(self.fig_hand);
+        end
+    end
+
+    methods
+        function labels = get_ylabels(self)
+            % gets the Y labels from every axes, with one cell per figure
+            labels = cell(1, length(self.fig_hand));
+            for i = 1:length(labels)
+                ax = flipud(findall(self.fig_hand(i), Type='axes'));
+                labels{i} = strings(1, 0);
+                for j = 1:length(ax)
+                    for k = 1:length(ax(j).YAxis)
+                        labels{i}(end + 1) = string(ax(j).YAxis(k).Label.String);
+                    end
+                end
+                labels{i} = labels{i}(labels{i} ~= "");
+            end
+        end
+
+        function data = get_first_line(self, ix)
+            % gets the Y data for the first line in the given figure
+            lines = flipud(findall(self.fig_hand(ix), Type='line'));
+            data = lines(1).YData;
         end
     end
 
@@ -58,6 +83,17 @@ classdef test_plot_velocity < matlab.unittest.TestCase
                 Fields=fields, Units='m/s');
             self.verifyNotEmpty(self.fig_hand);
             self.verifyEqual(fieldnames(err), {'vel_ned'});
+        end
+
+        function test_labels_and_data(self)
+            self.fig_hand = matspace.plotting.gnds.plot_velocity(self.gnd1, [], Opts=self.opts);
+            self.verifyEqual(self.get_ylabels(), {["Velocity [m/s]", "Velocity [km/s]"]});
+            self.verifyEqual(self.get_first_line(1), self.gnd1.vel(1, :));
+        end
+
+        function test_truth(self)
+            self.verifyError(@() matspace.plotting.gnds.plot_velocity(self.gnd1, [], Truth=self.gnd2, Opts=self.opts), ...
+                'matspace:plotting:NotImplemented');
         end
     end
 end

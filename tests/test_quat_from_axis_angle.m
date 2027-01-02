@@ -8,6 +8,7 @@ classdef test_quat_from_axis_angle < matlab.unittest.TestCase  %#ok<*PROP>
     %     Null axis (x2)
     %     Empty angle
     %     Size mismatch
+    %     More than a full rotation
 
     properties
         angles,
@@ -80,6 +81,12 @@ classdef test_quat_from_axis_angle < matlab.unittest.TestCase  %#ok<*PROP>
         function test_size_mismatch(self)
             self.verifyError(@() matspace.quaternions.quat_from_axis_angle(eye(3), [0.1, 0.2]), ...
                 'matspace:quaternions:SizeMismatch');
+        end
+
+        function test_larger_angle(self)
+            % 5.1*pi is the same as -0.9*pi, which has a positive scalar
+            quat = matspace.quaternions.quat_from_axis_angle([0; 1; 0], 5.1*pi);
+            self.verifyEqual(quat, [0; -sin(0.45*pi); 0; cos(0.45*pi)], AbsTol=self.tolerance);
         end
     end
 end

@@ -49,6 +49,8 @@ function [fig_hand, err] = plot_covariance(kf1, kf2, varargin)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
 %     2.  Updated in December 2026 to correctly use the save path and classification options.
+%     3.  Updated by David C. Stauffer in January 2027 to use the correct names, and to plot every state, when states are
+%         skipped or the active states are not given, and to ignore blank names.
 
 %% Imports
 import matspace.plotting.colors.get_nondeg_colorlists
@@ -105,23 +107,10 @@ num_chan = 0;
 all_keys = keys(fields);
 for i = 1:length(all_keys)
     key = all_keys{i};
-    if isfield(kf1, key) && ~isempty(kf1.(key))
-        temp = size(kf1.(key), 1);
-    elseif isfield(kf2, key) && ~isempty(kf2.(key))
-        temp = size(kf2.(key), 1);
-    else
-        temp = 0;
-    end
-    num_chan = max([num_chan temp]);
+    % Note: this is the highest state number, which can be more than the number of rows when some are skipped
+    num_chan = max([num_chan, get_active_states(kf1, key), get_active_states(kf2, key)]);
 end
-if isfield(kf1, 'chan') && ~isempty(kf1.chan)
-    elements = kf1.chan;
-elseif isfield(kf2, 'chan') && ~isempty(kf2.chan)
-    elements = kf2.chan;
-else
-    elements = "Channel " + string(1:num_chan);
-end
-[elements,     unmatched] = kwargs_pop(unmatched, 'Elements', elements);
+[elements,     unmatched] = kwargs_pop(unmatched, 'Elements', get_state_names(num_chan, kf1, kf2));
 [units,        unmatched] = kwargs_pop(unmatched, 'Units', 'mixed');
 [second_units, unmatched] = kwargs_pop(unmatched, 'SecondUnits', 'micro');
 if isempty(groups)
@@ -193,16 +182,8 @@ for k = 1:length(all_keys)
             this_2units = second_units;
         end
         this_ylabel = [char(description),' [',char(this_units),']'];
-        if isfield(kf1, 'active') && ~isempty(kf1.active)
-            [this_state_nums1, this_state_rows1, found_rows1] = intersect(kf1.active, states);
-        else
-            this_state_nums1 = [];
-        end
-        if isfield(kf2, 'active') && ~isempty(kf2.active)
-            [this_state_nums2, this_state_rows2, found_rows2] = intersect(kf2.active, states);
-        else
-            this_state_nums2 = [];
-        end
+        [this_state_nums1, this_state_rows1] = intersect(get_active_states(kf1, field), states);
+        [this_state_nums2, this_state_rows2] = intersect(get_active_states(kf2, field), states);
         this_state_nums = union(this_state_nums1, this_state_nums2);
         if isfield(kf1, field) && ~isempty(this_state_nums1)
             data_one = kf1.(field)(this_state_rows1, :);
@@ -218,12 +199,12 @@ for k = 1:length(all_keys)
         have_data2 = ~isempty(data_two) && any(~isnan(data_two), 'all');
         if have_data1 && numel(this_state_nums1) < numel(this_state_nums)
             temp = nan(numel(this_state_nums), size(data_one, 2));
-            temp(found_rows1, :) = data_one;
+            temp(ismember(this_state_nums, this_state_nums1), :) = data_one;
             data_one = temp;
         end
         if have_data2 && numel(this_state_nums2) < numel(this_state_nums)
             temp = nan(numel(this_state_nums), size(data_two, 2));
-            temp(found_rows2, :) = data_two;
+            temp(ismember(this_state_nums, this_state_nums2), :) = data_two;
             data_two = temp;
         end
         if have_data1 || have_data2
@@ -283,4 +264,44 @@ end
 if isempty(fig_hand) && log_level >= 5
     msg = "No " + strjoin(values(fields), "/") + " data was provided, so no plots were generated.";
     fprintf(1, '%s\n', msg);
+end
+
+
+%% Subfunctions - get_active_states
+function [active] = get_active_states(kf, field)
+
+% GET_ACTIVE_STATES  gets the state number for each row of the field, which is every row if not specified.
+
+if isfield(kf, 'active') && ~isempty(kf.active)
+    active = reshape(kf.active, 1, []);
+elseif isfield(kf, field)
+    active = 1:size(kf.(field), 1);
+else
+    active = zeros(1, 0);
+end
+
+
+%% Subfunctions - get_state_names
+function [names] = get_state_names(num_chan, kf1, kf2)
+
+% GET_STATE_NAMES  gets a name for each state number, using the first filter when the state is in both.
+%
+% Blank names are ignored, as the names are used in the figure titles, and thus the filenames when saving.
+
+names = "Channel " + (1:num_chan);
+for kfs = {kf2, kf1}
+    kf = kfs{1};
+    if ~isfield(kf, 'chan') || isempty(kf.chan)
+        continue
+    end
+    if isfield(kf, 'active') && length(kf.chan) == length(kf.active)
+        % the names are only for the active states
+        states = kf.active;
+    else
+        % the names are for every state number
+        states = 1:length(kf.chan);
+    end
+    chan = string(kf.chan);
+    not_blank = strlength(chan) > 0;
+    names(states(not_blank)) = chan(not_blank);
 end

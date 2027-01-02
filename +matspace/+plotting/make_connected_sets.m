@@ -46,6 +46,8 @@ function [fig] = make_connected_sets(description, points, innovs, varargin)
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
+%     2.  Updated by David C. Stauffer in January 2027 to connect each sighting to only its own innovation, to fix the quiver,
+%         magnitude ratio and different types of colormaps, and to use the given figure for the colorbar.
 
 %% Imports
 import matspace.const.DEGREE_SIGN
@@ -99,6 +101,9 @@ fig_ax          = p.Results.FigAx;
 fig_visible     = ifelse(p.Results.FigVisible, 'on', 'off');
 
 % calculations
+if add_quiver && isempty(innovs)
+    error('matspace:plotting:NoInnovations', 'You must have innovations to be able to add the quiver lines.');
+end
 if isempty(innovs)
     if ~strcmpi(color_by, 'none')
         error('matspace:plotting:BadColorBy', 'If no innovations are given, then you must color by "none", not "%s".', color_by);
@@ -117,7 +122,9 @@ if strcmpi(color_by, 'none')
     if isempty(color_map)
         colors_pred = colors.blue;
     else
-        colors_pred = color_map;
+        % use the first color from any colormap
+        color_map   = get_color_array(color_map);
+        colors_pred = color_map(1, :);
     end
     extra_text  = '';
 elseif strcmpi(color_by, 'direction')
@@ -127,31 +134,32 @@ elseif strcmpi(color_by, 'direction')
     if isempty(color_map)
         innov_cmap = hsv(256);
     else
-        innov_cmap = color_map;
+        innov_cmap = get_color_array(color_map);
     end
-    rows_ix     = ceil(255 * (polar_ang + 180) / 360);
-    colors_line = innov_cmap(rows_ix, :);
+    colors_line = interp_colors(polar_ang, cmin, cmax, innov_cmap);
     colors_pred = colors_line;
     extra_text  = ' (Colored by Direction)';
 elseif strcmpi(color_by, 'magnitude')
     [new_units, unit_conv] = get_unit_conversion(legend_scale, units);
     innov_mags = unit_conv * realsqrt(sum(innovs .^ 2, 1));
-    if isempty(mag_ratio)
-        max_innov = max(innov_mags);
+    sorted_innovs = sort(innov_mags(~isnan(innov_mags)));
+    if isempty(sorted_innovs)
+        max_innov = 0;
+    elseif isempty(mag_ratio)
+        max_innov = sorted_innovs(end);
     else
-        sorted_innovs = sort(innov_mags);
-        max_innov = sorted_innovs(int64(ceil(mag_ratio * numel(innov_mags))));
+        max_innov = sorted_innovs(max(ceil(mag_ratio * numel(sorted_innovs)), 1));
     end
     cmin = 0;
-    cmax = max_innov;
+    % the limits must be increasing, even if there aren't any magnitudes
+    cmax = ifelse(max_innov > 0, max_innov, 1);
     if isempty(color_map)
         temp = autumn(256);
         innov_cmap = temp(end:-1:1, :);
     else
-        innov_cmap = color_map;
+        innov_cmap = get_color_array(color_map);
     end
-    rows_ix = ceil(255 * min(innov_mags / max_innov, 1)) + 1;
-    colors_line = innov_cmap(rows_ix, :);
+    colors_line = interp_colors(innov_mags, cmin, cmax, innov_cmap);
     colors_pred = colors_line;
     extra_text  = ' (Colored by Magnitude)';
 else
@@ -171,13 +179,13 @@ if plot_innovs
     plot(ax, points(1, :), points(2, :), '.', Color=colors_meas, DisplayName='Sighting');
     scatter(ax, predicts(1, :)', predicts(2, :)', [], colors_pred, Marker='.', DisplayName='Predicted');
     % create fake line to add to legend
-    if ischar(colors_line) || size(colors_line, 1) == 1
-        % create segments
-        segments = [points, predicts, nan(size(points))];
-        plot(ax, segments(1, :), segments(2, :), Color=colors_line);
+    if strcmpi(color_by, 'none')
+        % create segments, with a gap between each of them
+        segments = reshape([points; predicts; nan(size(points))], 2, []);
+        plot(ax, segments(1, :), segments(2, :), '-', Color=colors_line, DisplayName='Innov');
     else
         plot(ax, nan, nan, '-', Color=colors.black, DisplayName='Innov');
-        line_group = hggroup(DisplayName='Innov Group');
+        line_group = hggroup(ax, DisplayName='Innov Group');
         set(get(get(line_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='off');
         for i = 1:size(points, 2)
             h = line(ax, [points(1, i); predicts(1, i)], [points(2, i); predicts(2, i)], Color=colors_line(i, :), DisplayName='');
@@ -188,12 +196,14 @@ else
     scatter(ax, points(1, :), points(2, :), [], colors_pred, Marker='.', DisplayName='Sighting');
 end
 if add_quiver
-    quiver(ax, points(1, :), points(2, :), innovs(1, :), innovs(2, :), Color=colors.black, Units='x', Scale=quiver_scale);
+    quiver_args = ifelse(isempty(quiver_scale), {}, {quiver_scale});
+    arrows = quiver(ax, points(1, :), points(2, :), innovs(1, :), innovs(2, :), quiver_args{:}, Color=colors.black);
+    arrows.Annotation.LegendInformation.IconDisplayStyle = 'off';
 end
 if ~strcmpi(color_by, 'none')
-    clim([cmin cmax]);
-    colormap(innov_cmap);
-    cb = colorbar(Location='EastOutside');
+    clim(ax, [cmin cmax]);
+    colormap(ax, innov_cmap);
+    cb = colorbar(ax, Location='EastOutside');
     if strcmpi(color_by, 'direction')
         cbar_units = DEGREE_SIGN;
     else
@@ -217,3 +227,27 @@ if ~strcmpi(legend_loc, 'none')
     legend(ax, 'show', Location=legend_loc);
 end
 hold(ax, 'off');
+
+
+%% Subfunctions - get_color_array
+function [color_map] = get_color_array(color_map)
+
+% GET_COLOR_ARRAY  converts a ColorMap class or the name of a color to an array of RGB colors.
+
+if isa(color_map, 'matspace.plotting.colors.ColorMap')
+    color_map = color_map.cmap;
+elseif ischar(color_map)
+    color_map = validatecolor(color_map);
+end
+
+
+%% Subfunctions - interp_colors
+function [colors] = interp_colors(values, low, high, color_map)
+
+% INTERP_COLORS  gets the color for each value, with NaNs in gray.
+
+num = size(color_map, 1);
+ix = min(max(floor(num * (values - low) / (high - low)) + 1, 1), num);
+colors = repmat(0.5, length(values), 3);
+good = ~isnan(values);
+colors(good, :) = color_map(ix(good), :);

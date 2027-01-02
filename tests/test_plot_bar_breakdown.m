@@ -10,6 +10,7 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
     %     Bad legend
     %     With Colormap
     %     Sliding mean and subsampling, for both rows and columns
+    %     Dates with options in seconds
 
     properties
         fig_hand,
@@ -168,6 +169,16 @@ classdef test_plot_bar_breakdown < matlab.unittest.TestCase
             self.time = 1:5;
             self.data = [0.1 0.3 0.6 0.4 0.8];
             self.check_same([0.2 0.5 0.8], [1 3 5], SlideBy=2, SubBy=2);
+        end
+
+        function test_date_options(self)
+            % options in seconds are converted to dates when the data uses them
+            dates = datetime(2026, 1, 1) + seconds(0:length(self.time)-1);
+            self.opts.date_zero = datetime(2026, 1, 1);
+            self.opts.rms_xmin = 2;
+            self.fig_hand = matspace.plotting.plot_bar_breakdown('Dates', dates, self.data, Opts=self.opts, ...
+                FigVisible=self.fig_visible);
+            self.verifyLength(self.fig_hand, 1);
         end
     end
 end

@@ -34,6 +34,7 @@ function [fig_hand] = plot_bar_breakdown(description, time, data, varargin)
 %     3.  Updated by David C. Stauffer in February 2026 for SlideBy and SubBy options.
 %     4.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
 %     5.  Updated by David C. Stauffer in December 2026 to fix the SlideBy option, and SubBy when the data is in columns.
+%     6.  Updated by David C. Stauffer in January 2027 to convert the options to match the form of the time.
 
 %% Imports
 import matspace.plotting.ignore_plot_data
@@ -85,6 +86,17 @@ end
 %% Processing
 % make local copy of opts that can be modified without changing the original
 this_opts = Opts(opts);
+% allow opts to convert as necessary
+if iscell(time)
+    is_date = any(cellfun(@isdatetime, time));
+else
+    is_date = isdatetime(time);
+end
+if is_date
+    this_opts = this_opts.convert_dates('datetime');
+elseif strcmp(opts.time_unit, 'datetime')
+    this_opts = this_opts.convert_dates('sec');
+end
 % opts overrides
 [this_opts.case_name, unmatched] = kwargs_pop(unmatched, 'CaseName', this_opts.case_name);
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);

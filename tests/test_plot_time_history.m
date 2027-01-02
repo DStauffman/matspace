@@ -11,6 +11,8 @@ classdef test_plot_time_history < matlab.unittest.TestCase  %#ok<*PROP>
     %     Ignore all zeros
     %     Bad legend
     %     Show zero
+    %     Dates with options in seconds
+    %     Dates without any options
 
     properties
         fig_hand,
@@ -160,6 +162,26 @@ classdef test_plot_time_history < matlab.unittest.TestCase  %#ok<*PROP>
             self.fig_hand = matspace.plotting.plot_time_history(self.description, time, data, Opts=self.opts);
             self.verifyNotEmpty(self.fig_hand);
             self.verifyEqual(length(self.fig_hand), 1);
+        end
+
+        function test_date_options(self)
+            % options in seconds are converted to dates when the data uses them
+            dates = datetime(2026, 1, 1) + seconds(0:99);
+            self.opts.date_zero = datetime(2026, 1, 1);
+            self.opts.disp_xmin = 20;
+            for args = {{dates, rand(5, 100)}, {{dates, dates}, {rand(1, 100), rand(1, 100)}}}
+                self.fig_hand = matspace.plotting.plot_time_history('Dates', args{1}{:}, Opts=self.opts);
+                ax = findall(self.fig_hand, Type='axes');
+                self.verifyEqual(ax(1).XLim(1), dates(21));
+                close(self.fig_hand);
+                self.fig_hand = gobjects(1, 0);
+            end
+        end
+
+        function test_dates_without_opts(self)
+            dates = datetime(2026, 1, 1) + seconds(0:99);
+            self.fig_hand = matspace.plotting.plot_time_history('Dates', dates, rand(5, 100), FigVisible=self.fig_visible);
+            self.verifyLength(self.fig_hand, 1);
         end
     end
 end

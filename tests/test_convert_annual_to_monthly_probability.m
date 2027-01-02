@@ -31,6 +31,7 @@ classdef test_convert_annual_to_monthly_probability < matlab.unittest.TestCase  
         function test_scalar(self)
             self.verifyEqual(matspace.stats.convert_annual_to_monthly_probability(self.y(5)), self.x(5), AbsTol=1e-12);
             self.verifyEqual(matspace.stats.convert_annual_to_monthly_probability(0), 0);
+            self.verifyEqual(matspace.stats.convert_annual_to_monthly_probability(1), 1);
         end
 
         function test_lt_zero(self)

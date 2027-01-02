@@ -37,6 +37,7 @@ function [] = plot_phases(ax, times, colors, labels)
 %         same color and name.
 %     4.  Updated by David C. Stauffer in January 2026 to use arguments with custom defaults.
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to draw a single label on the given axes instead of the current ones.
 
 arguments
     ax (1, 1) matlab.graphics.axis.Axes
@@ -51,7 +52,7 @@ transparency = 0.2; % 1 = opaque;
 % determine if using a single label
 if ischar(labels) || isscalar(labels)
     use_single_label = true;
-    patch_group = hggroup(DisplayName=labels);
+    patch_group = hggroup(ax, DisplayName=labels);
     set(get(get(patch_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
 else
     use_single_label = false;

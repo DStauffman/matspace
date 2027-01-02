@@ -10,6 +10,8 @@ classdef test_plot_phases < matlab.unittest.TestCase
     %     Only start times
     %     Default colors and no labels
     %     Only one phase
+    %     Only start times with dates
+    %     Not the current axes
 
     properties
         fig,
@@ -98,6 +100,30 @@ classdef test_plot_phases < matlab.unittest.TestCase
             box = findobj(self.ax, 'Type', 'Patch');
             self.verifyLength(box, 1);
             self.verifyEqual([min(box.XData), max(box.XData)], [10 30]);
+        end
+
+        function test_date_start_times(self)
+            plot(self.ax, self.dates, self.data, '.-', DisplayName='Waves');
+            limits = xlim(self.ax);
+            starts = self.dates([6 21 61 91]);
+            matspace.plotting.plot_phases(self.ax, starts, self.colors, self.labels);
+            boxes = flipud(findobj(self.ax, 'Type', 'Patch'));
+            self.assertLength(boxes, 4);
+            for i = 1:4
+                self.verifyEqual(min(boxes(i).XData), starts(i));
+            end
+            self.verifyEqual(max(boxes(1).XData), starts(2));
+            self.verifyEqual(max(boxes(4).XData), limits(2));
+            self.verifyEqual(xlim(self.ax), limits);
+        end
+
+        function test_not_current_axes(self)
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
+            self.fig(2) = figure(Visible='off');
+            other = axes(self.fig(2));
+            matspace.plotting.plot_phases(self.ax, self.times2, [1 0 0], 'Monitor');
+            self.verifyLength(findobj(self.ax, 'Type', 'Patch'), 3);
+            self.verifyEmpty(other.Children);
         end
     end
 end

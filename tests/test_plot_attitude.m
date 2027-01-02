@@ -13,6 +13,7 @@ classdef test_plot_attitude < matlab.unittest.TestCase %#ok<*PROP>
     %     A field that is only in one input, or in neither
     %     No data
     %     Truth
+    %     More than one field
 
     properties
         kf1
@@ -124,6 +125,14 @@ classdef test_plot_attitude < matlab.unittest.TestCase %#ok<*PROP>
 
         function test_truth(self)
             self.verifyError(@() self.call(Truth=self.kf1), 'matspace:plotting:NotImplemented');
+        end
+
+        function test_fields(self)
+            self.kf1.att2 = self.kf1.att;
+            fields = dictionary(["att", "att2"], ["Body Attitude", "Sensor Attitude"]);
+            [fig, err] = matspace.plotting.gnds.plot_attitude(self.kf1, [], Opts=self.opts, Fields=fields, LogLevel=0);
+            self.verifyEqual(string({fig.Name}), ["Body Attitude", "Sensor Attitude"]);
+            self.verifyEqual(fieldnames(err), {'att'; 'att2'});
         end
     end
 end

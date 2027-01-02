@@ -44,6 +44,7 @@ function [fig_hand, err] = plot_position(kf1, kf2, varargin)
 %
 % Change Log:
 %     1.  Translated into Matlab from the dstauffman Python library in December 2026.
+%     2.  Updated by David C. Stauffer in January 2027 to use the default units for each field.
 
 %% Imports
 import matspace.plotting.colors.get_nondeg_colorlists
@@ -129,17 +130,11 @@ end
 [name_two,     unmatched] = kwargs_pop(unmatched, 'NameTwo', '');
 [name_one, name_two] = this_opts.get_name_one_and_two(NameOne=name_one, NameTwo=name_two, Kf1=kf1, Kf2=kf2);
 
-% hard-coded defaults
+% determine if using the given units for everything, otherwise they depend on the field
 all_keys = keys(fields);
-if isKey(fields, "pos")
-    default_units = 'm';
-elseif isKey(fields, "vel")
-    default_units = 'm/s';
-else
-    default_units = '';
-end
+given_units = isfield(unmatched, 'Units');
 [elements,     unmatched] = kwargs_pop(unmatched, 'Elements', ["x", "y", "z"]);
-[units,        unmatched] = kwargs_pop(unmatched, 'Units', default_units);
+[units,        unmatched] = kwargs_pop(unmatched, 'Units', '');
 [second_units, unmatched] = kwargs_pop(unmatched, 'SecondUnits', 'kilo');
 [color_map,    unmatched] = kwargs_pop(unmatched, 'ColorMap', get_nondeg_colorlists(length(elements)));
 unmatched_args = namedargs2cell(unmatched);
@@ -153,6 +148,16 @@ err = struct();
 for k = 1:length(all_keys)
     field = all_keys{k};
     description = fields(field);
+    if ~given_units
+        switch field
+            case 'pos'
+                units = 'm';
+            case 'vel'
+                units = 'm/s';
+            otherwise
+                units = '';
+        end
+    end
     % print status
     if log_level >= 4
         fprintf(1, 'Plotting %s plots ...\n', description);

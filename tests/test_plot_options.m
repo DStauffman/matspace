@@ -132,7 +132,7 @@ classdef test_plot_options < matlab.unittest.TestCase %#ok<*PROP>
         end
 
         function test_no_data(self)
-            kf = struct(name='KF1', time=0:10, covar=ones(3, 11)); %#ok<NASGU>
+            kf = struct(name='KF1', time=0:10, covar=nan(3, 11)); %#ok<NASGU>
             [text, fig] = evalc('matspace.plotting.gnds.plot_covariance(kf, kf, Opts=self.opts);');
             self.verifyEmpty(fig);
             self.verifySubstring(text, 'No Covariance data was provided, so no plots were generated.');

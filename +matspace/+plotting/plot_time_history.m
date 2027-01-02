@@ -66,6 +66,7 @@ function [fig_hand] = plot_time_history(description, time, data, varargin)
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Rewritten by David C. Stauffer in January 2026 based on newer python version.
 %     5.  Updated in December 2026 to correctly use all the options that override the ones in Opts.
+%     6.  Updated by David C. Stauffer in January 2027 to convert the options to match the form of the time.
 
 %% Imports
 import matspace.plotting.get_start_date
@@ -113,6 +114,17 @@ end
 %% Processing
 % make local copy of opts that can be modified without changing the original
 this_opts = Opts(opts);
+% allow opts to convert as necessary
+if iscell(time)
+    is_date = any(cellfun(@isdatetime, time));
+else
+    is_date = isdatetime(time);
+end
+if is_date
+    this_opts = this_opts.convert_dates('datetime');
+elseif strcmp(opts.time_unit, 'datetime')
+    this_opts = this_opts.convert_dates('sec');
+end
 % opts overrides
 [this_opts.case_name, unmatched] = kwargs_pop(unmatched, 'CaseName', this_opts.case_name);
 [this_opts.save_plot, unmatched] = kwargs_pop(unmatched, 'SavePlot', this_opts.save_plot);

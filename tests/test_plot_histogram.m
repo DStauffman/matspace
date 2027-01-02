@@ -9,6 +9,10 @@ classdef test_plot_histogram < matlab.unittest.TestCase
     %     Infinite bins
     %     Existing figure
     %     Unbinned data (nominal, exact counts, normalized spacing, datetimes, nothing in the bins)
+    %     Counts on both axes
+    %     Fractional counts
+    %     Limits
+    %     Bad options (error)
 
     properties
         fig_hand,
@@ -353,6 +357,76 @@ classdef test_plot_histogram < matlab.unittest.TestCase
             self.verifyError(@() matspace.plotting.plot_histogram(self.description, [], self.bins, FigVisible=self.fig_visible), 'matspace:plotting:NoData');
             self.verifyError(@() matspace.plotting.plot_histogram(self.description, self.data, self.bins, Counts=self.counts, ...
                 FigVisible=self.fig_visible), 'matspace:plotting:DataAndCounts');
+        end
+
+        function test_counts(self)
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, self.data, self.bins, Units='m', ...
+                FigVisible=self.fig_visible);
+            ax = self.check_bars(self.bins, [1 4 2 1 0]);
+            self.verifyEqual(string(ax.XLabel.String), "Data [m]");
+            % second axis is in percent of the data
+            self.verifyEqual(ax.YAxis(2).Limits, [0 1.05*50], AbsTol=1e-12);
+        end
+
+        function test_cdf_scalars(self)
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, self.data, self.bins, ShowCdf=true, ...
+                CdfX=2, CdfY=0.5, FigVisible=self.fig_visible);
+            self.verifyEqual(self.get_info(), ["CDF", "2=62.5%", "50%=1.5"]);
+        end
+
+        function test_normalize_spacing(self)
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, self.data, [0.5 1 2 4], ...
+                NormalizeSpacing=true, FigVisible=self.fig_visible);
+            ax = self.check_bars(1:4, [1 4 3]);
+            self.verifyEqual(ax.XTick, 1:4);
+            self.verifyEqual(string(ax.XTickLabel'), ["0.5", "1", "2", "4"]);
+        end
+
+        function test_infinite_bins(self)
+            % infinite edges use the limits of the data
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, self.data, [-inf 1 2 inf], ...
+                FigVisible=self.fig_visible);
+            self.check_bars([0.5 1 2 3.3], [1 4 3]);
+        end
+
+        function test_fractional_counts(self)
+            % total is not a whole number
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, [], self.bins, Counts=[1.5 3 0 0.4 0.1], ...
+                ShowCdf=true, CdfRoundToBin=true, CdfY=1, FigVisible=self.fig_visible);
+            self.verifyEqual(self.get_info(), ["CDF", "100%=7"]);
+            cdf = findall(self.fig_hand, Type='stair');
+            self.verifyEqual(cdf.YData / cdf.Parent.YLim(2), [0 0.3 0.9 0.9 0.98 1 1], AbsTol=1e-12);
+        end
+
+        function test_exact_all_binned(self)
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, [3 1 1], [1 3], UseExactCounts=true, ...
+                FigVisible=self.fig_visible);
+            ax = self.check_bars(1:3, [2 1]);
+            self.verifyEqual(ax.XTick, [1.5 2.5]);
+            self.verifyEqual(string(ax.XTickLabel'), ["1", "3"]);
+        end
+
+        function test_xlim(self)
+            self.fig_hand = matspace.plotting.plot_histogram(self.description, self.data, self.bins, XLim=[1 4], ...
+                FigVisible=self.fig_visible);
+            self.verifyEqual(findall(self.fig_hand, Type='axes').XLim, [1 4]);
+        end
+
+        function test_fig_ax(self)
+            self.fig_hand = figure(Visible='off');
+            subplot(1, 2, 1, Parent=self.fig_hand);
+            ax = subplot(1, 2, 2, Parent=self.fig_hand);
+            sgtitle(self.fig_hand, 'Overall');
+            fig = matspace.plotting.plot_histogram(self.description, self.data, self.bins, FigAx={{self.fig_hand, ax}}, ...
+                SkipSetupPlots=true);
+            self.verifyEqual(fig, self.fig_hand);
+            self.verifyEqual(ax.Title.String, self.description);
+            self.verifyEqual(fig.Name, 'Overall');
+        end
+
+        function test_bad_kwargs(self)
+            self.verifyError(@() matspace.plotting.plot_histogram(self.description, self.data, self.bins, BadOption=true), ...
+                'MATLAB:InputParser:UnmatchedParameter');
         end
     end
 end

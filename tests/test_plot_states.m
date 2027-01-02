@@ -6,6 +6,7 @@ classdef test_plot_states < matlab.unittest.TestCase
     %     Comparison with mismatched states
     %     Error output
     %     Groups with states that do not exist
+    %     Names with a skipped state
 
     properties
         fig_hand,
@@ -68,6 +69,16 @@ classdef test_plot_states < matlab.unittest.TestCase
             groups = {[1, 2, 3], [5, 9, 13, 17, 21, 25, 29, 33]};
             self.fig_hand = matspace.plotting.gnds.plot_states(self.gnd1, self.gnd2, Groups=groups, Opts=self.opts);
             self.verifyNotEmpty(self.fig_hand);
+        end
+
+        function test_skipped_state(self)
+            self.gnd2.chan = "Name " + self.gnd2.active;
+            self.gnd2.state = (1:8)' .* ones(1, 61);
+            self.fig_hand = matspace.plotting.gnds.plot_states(self.gnd2, [], Opts=self.opts);
+            self.verifyLength(self.fig_hand, 8);
+            self.verifyEqual(self.fig_hand(end).Name, 'State Estimates for State Name 9');
+            lines = flipud(findall(self.fig_hand(end), Type='line'));
+            self.verifyEqual(lines(1).YData, self.gnd2.state(8, :));
         end
     end
 end

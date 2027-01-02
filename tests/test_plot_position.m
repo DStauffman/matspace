@@ -10,6 +10,9 @@ classdef test_plot_position < matlab.unittest.TestCase
     %     Missing field
     %     No data
     %     Truth (not implemented)
+    %     Labels and data
+    %     Default units for each field
+    %     Given units
 
     properties
         fig_hand,
@@ -41,6 +44,29 @@ classdef test_plot_position < matlab.unittest.TestCase
             % Gets all the legend entries from the figures
             legends = findobj(self.fig_hand, 'Type', 'Legend');
             text = string([legends.String]);
+        end
+    end
+
+    methods
+        function labels = get_ylabels(self)
+            % gets the Y labels from every axes, with one cell per figure
+            labels = cell(1, length(self.fig_hand));
+            for i = 1:length(labels)
+                ax = flipud(findall(self.fig_hand(i), Type='axes'));
+                labels{i} = strings(1, 0);
+                for j = 1:length(ax)
+                    for k = 1:length(ax(j).YAxis)
+                        labels{i}(end + 1) = string(ax(j).YAxis(k).Label.String);
+                    end
+                end
+                labels{i} = labels{i}(labels{i} ~= "");
+            end
+        end
+
+        function data = get_first_line(self, ix)
+            % gets the Y data for the first line in the given figure
+            lines = flipud(findall(self.fig_hand(ix), Type='line'));
+            data = lines(1).YData;
         end
     end
 
@@ -120,6 +146,30 @@ classdef test_plot_position < matlab.unittest.TestCase
         function test_truth(self)
             self.verifyError(@() matspace.plotting.gnds.plot_position(self.gnd1, self.gnd2, Truth=self.gnd1), ...
                 'matspace:plotting:NotImplemented');
+        end
+
+        function test_labels_and_data(self)
+            self.fig_hand = matspace.plotting.gnds.plot_position(self.gnd1, [], Opts=self.opts);
+            self.verifyEqual(self.get_ylabels(), {["Position [m]", "Position [km]"]});
+            self.verifyEqual(self.get_first_line(1), self.gnd1.pos(1, :));
+        end
+
+        function test_units_by_field(self)
+            self.gnd1.vel = ones(3, 11);
+            exp = dictionary("pos", {["Position [m]", "Position [km]"]}, "vel", {["Velocity [m/s]", "Velocity [km/s]"]});
+            for fields = {["pos", "vel"], ["vel", "pos"]}
+                names = replace(fields{1}, ["pos", "vel"], ["Position", "Velocity"]);
+                self.fig_hand = matspace.plotting.gnds.plot_position(self.gnd1, [], Opts=self.opts, ...
+                    Fields=dictionary(fields{1}, names));
+                self.verifyEqual(self.get_ylabels(), {exp{fields{1}(1)}, exp{fields{1}(2)}});
+                close(self.fig_hand);
+                self.fig_hand = gobjects(1, 0);
+            end
+        end
+
+        function test_given_units(self)
+            self.fig_hand = matspace.plotting.gnds.plot_position(self.gnd1, [], Opts=self.opts, Units='ft', SecondUnits=nan);
+            self.verifyEqual(self.get_ylabels(), {"Position [ft]"});
         end
     end
 end
