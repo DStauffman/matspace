@@ -31,6 +31,7 @@ function [folders] = pathremove(location, exclude)
 %     4.  Incorporated by David C. Stauffer into matspace library in November 2016.
 %     5.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     6.  Updated by David C. Stauffer in December 2026 to also remove the root folder when not given a location.
+%     7.  Updated by David C. Stauffer in January 2027 to ignore empty inputs.
 
 %% Arguments
 arguments
@@ -42,18 +43,15 @@ end
 exclusions = ["\.git", "\.svn", "\mex\make", "\MEX\make", "/.git", "/.svn", "/mex/make", "/MEX/make"];
 
 %% use specified path, or path of function itself
-switch nargin
-    case 0
-        path_name = mfilename('fullpath');
-        ix        = strfind(path_name,filesep);
-        location  = path_name(1:ix(end-2)-1);
-    case 1
-        % nop
-    case 2
-        exclusions = [exclusions, string(cellstr(exclude))];
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+% default to the location of the library
+if strlength(location) == 0
+    path_name = mfilename('fullpath');
+    ix        = strfind(path_name, filesep);
+    location  = path_name(1:ix(end-2)-1);
 end
+% add any specified exclusions, ignoring empty text as it would match every folder
+extra = string(cellstr(exclude));
+exclusions = [exclusions, extra(strlength(extra) > 0)];
 
 %% find the established paths
 established = string(path).split(pathsep);

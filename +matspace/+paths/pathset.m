@@ -33,6 +33,7 @@ function [folders] = pathset(location, exclude)
 %         function much more compact and easier to understand.
 %     7.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     8.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     9.  Updated by David C. Stauffer in January 2027 to ignore empty inputs.
 
 %% Arguments
 arguments
@@ -44,16 +45,15 @@ end
 exclusions = ["\.git", "\.svn", "\mex\make", "\MEX\make", "/.git", "/.svn", "/mex/make", "/MEX/make"];
 
 %% use specified path, or path of function itself
-switch nargin
-    case 0
-        path_name = mfilename('fullpath');
-        ix        = strfind(path_name,filesep);
-        location  = path_name(1:ix(end-1)-1);
-    case 1
-        % nop
-    case 2
-        exclusions = [exclusions, string(cellstr(exclude))];
+% default to the location of the library
+if strlength(location) == 0
+    path_name = mfilename('fullpath');
+    ix        = strfind(path_name, filesep);
+    location  = path_name(1:ix(end-1)-1);
 end
+% add any specified exclusions, ignoring empty text as it would match every folder
+extra = string(cellstr(exclude));
+exclusions = [exclusions, extra(strlength(extra) > 0)];
 
 %% Generate folder paths to add
 % Check for package locations

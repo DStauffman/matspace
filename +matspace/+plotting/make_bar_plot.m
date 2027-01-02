@@ -83,6 +83,7 @@ function [fig_hand] = make_bar_plot(description, time, data, varargin)
 import matspace.plotting.colors.ColorMap
 import matspace.plotting.ignore_plot_data
 import matspace.plotting.plot_second_units_wrapper
+import matspace.plotting.plot_vert_lines
 import matspace.plotting.private.build_indices
 import matspace.plotting.private.calc_rms
 import matspace.plotting.private.create_figure
@@ -100,7 +101,6 @@ import matspace.plotting.private.get_units
 import matspace.plotting.private.get_ylabels
 import matspace.plotting.private.label_x
 import matspace.plotting.private.make_time_and_data_lists
-import matspace.plotting.plot_vert_lines
 import matspace.plotting.show_zero_ylim
 import matspace.utils.ifelse
 
@@ -234,9 +234,9 @@ for i = num_channels:-1:1
     if show_rms
         value = num2str(leg_conv * data_func{i}, leg_format);
         if ~isempty(leg_units)
-            this_label = [this_label, ' (',func_name,': ',value,' ',leg_units,')'];  %#ok<AGROW>
+            this_label = [this_label,' (',func_name,': ',value,' ',leg_units,')'];  %#ok<AGROW>
         else
-            this_label = [this_label, ' (',func_name,': ',value,')'];  %#ok<AGROW>
+            this_label = [this_label,' (',func_name,': ',value,')'];  %#ok<AGROW>
         end
     end
     if ~ignore_plot_data(datum{i}, ignore_empties)
@@ -283,5 +283,5 @@ end
 
 % add legend at the very end once everything has been done
 if ~strcmpi(legend_loc, 'none')
-    legend(ax, 'show', 'Location', legend_loc);
+    legend(ax, 'show', Location=legend_loc);
 end

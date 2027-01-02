@@ -1,4 +1,4 @@
-function out = dms2d(in)
+function [out] = dms2d(in)
 
 % DMS2D  converts an angle from degrees, minutes and seconds to degrees.
 %
@@ -32,7 +32,7 @@ end
 
 % find the sign, including for negative zero
 s = ones(1, size(in, 2));
-s(in(1,:) < 0 | 1./in(1,:) == -inf) = -1;
+s(in(1, :) < 0 | 1./in(1, :) == -inf) = -1;
 
 % find fractional degrees by adding parts together
-out = in(1,:) + s.*in(2,:)/60 + s.*in(3,:)/3600;
+out = in(1, :) + s.*in(2, :)/60 + s.*in(3, :)/3600;

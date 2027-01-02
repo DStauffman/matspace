@@ -1,4 +1,4 @@
-function rad = d2r(deg)
+function [rad] = d2r(deg)
 
 % D2R  converts degrees to radians.
 %

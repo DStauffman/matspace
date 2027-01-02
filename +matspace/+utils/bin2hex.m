@@ -13,13 +13,13 @@ function [hexstr] = bin2hex(binstr, capitalization, kwargs)
 % Prototype:
 %     hex = matspace.utils.bin2hex('1010');
 %     assert(strcmp(hex, 'A'));
-%     hex = matspace.utils.bin2hex('0000 0001 0010 0011 0100 0101 0110 0111', 'group', 4);
+%     hex = matspace.utils.bin2hex('0000 0001 0010 0011 0100 0101 0110 0111', Group=4);
 %     assert(strcmp(hex, '0123 4567'));
 %     hex = matspace.utils.bin2hex('1000 1001 1010 1011 1100 1101 1110 1111', 'lower');
 %     assert(strcmp(hex, '89abcdef'));
 %     hex = matspace.utils.bin2hex({'00000000', '10100000', '11111111'});
 %     assert(all(cellfun(@strcmp, hex, {'00', 'A0', 'FF'})));
-%     hex = matspace.utils.bin2hex("11111111 11111111 00000000 00000000", "group", 2);
+%     hex = matspace.utils.bin2hex("11111111 11111111 00000000 00000000", Group=2);
 %     assert(strcmp(hex, "FF FF 00 00"));
 %     hex = matspace.utils.bin2hex(["00000000", "10100000", "11111111"]);
 %     assert(all(strcmp(hex, ["00", "A0", "FF"])));
@@ -168,14 +168,14 @@ if spaces > 0
         new(temp+spaces-i) = old(temp);
     end
     % deal with the final block that might be shorter than the rest
-    temp = 1:(mod(orig_len-1,pad)+1);
+    temp = 1:(mod(orig_len-1, pad)+1);
     new(temp) = old(temp);
 else
     new = old;
 end
 
 %% Subfunctions - mustBeTwoMult(x)
-function mustBeTwoMult(x)
+function [] = mustBeTwoMult(x)
 % validates the grouping options
 if ~any(x == [0 2 4 8 16 32])
     eidType = 'matspace:utils:BadGrouping';
@@ -184,7 +184,7 @@ if ~any(x == [0 2 4 8 16 32])
 end
 
 %% Subfunctions - mustBeBinaryStr
-function mustBeBinaryStr(x)
+function [] = mustBeBinaryStr(x)
 % validates the allowed binary string characters, either 0, 1 or space
 
 % hard-coded values

@@ -48,34 +48,34 @@ classdef test_plot_phases < matlab.unittest.TestCase
     methods (Test)
         function test_multi_phases(self)
             % multi phases
-            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
             matspace.plotting.plot_phases(self.ax, self.times, self.colors, self.labels);
         end
 
         function test_single_phase(self)
             % single phase, repeated
-            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
             matspace.plotting.plot_phases(self.ax, self.times2, self.colorlists.default(1, :), 'Monitor');
             legend(self.ax, 'show');
         end
 
         function test_caveat(self)
             % multi-phases datetime
-            plot(self.ax, self.dates, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.dates, self.data, '.-', DisplayName='Waves');
             time_as_dates = self.dates(1) + seconds(self.times);
             matspace.plotting.plot_phases(self.ax, time_as_dates, self.colors, self.labels);
         end
 
         function test_strings_and_extra_colors(self)
             % single phase datetime
-            plot(self.ax, self.dates, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.dates, self.data, '.-', DisplayName='Waves');
             time_as_dates = self.dates(1) + seconds(self.times2);
             matspace.plotting.plot_phases(self.ax, time_as_dates, self.colorlists.default(1, :), 'Monitor');
             legend(self.ax, 'show');
         end
 
         function test_only_start_times(self)
-            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
             matspace.plotting.plot_phases(self.ax, self.times(1, :), self.colors, self.labels);
             boxes = findobj(self.ax, 'Type', 'Patch');
             % each phase should end when the next one starts
@@ -86,14 +86,14 @@ classdef test_plot_phases < matlab.unittest.TestCase
         end
 
         function test_defaults(self)
-            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
             matspace.plotting.plot_phases(self.ax, self.times);
             self.verifyLength(findobj(self.ax, 'Type', 'Patch'), 4);
             self.verifyEmpty(findobj(self.ax, 'Type', 'Text'));
         end
 
         function test_one_phase(self)
-            plot(self.ax, self.time, self.data, '.-', 'DisplayName', 'Waves');
+            plot(self.ax, self.time, self.data, '.-', DisplayName='Waves');
             matspace.plotting.plot_phases(self.ax, [10; 30], [1 0 0], 'Phase');
             box = findobj(self.ax, 'Type', 'Patch');
             self.verifyLength(box, 1);

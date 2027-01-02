@@ -40,7 +40,7 @@ function [] = setup_dir(directory, rec, wipe)
 %     6.  Modified by David C. Stauffer in January 2021 to use function arguments.
 
 arguments
-    directory (1,:) char
+    directory (1, :) char
     rec logical = true
     wipe logical = true
 end

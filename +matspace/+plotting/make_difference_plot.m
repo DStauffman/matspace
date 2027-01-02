@@ -110,6 +110,7 @@ function [fig_hand, err] = make_difference_plot(description, time_one, data_one,
 import matspace.plotting.colors.ColorMap
 import matspace.plotting.ignore_plot_data
 import matspace.plotting.plot_second_units_wrapper
+import matspace.plotting.plot_vert_lines
 import matspace.plotting.private.build_diff_indices
 import matspace.plotting.private.build_indices
 import matspace.plotting.private.calc_rms
@@ -134,7 +135,6 @@ import matspace.plotting.private.label_x
 import matspace.plotting.private.make_time_and_data_lists
 import matspace.plotting.private.plot_linear
 import matspace.plotting.private.plot_zoh
-import matspace.plotting.plot_vert_lines
 import matspace.plotting.show_zero_ylim
 import matspace.plotting.zoom_ylim
 import matspace.quaternions.quat_angle_diff

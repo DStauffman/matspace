@@ -49,7 +49,7 @@ elseif isdatetime(date)
             % the label always says that it is Zulu time
             date.TimeZone = 'UTC';
         end
-        start_date_str = ['  t(0) = ',char(date, 'dd-MMM-yyyy HH:mm:ss'), ' Z'];
+        start_date_str = ['  t(0) = ',char(date, 'dd-MMM-yyyy HH:mm:ss'),' Z'];
     end
 else
     start_date = datestr(date, 0);  %#ok<DATST>

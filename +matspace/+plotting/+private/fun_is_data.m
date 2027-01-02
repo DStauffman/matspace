@@ -15,5 +15,4 @@ function [out] = fun_is_data(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isnumeric(x) || iscell(x) || iscategorical(x);
-end
+out = isnumeric(x) || iscell(x) || iscategorical(x);

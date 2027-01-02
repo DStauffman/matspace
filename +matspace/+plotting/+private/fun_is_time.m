@@ -15,12 +15,12 @@ function [out] = fun_is_time(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = sub_is_time(x) || (iscell(x) && all(cellfun(@sub_is_time, x)));
-end
+out = sub_is_time(x) || (iscell(x) && all(cellfun(@sub_is_time, x)));
 
 
 %% Subfunctions - sub_is_time
 function [out] = sub_is_time(x)
-    % Check whether the input is a valid time entry.
-    out = (isnumeric(x) || isdatetime(x)) && (isempty(x) || isvector(x));
-end
+
+% SUB_IS_TIME  checks whether the input is a valid time entry.
+
+out = (isnumeric(x) || isdatetime(x)) && (isempty(x) || isvector(x));

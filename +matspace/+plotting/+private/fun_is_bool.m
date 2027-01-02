@@ -15,5 +15,4 @@ function [out] = fun_is_bool(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isscalar(x) && islogical(x);
-end
+out = isscalar(x) && islogical(x);

@@ -1,4 +1,4 @@
-function map = magma(m)
+function [map] = magma(m)
 
 % MAGMA  Perceptually Uniform Black-Pink-Orange-Yellow color map.
 %
@@ -31,11 +31,11 @@ function map = magma(m)
 %     1.  Written by David C. Stauffer in January 2026.
 
 if nargin < 1
-    f = get(groot,'CurrentFigure');
+    f = get(groot, 'CurrentFigure');
     if isempty(f)
-        m = size(get(groot,'DefaultFigureColormap'),1);
+        m = size(get(groot, 'DefaultFigureColormap'), 1);
     else
-        m = size(f.Colormap,1);
+        m = size(f.Colormap, 1);
     end
 end
 
@@ -106,6 +106,6 @@ magmi = [...
     0.988367 0.962878 0.719649
     0.987053 0.991438 0.749504];
 
-P = size(magmi,1);
+P = size(magmi, 1);
 
-map = interp1(1:P, magmi, linspace(1,P,m), 'linear');
+map = interp1(1:P, magmi, linspace(1, P, m), 'linear');

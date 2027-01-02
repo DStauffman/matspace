@@ -15,5 +15,4 @@ function [out] = fun_is_fig_ax(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isempty(x) || (iscell(x) && (all(cellfun(@length, x) == 2) || all(cellfun(@isempty, x))));
-end
+out = isempty(x) || (iscell(x) && (all(cellfun(@length, x) == 2) || all(cellfun(@isempty, x))));

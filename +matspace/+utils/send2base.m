@@ -81,7 +81,7 @@ end
 vars_to_pass = varargin(keep);
 
 % get all the variables in the caller workspace
-variables = evalin('caller','who');
+variables = evalin('caller', 'who');
 
 % determine which names have wildcards
 has_wildcard = cellfun(@(x) ismember('*', x), vars_to_pass);

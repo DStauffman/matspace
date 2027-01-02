@@ -57,7 +57,7 @@ classdef test_plot_rms_lines < matlab.unittest.TestCase
         end
 
         function test_bad_inputs(self)
-            self.verifyError(@() matspace.plotting.plot_rms_lines(self.ax, [2 5]), 'matspace:UnexpectedNargin');
+            self.verifyError(@() matspace.plotting.plot_rms_lines(self.ax, [2 5]), 'MATLAB:minrhs');
         end
     end
 end

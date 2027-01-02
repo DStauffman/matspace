@@ -15,8 +15,8 @@ function [new_name] = resolve_name(old_name, kwargs)
 %     old_name = '(U//FOUO) Test file [\deg].txt';
 %     strip_classification = true;
 %     new_name = matspace.plotting.resolve_name(old_name, StripClassification=strip_classification);
-%     assert(xor(~ispc,strcmp(new_name, 'Test file [_deg].txt')));
-%     assert(xor( ispc,strcmp(new_name, 'Test file [\deg].txt'))); % '\' is allowed on Unix
+%     assert(xor(~ispc, strcmp(new_name, 'Test file [_deg].txt')));
+%     assert(xor( ispc, strcmp(new_name, 'Test file [\deg].txt'))); % '\' is allowed on Unix
 %
 % See Also:
 %     matspace.plotting.storefig
@@ -30,9 +30,9 @@ function [new_name] = resolve_name(old_name, kwargs)
 %% Arguments
 arguments
     old_name {mustBeText}
-    kwargs.StripClassification (1,1) logical = true
+    kwargs.StripClassification (1, 1) logical = true
     kwargs.RepToken {mustBeTextScalar} = '_';
-    kwargs.ForceWin (1,1) logical
+    kwargs.ForceWin (1, 1) logical
 end
 strip_classification = kwargs.StripClassification;
 rep_token = kwargs.RepToken;
@@ -63,9 +63,9 @@ end
 
 % check for illegal characters and replace with underscores
 if use_windows
-    bad_chars = {'<','>',':','"','/','\','|','?','*',newline};
+    bad_chars = {'<', '>', ':', '"', '/', '\', '|', '?', '*', newline};
 else
-    bad_chars = {'/',newline};
+    bad_chars = {'/', newline};
 end
 bad_names = false(size(new_name));
 for i = 1:length(bad_chars)

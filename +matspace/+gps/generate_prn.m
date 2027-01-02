@@ -42,7 +42,7 @@ g1 = ones(1, 10);
 g2 = ones(1, 10);
 
 % initialize output
-prn = zeros(1,len);
+prn = zeros(1, len);
 
 % loop through bits
 for i = 1:len
@@ -62,6 +62,6 @@ end
 
 
 %% Subfunctions
-function out = bplus(in)
+function [out] = bplus(in)
 % bplus does modulo 2 addition (exclusive or) on vector input
 out = mod(sum(in), 2);

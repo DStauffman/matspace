@@ -54,7 +54,7 @@ classdef test_hex2bin < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_pad4(self)
-            bin = matspace.utils.hex2bin(self.hex, 'group', 4);
+            bin = matspace.utils.hex2bin(self.hex, Group=4);
             self.verifyEqual(bin, self.bin);
         end
 
@@ -104,7 +104,7 @@ classdef test_hex2bin < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_empty_hex2(self)
-            bin = matspace.utils.hex2bin(strings(0), 'group', 4);
+            bin = matspace.utils.hex2bin(strings(0), Group=4);
             self.verifyEqual(bin, '');
         end
 

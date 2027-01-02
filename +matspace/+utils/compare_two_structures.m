@@ -1,4 +1,4 @@
-function is_same = compare_two_structures(S1,S2,suppress_output,names)
+function [is_same] = compare_two_structures(S1, S2, suppress_output, names)
 
 % COMPARE_TWO_STRUCTURES  return true if they are same or false otherwise.
 %
@@ -29,7 +29,7 @@ function is_same = compare_two_structures(S1,S2,suppress_output,names)
 %     A1.f2 = 7;
 %     A2.f1 = 5;
 %     A2.f2 = 7;
-%     same  = matspace.utils.compare_two_structures(A1,A2);
+%     same  = matspace.utils.compare_two_structures(A1, A2);
 %     % yields:
 %     % same = true;
 %     % 'A1' and 'A2' are the same.
@@ -38,7 +38,7 @@ function is_same = compare_two_structures(S1,S2,suppress_output,names)
 %     A1.f2 = 7;
 %     A2.f1 = 6;
 %     A2.f2 = 7;
-%     same  = matspace.utils.compare_two_structures(A1,A2);
+%     same  = matspace.utils.compare_two_structures(A1, A2);
 %     % yields:
 %     % same = false;
 %     % 'A1' and 'A2' are not the same.
@@ -46,10 +46,10 @@ function is_same = compare_two_structures(S1,S2,suppress_output,names)
 %     % RMS difference = 1
 %
 %     A1.f1 = 5;
-%     A1.f2 = [6,7];
+%     A1.f2 = [6, 7];
 %     A2.f1 = 6;
 %     A2.f2 = 7;
-%     matspace.utils.compare_two_structures(A1,A2)
+%     matspace.utils.compare_two_structures(A1, A2)
 %     % yields:
 %     % same = false;
 %     % 'A1' and 'A2' are not the same.
@@ -69,27 +69,28 @@ function is_same = compare_two_structures(S1,S2,suppress_output,names)
 %     3.  Added to matspace library by David C. Stauffer in February 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in December 2026 to correct the RMS for fields with more than one element.
+%     6.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+arguments
+    S1
+    S2
+    suppress_output (1, 1) logical = false
+    names {mustBeText} = strings(0)
+end
 
 % Imports
 import matspace.utils.compare_two_structures % calls itself recursively
 
-% check for optional input and get names of incoming structures
-switch nargin
-    case 2
-        suppress_output = false;
-        struct_name1 = inputname(1);
-        struct_name2 = inputname(2);
-    case 3
-        struct_name1 = inputname(1);
-        struct_name2 = inputname(2);
-    case 4
-        struct_name1 = names{1};
-        struct_name2 = names{2};
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+% get names of incoming structures if not given
+if isempty(names)
+    struct_name1 = inputname(1);
+    struct_name2 = inputname(2);
+else
+    struct_name1 = names{1};
+    struct_name2 = names{2};
 end
 
-if isequaln(S1,S2)
+if isequaln(S1, S2)
     % If the two inputs are identical, just set output flag and exit.
     % This can get set true even if the inputs are not structures.
     is_same = true;
@@ -106,7 +107,7 @@ else
             names_1 = sort(fieldnames(S1));
             names_2 = sort(fieldnames(S2));
             % find indices of identical subfields
-            have_same_fields = isequaln(names_1,names_2);
+            have_same_fields = isequaln(names_1, names_2);
             if have_same_fields
                 % if all fields are the same, then save the entire list
                 common_field_names = names_1;
@@ -114,19 +115,19 @@ else
                 % Structures do not have the same fields, so report the difference in field names
                 disp(['''',struct_name1,''' and ''',struct_name2,''' do not have the same fields.']);
                 % extra fields in structure 1
-                names_1_minus_names_2 = setdiff(names_1,names_2);
+                names_1_minus_names_2 = setdiff(names_1, names_2);
                 if ~isempty(names_1_minus_names_2)
                     disp(['Fields in ''',struct_name1,''' that are not in ''',struct_name2,''' are:']);
                     disp(names_1_minus_names_2);
                 end
                 % extra fields in structure 2
-                names_2_minus_names_1 = setdiff(names_2,names_1);
+                names_2_minus_names_1 = setdiff(names_2, names_1);
                 if ~isempty(names_2_minus_names_1)
                     disp(['Fields in ''',struct_name2,''' that are not in ''',struct_name1,''' are:']);
                     disp(names_2_minus_names_1);
                 end
                 % save common fields to both structures
-                common_field_names = intersect(names_1,names_2);
+                common_field_names = intersect(names_1, names_2);
             end
             % Case for having same field names but the two structs are still
             % not equal. Diagnose the differences field-by-field
@@ -135,7 +136,7 @@ else
                 field_1 = S1.(this_field);
                 field_2 = S2.(this_field);
                 % Check for equality of this field and if not, then display them
-                this_field_is_the_same = isequaln(field_1,field_2);
+                this_field_is_the_same = isequaln(field_1, field_2);
                 if ~this_field_is_the_same
                     % Case for the two fields having same name but are not the same
                     disp(['Field ''',this_field,''' differs.']);
@@ -147,7 +148,7 @@ else
                             % display RMS difference
                             disp(['RMS difference = ',num2str(RMS_difference)]);
                         elseif isstruct(field_1) && isstruct(field_2)
-                            compare_two_structures(field_1,field_2,suppress_output,{[struct_name1,'.',this_field],[struct_name2,'.',this_field]});
+                            compare_two_structures(field_1, field_2, suppress_output, {[struct_name1,'.',this_field], [struct_name2,'.',this_field]});
                         else
                             disp('But cannot compute RMS because a field is not a float');
                         end

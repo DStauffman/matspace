@@ -34,7 +34,7 @@ function [] = plot_classification(fig_hand, classification, kwargs)
 %     matspace.plotting.plot_classification(f2, "S", Caveat="//MADE UP CAVEAT", Test=true, Location="axis");
 %     f3 = figure;
 %     plot(0, 0);
-%     matspace.plotting.plot_classification(f3, 'C', 'Test', true, 'Location', 'figure', 'Color', 'm');
+%     matspace.plotting.plot_classification(f3, 'C', 'Test', true, Location='figure', Color='m');
 %
 %     % clean up
 %     close([f1 f2 f3]);
@@ -123,7 +123,7 @@ for i = 1:length(fig_hand)
         case 'S'
             color    = [1 0 0];
             text_str = 'SECRET';
-        case {'TS','T'}
+        case {'TS', 'T'}
             color    = [1 0.65 0];
             text_str = 'TOP SECRET';
         otherwise
@@ -214,7 +214,7 @@ if any(ix)
 end
 
 
-function mustBeColor(x)
+function [] = mustBeColor(x)
 % validates the grouping options
 if ischar(x)
     return

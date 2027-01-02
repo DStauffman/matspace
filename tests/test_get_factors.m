@@ -54,7 +54,7 @@ classdef test_get_factors < matlab.unittest.TestCase  %#ok<*PROP>
             deg2rad = matspace.const.DEG2RAD;
             names  = {'arcminute', 'arcsecond', 'milliarcsecond', 'microarcsecond', 'arcsecond^2'};
             mults  = [deg2rad/60, deg2rad/3600, deg2rad/3600/1e3, deg2rad/3600/1e6, deg2rad^2/3600^2];
-            labels = {'amin', 'asec', 'mas', [matspace.const.MICRO_SIGN, 'as'], 'asec^2'};
+            labels = {'amin', 'asec', 'mas', [matspace.const.MICRO_SIGN,'as'], 'asec^2'};
             for i = 1:length(names)
                 [mult, label] = matspace.plotting.get_factors(names{i});
                 self.verifyEqual(mult, mults(i), names{i}, RelTol=1e-14);

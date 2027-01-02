@@ -4,8 +4,8 @@ function [date] = convert_time_to_date(time, date_zero, units)
 %
 % Input:
 %     time .... : (1xN) time in the given units
-%     date_zero : (datetime or datevec) representing the date of time zero
-%     units ... : (str) specifying the units of the time vector, from {'sec', 'min', 'hr', 'day', 'month', 'year'} [char]
+%     date_zero : |opt| (datetime or datevec) representing the date of time zero, only needed for finite numeric times
+%     units ... : |opt| (str) specifying the units of the time vector, from {'sec', 'min', 'hr', 'day', 'month', 'year'}, default is 'sec' [char]
 %
 % Output:
 %     date .... : (1xN datetime) dates
@@ -21,6 +21,13 @@ function [date] = convert_time_to_date(time, date_zero, units)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
 %     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+arguments
+    time
+    date_zero = []
+    units {mustBeTextScalar} = 'sec'
+end
 
 % simple check for whether we are already in a datetime class
 if isdatetime(time)
@@ -44,16 +51,7 @@ if isscalar(time) && isinf(time)
     return
 end
 
-% optional inputs
-switch nargin
-    case 2
-        units = 'sec';
-    case 3
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
-end
-
+% check that there is a reference date
 if isempty(date_zero)
     error('matspace:plotting:MissingDateZero', 'There is no date_zero to use to convert to datetime objects.');
 end

@@ -85,7 +85,7 @@ classdef test_geod2ecf < matlab.unittest.TestCase  %#ok<*PROP>
         function test_bad(self)
             self.verifyError(@() self.func(self.lla, Units='furlong'), 'MATLAB:validators:mustBeMember');
             self.verifyError(@() self.func([0 0 0]), 'matspace:earth:BadSize');
-            self.verifyError(@() self.func(0, 0), 'matspace:UnexpectedNargin');
+            self.verifyError(@() self.func(0, 0), 'matspace:earth:UnexpectedNargin');
         end
     end
 end

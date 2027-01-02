@@ -33,11 +33,11 @@ classdef(Enumeration) MeasStatus < int32
     end
 
     methods
-        function out = is_accepted(self)
+        function [out] = is_accepted(self)
             import matspace.enum.MeasStatus
             out = self == MeasStatus.accepted;
         end
-        function out = is_rejected(self)
+        function [out] = is_rejected(self)
             import matspace.enum.MeasStatus
             out = self == MeasStatus.rejected;
         end

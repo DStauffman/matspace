@@ -35,7 +35,7 @@ for ix = 1:length(text)
     this_line = text{ix};
     if ~within
         % start of table
-        if strcmp(this_line,'\begin{table}[H]')
+        if strcmp(this_line, '\begin{table}[H]')
             this_start = ix;
             this_name = '';
             within = true;

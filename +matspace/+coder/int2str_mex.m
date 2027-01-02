@@ -37,5 +37,5 @@ end
 
 % potentially add the sign
 if is_neg
-    s = ['-', s];
+    s = ['-',s];
 end

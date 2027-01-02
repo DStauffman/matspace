@@ -54,23 +54,23 @@ classdef test_plot_population_pyramid < matlab.unittest.TestCase
         end
 
         function test_colors(self)
-            bars = self.call('Color1', 'g', 'Color2', "magenta");
+            bars = self.call(Color1='g', Color2="magenta");
             self.verifyEqual(bars(1).FaceColor, [0 1 0]);
             self.verifyEqual(bars(2).FaceColor, [1 0 1]);
-            bars = self.call('Color1', '#ff0000', 'Color2', [0.1 0.2 0.3]);
+            bars = self.call(Color1='#ff0000', Color2=[0.1 0.2 0.3]);
             self.verifyEqual(bars(1).FaceColor, [1 0 0]);
             self.verifyEqual(bars(2).FaceColor, [0.1 0.2 0.3]);
         end
 
         function test_bad_colors(self)
             for color = {'not_a_color', [1 2 3], [0.5 0.5], []}
-                self.verifyError(@() self.call('Color1', color{1}), 'MATLAB:InputParser:ArgumentFailedValidation');
-                self.verifyError(@() self.call('Color2', color{1}), 'MATLAB:InputParser:ArgumentFailedValidation');
+                self.verifyError(@() self.call(Color1=color{1}), 'MATLAB:InputParser:ArgumentFailedValidation');
+                self.verifyError(@() self.call(Color2=color{1}), 'MATLAB:InputParser:ArgumentFailedValidation');
             end
         end
 
         function test_names(self)
-            self.call('Title', 'New Title', 'Name1', 'Left', 'Name2', 'Right');
+            self.call(Title='New Title', Name1='Left', Name2='Right');
             self.verifyEqual(self.fig.Name, 'New Title');
             self.verifyLength(findobj(self.fig, 'DisplayName', 'Left'), 1);
             self.verifyLength(findobj(self.fig, 'DisplayName', 'Right'), 1);

@@ -23,7 +23,7 @@ classdef test_colormaps < matlab.unittest.TestCase
 
     methods (Test)
         function test_colors(self, name)
-            colors = feval(['matspace.plotting.colors.', name]);
+            colors = feval(['matspace.plotting.colors.',name]);
             self.verifyClass(colors, 'double');
             self.verifySize(colors, [size(colors, 1), 3]);
             self.verifyGreaterThanOrEqual(size(colors, 1), 8);
@@ -34,7 +34,7 @@ classdef test_colormaps < matlab.unittest.TestCase
         end
 
         function test_num_colors(self, name)
-            func = ['matspace.plotting.colors.', name];
+            func = ['matspace.plotting.colors.',name];
             if nargin(func) == 0
                 % fixed number of colors, which should all be different
                 colors = feval(func);
@@ -49,7 +49,7 @@ classdef test_colormaps < matlab.unittest.TestCase
         function test_figure(self, name)
             fig = figure(Visible='off');
             self.addTeardown(@() close(fig));
-            colors = feval(['matspace.plotting.colors.', name]);
+            colors = feval(['matspace.plotting.colors.',name]);
             colormap(fig, colors);
             self.verifyEqual(fig.Colormap, colors);
         end

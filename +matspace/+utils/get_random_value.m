@@ -35,7 +35,7 @@ function [value] = get_random_value(distribution, num, coeffs, minmax, kwargs)
 %     3.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
-    distribution (1,:) char
+    distribution (1, :) char
     num {mustBeNumeric, mustBeReal} = 1
     coeffs (1, :) {mustBeNumeric, mustBeReal, mustBeLessThanXElems(coeffs, 4), mustHaveXCoeffs(distribution, coeffs)} = []
     minmax (1, :) {mustBeNumeric, mustBeReal, mustBeLessThanXElems(minmax, 2)} = []
@@ -157,46 +157,56 @@ switch lower(distribution)
     otherwise
         error('matspace:utils:BadDistribution', 'Unexpected value for distribution: "%s"', distribution');
 end
+
+
+%% Subfunctions - apply_minmax
+function [value] = apply_minmax(value, minmax)
+
+% APPLY_MINMAX  limits the values to the given minimum and maximum.
+
+if ~isempty(minmax)
+    value(value < minmax(1)) = minmax(1);
+    value(value > minmax(2)) = minmax(2);
 end
 
 
-function value = apply_minmax(value, minmax)
-    if ~isempty(minmax)
-        value(value < minmax(1)) = minmax(1);
-        value(value > minmax(2)) = minmax(2);
-    end
+%% Subfunctions - mustBeLessThanXElems
+function [] = mustBeLessThanXElems(a, b)
+
+% MUSTBELESSTHANXELEMS  checks that there are no more than the given number of elements.
+
+if length(a) > b
+    eidType = 'matspace:utils:TooManyElements';
+    msgType = 'Input must be a less than %i elements, upper triangular matrix.';
+    throwAsCaller(MException(eidType, msgType, b));
 end
 
-function mustBeLessThanXElems(a, b)
-    if length(a) > b
-        eidType = 'matspace:utils:TooManyElements';
-        msgType = 'Input must be a less than %i elements, upper triangular matrix.';
-        throwAsCaller(MException(eidType, msgType, b));
-    end
-end
 
-function mustHaveXCoeffs(dist, coeffs)
-    switch lower(dist)
-        case 'none'
-            num_coeffs = 1;
-        case 'uniform'
-            num_coeffs = 2;
-        case 'normal'
-            num_coeffs = 2;
-        case 'beta'
-            num_coeffs = 2;
-        case 'gamma'
-            num_coeffs = 2;
-        case 'triangular'
-            num_coeffs = 3;
-        otherwise
-            eidType = 'matspace:utils:BadDistribution';
-            msgType = 'Unexpected Distribution of %s.';
-            throwAsCaller(MException(eidType, msgType, dist));
-    end
-    if ~isempty(coeffs) && length(coeffs) ~= num_coeffs
-        eidType = 'matspace:utils:WrongNumCoefficients';
-        msgType = 'Distribution %s must have %i coefficients.';
-        throwAsCaller(MException(eidType, msgType, dist, num_coeffs));
-    end
+%% Subfunctions - mustHaveXCoeffs
+function [] = mustHaveXCoeffs(dist, coeffs)
+
+% MUSTHAVEXCOEFFS  checks that the distribution has the right number of coefficients.
+
+switch lower(dist)
+    case 'none'
+        num_coeffs = 1;
+    case 'uniform'
+        num_coeffs = 2;
+    case 'normal'
+        num_coeffs = 2;
+    case 'beta'
+        num_coeffs = 2;
+    case 'gamma'
+        num_coeffs = 2;
+    case 'triangular'
+        num_coeffs = 3;
+    otherwise
+        eidType = 'matspace:utils:BadDistribution';
+        msgType = 'Unexpected Distribution of %s.';
+        throwAsCaller(MException(eidType, msgType, dist));
+end
+if ~isempty(coeffs) && length(coeffs) ~= num_coeffs
+    eidType = 'matspace:utils:WrongNumCoefficients';
+    msgType = 'Distribution %s must have %i coefficients.';
+    throwAsCaller(MException(eidType, msgType, dist, num_coeffs));
 end

@@ -61,7 +61,7 @@ else
 end
 % build the formatter
 if digits >= 0
-    formatter = ['%.', int2str(digits), letter];
+    formatter = ['%.',int2str(digits),letter];
 else
     formatter = '';
 end
@@ -86,7 +86,7 @@ end
 
 %% Subfunctions
 % Custom validator functions
-function mustBeNumOrChar(x)
+function [] = mustBeNumOrChar(x)
 if ~isnumeric(x) && ~ischar(x)
-    throwAsCaller(MException('matspace:latex:BadType','Input must be numeric or char.'))
+    throwAsCaller(MException('matspace:latex:BadType', 'Input must be numeric or char.'))
 end

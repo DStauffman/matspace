@@ -15,5 +15,4 @@ function [out] = fun_is_quat(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = (isnumeric(x) && (isempty(x) || ((isvector(x) && length(x) == 4))) || size(x, 1) == 4) || (iscell(x) && length(x) == 4);
-end
+out = (isnumeric(x) && (isempty(x) || ((isvector(x) && length(x) == 4))) || size(x, 1) == 4) || (iscell(x) && length(x) == 4);

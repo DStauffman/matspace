@@ -48,6 +48,7 @@ classdef Opts
     %     5.  Updated in December 2026 to use the names from the arguments and structures.
     %     6.  Updated in December 2026 to convert dates back to seconds and handle other base units.
     %     7.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+    %     8.  Updated by David C. Stauffer in January 2027 to use arguments.
 
     properties
         case_name,
@@ -79,25 +80,19 @@ classdef Opts
     end
 
     methods
-        function self = Opts(overrides)
+        function [self] = Opts(overrides)
+            arguments
+                overrides = struct()
+            end
             % imports
             import matspace.plotting.colors.ColorMap
-            % check optional inputs
-            switch nargin
-                case 0
-                    overrides = struct();
-                case 1
-                    % if already a class instance, then just pass it through unmodified
-                    if isa(overrides, 'matspace.plotting.Opts')
-                        self = overrides;
-                        return
-                    elseif isstruct(overrides) || isempty(overrides)
-                        % nop
-                    else
-                        error('matspace:plotting:BadType', 'Unexpected input type.');
-                    end
-                otherwise
-                    error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+            % if already a class instance, then just pass it through unmodified
+            if isa(overrides, 'matspace.plotting.Opts')
+                self = overrides;
+                return
+            end
+            if ~isstruct(overrides) && ~isempty(overrides)
+                error('matspace:plotting:BadType', 'Unexpected input type.');
             end
             % build new output class with defaults
             self.case_name = '';
@@ -311,8 +306,8 @@ end
 
 
 %% Custom validator functions
-function mustBeStructOrEmpty(x)
+function [] = mustBeStructOrEmpty(x)
     if ~isempty(x) && ~isstruct(x)
-        throwAsCaller(MException('matspace:plotting:BadKf','Input must be empty or a GND structure.'))
+        throwAsCaller(MException('matspace:plotting:BadKf', 'Input must be empty or a GND structure.'))
     end
 end

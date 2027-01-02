@@ -1,4 +1,4 @@
-function map = plasma(m)
+function [map] = plasma(m)
 
 % PLASMA  Perceptually Uniform Blue-Pink-Orange-Yellow color map.
 %
@@ -31,11 +31,11 @@ function map = plasma(m)
 %     1.  Written by David C. Stauffer in January 2026.
 
 if nargin < 1
-    f = get(groot,'CurrentFigure');
+    f = get(groot, 'CurrentFigure');
     if isempty(f)
-        m = size(get(groot,'DefaultFigureColormap'),1);
+        m = size(get(groot, 'DefaultFigureColormap'), 1);
     else
-        m = size(f.Colormap,1);
+        m = size(f.Colormap, 1);
     end
 end
 
@@ -106,6 +106,6 @@ plasmi = [...
     0.949151 0.948435 0.152178
     0.940015 0.975158 0.131326];
 
-P = size(plasmi,1);
+P = size(plasmi, 1);
 
-map = interp1(1:P, plasmi, linspace(1,P,m), 'linear');
+map = interp1(1:P, plasmi, linspace(1, P, m), 'linear');

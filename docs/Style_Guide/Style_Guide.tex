@@ -191,7 +191,7 @@ The last line of code must be the end of the file, with no line break after it. 
 \begin{itemize}
     \item Put one space on each side of \code{=}, comparisons and logical operators.
     \item Do not put spaces around the \code{=} of a name-value argument: \code{AbsTol=1e-12}.
-    \item Put a space after each comma, including when indexing: \code{x(:, i)}.
+    \item Put a space after each comma, including when indexing: \code{x(:, i)}.  The exception is joining text within square brackets, which is easier to read without them: \code{[name,'.',ext]}.  This does not apply to lists of strings: \code{["a", "b"]}.
     \item Do not put spaces just inside of parentheses, brackets or braces.
     \item Put spaces around math operators.  When mixing priorities, the spaces may be removed from the higher priority ones to show the grouping: \code{b1.*a4 + b2.*a3}.
     \item Extra spaces may be used to line up related assignments or the columns of a matrix, when it makes them easier to compare.
@@ -264,7 +264,7 @@ Some additional guidelines:
 \subsection{Imports}
 Call functions from other packages by their full name, or import them at the top of the function, after any \code{arguments} blocks.  When importing:
 \begin{itemize}
-    \item Use one \code{import} per line, in alphabetical order.
+    \item Use one \code{import} per line, in alphabetical order, ignoring case.
     \item Import each function by name, and never use a wildcard such as \code{import matspace.utils.*}.
     \item Remember that an import only applies to the function that it is in.  Subfunctions and class methods need their own.
 \end{itemize}
@@ -296,7 +296,7 @@ Validate the inputs with an \code{arguments} block, which also gives the sizes, 
     \item Label the block as \code{arguments (Input)} when there is also an \code{arguments (Output)} block.
 \end{itemize}
 
-Older functions, and many of the plotting ones, use \code{inputParser} or \code{switch nargin} instead.  Do not use these in new functions, but do follow them when editing a file that already does.
+Many of the plotting functions use \code{inputParser} instead.  Do not use it, or \code{switch nargin}, in new functions, but do follow it when editing a file that already does.
 
 \subsection{Calling With Options}
 Pass name-value arguments as \code{Name=value}, not as \code{'Name', value}.
@@ -455,10 +455,10 @@ Use character vectors (\code{'text'}) for single pieces of text, and string arra
 \end{itemize}
 
 \subsection{Errors and Warnings}
-Give every error and warning an identifier of the form \code{matspace:package:CamelCase}, such as \code{matspace:plotting:NoData}, so that tests can check for it, and callers can catch it or turn it off.  Functions in a subpackage use the name of the top one.  Only the identifiers used across packages, \code{matspace:UnexpectedNargin} and \code{matspace:BadQuat}, leave out the package.  The message should say what was wrong, including the bad value if that helps.
+Give every error and warning an identifier of the form \code{matspace:package:CamelCase}, such as \code{matspace:plotting:NoData}, so that tests can check for it, and callers can catch it or turn it off.  Functions in a subpackage use the name of the top one.  Only \code{matspace:BadQuat}, which is used across packages, leaves out the package.  The message should say what was wrong, including the bad value if that helps.
 
 \begin{Matlab}
-error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+error('matspace:plotting:BadLayout', 'Unexpected layout: "%s".', layout);
 \end{Matlab}
 
 Check inputs before doing anything with side effects, such as creating a figure or a file.  Use \code{assert} in library code only for things that should never happen.
@@ -581,7 +581,7 @@ end
 \toprule
 \textbf{Script} & \textbf{Checks} \\
 \midrule
-\code{run_all_checks.m} & Code analyzer messages in the library, and tabs, trailing whitespace and line breaks at the end of the file for all of the m-files. \\
+\code{run_all_checks.m} & Code analyzer messages and brackets around function outputs in the library.  Tabs, trailing whitespace, line breaks at the end of the file, spaces after commas and the order of imports for all of the m-files. \\
 \code{run_all_doctests.m} & Runs the Prototype of every function.  It needs the MATLAB desktop. \\
 \code{runtests} & Runs the unit tests.  These also run on GitHub for each push. \\
 \bottomrule

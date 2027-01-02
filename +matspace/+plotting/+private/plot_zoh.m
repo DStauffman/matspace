@@ -1,4 +1,4 @@
-function [line] = plot_zoh(ax, time, data ,symbol, varargin)
+function [line] = plot_zoh(ax, time, data, symbol, varargin)
 
 % PLOT_ZOH  plots a zero-order hold step plot, unless the data is all NaNs.
 %

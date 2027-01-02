@@ -29,13 +29,13 @@ function [fig_hand] = plot_correlation_matrix(data, labels, units, kwargs)
 %     fig_hand ......... : (scalar) figure handles [num]
 %
 % Prototype:
-%     data   = rand(10,10);
+%     data   = rand(10, 10);
 %     labels = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-%     data   = bsxfun(@rdivide,data,realsqrt(sum(data.^2,1)));
+%     data   = bsxfun(@rdivide, data, realsqrt(sum(data.^2, 1)));
 %     f1     = matspace.plotting.plot_correlation_matrix(data, labels);
 %
 %     data   = [0.1 -0.2 0.3; -0.6 -0.5 0];
-%     labels = {{'X1','X2','X3'},{'Y1','Y2'}};
+%     labels = {{'X1', 'X2', 'X3'}, {'Y1', 'Y2'}};
 %     f2     = matspace.plotting.plot_correlation_matrix(data, labels);
 %
 %     f3     = matspace.plotting.plot_correlation_matrix(data, MatrixName='Covariance Matrix');
@@ -130,7 +130,7 @@ precision = 1e-12;
 
 %% Process data
 % get sizes
-[n,m] = size(data);
+[n, m] = size(data);
 
 %% Check labels
 if isempty(labels) || (isstring(labels) && isscalar(labels) && strlength(labels) == 0)
@@ -194,36 +194,36 @@ border_color = ifelse(plot_borders, 'k', 'none');
 for i = 1:m
     for j = 1:n
         if ~plot_lower_only || i <= j
-            patch(i+box_size*[-1 -1 0 0], j+box_size*[-1 0 0 -1], scale * data(j,i), 'edgecolor', border_color);
+            patch(i+box_size*[-1 -1 0 0], j+box_size*[-1 0 0 -1], scale * data(j, i), EdgeColor=border_color);
         end
         if label_values
-            text(box_size*i - box_size/2, box_size*j - box_size/2, num2str(scale * data(j,i),'%.2g'), ...
-                'Units', 'data', 'HorizontalAlignment', 'center', 'FontSize', 12, 'interpreter', 'none');
+            text(box_size*i - box_size/2, box_size*j - box_size/2, num2str(scale * data(j, i), '%.2g'), ...
+                Units='data', HorizontalAlignment='center', FontSize=12, Interpreter='none');
         end
     end
 end
 % set color limits and colormap and display colorbar
 clim(scale*[cmin cmax]);
 colormap(cm.cmap);
-colorbar('location', 'EastOutside');
+colorbar(Location='EastOutside');
 % make square
 axis(ax, 'equal');
 % set limits and tick labels
 xlim([0 m]);
 ylim([0 n]);
 % reverse the y axis
-set(ax, 'YDir', 'reverse');
-set(ax, 'XTick', (1:m)-box_size/2);
-set(ax, 'YTick', (1:n)-box_size/2);
-set(ax, 'TickLabelInterpreter', 'none');
-set(ax, 'XTickLabel', xlab);
-set(ax, 'YTickLabel', ylab);
+set(ax, YDir='reverse');
+set(ax, XTick=(1:m)-box_size/2);
+set(ax, YTick=(1:n)-box_size/2);
+set(ax, TickLabelInterpreter='none');
+set(ax, XTickLabel=xlab);
+set(ax, YTickLabel=ylab);
 % rotate x tick labels
 a = get(ax, 'XTickLabel');
-set(ax, 'XTickLabel', []);
+set(ax, XTickLabel=[]);
 b = get(ax, 'XTick');
-text(b, repmat(n+1/5*box_size, length(b), 1), a, 'HorizontalAlignment', 'left', 'rotation', x_lab_rot, ...
-    'interpreter', 'none');
+text(b, repmat(n+1/5*box_size, length(b), 1), a, HorizontalAlignment='left', Rotation=x_lab_rot, ...
+    Interpreter='none');
 % label axes
 xlabel(ax, x_label);
 ylabel(ax, y_label);
@@ -235,15 +235,15 @@ end
 
 
 %% Subfunctions - mustBeOpts
-function mustBeOpts(x)
+function [] = mustBeOpts(x)
 import matspace.plotting.private.fun_is_opts
 if ~fun_is_opts(x)
-    throwAsCaller(MException('matspace:plotting:BadOpts','Opts must be empty, a struct, or Opts class.'));
+    throwAsCaller(MException('matspace:plotting:BadOpts', 'Opts must be empty, a struct, or Opts class.'));
 end
 
 
 %% Subfunctions - mustBeColorMap
-function mustBeColorMap(x)
+function [] = mustBeColorMap(x)
 import matspace.plotting.private.fun_is_colormap
 if ~fun_is_colormap(x)
     throwAsCaller(MException('matspace:plotting:BadColorMap', 'ColorMap must be a valid name or 3xN matrix or ColorMap class.'));
@@ -251,7 +251,7 @@ end
 
 
 %% Subfunctions - mustBeLabels
-function mustBeLabels(x)
+function [] = mustBeLabels(x)
 if isempty(x)
     return
 end
@@ -261,7 +261,7 @@ end
 
 
 %% Subfunctions - mustBe2ndUnits
-function mustBe2ndUnits(x)
+function [] = mustBe2ndUnits(x)
 import matspace.plotting.private.fun_is_2nd_units
 if ~fun_is_2nd_units(x)
     throwAsCaller(MException('matspace:plotting:BadLegScale', 'Legend Scale is not valid.'));
@@ -269,14 +269,14 @@ end
 
 
 %% Subfunctions - mustBeFigAx
-function mustBeFigAx(x)
+function [] = mustBeFigAx(x)
 import matspace.plotting.private.fun_is_fig_ax
 if ~fun_is_fig_ax(x)
     throwAsCaller(MException('matspace:plotting:BadFigAx', 'FigAx input is not valid.'));
 end
 
 %% mustBeScalarOrEmptyText
-function mustBeScalarOrEmptyText(x)
+function [] = mustBeScalarOrEmptyText(x)
 
 if isempty(x)
     return

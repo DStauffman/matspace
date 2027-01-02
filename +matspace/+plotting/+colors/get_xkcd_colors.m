@@ -51,7 +51,7 @@ if fid == -1
 end
 
 % read the file
-data = textscan(fid, '%s %s', 'Delimiter', '\t');
+data = textscan(fid, '%s %s', Delimiter='\t');
 
 % close the file
 fclose(fid);
@@ -92,15 +92,11 @@ function [vec] = rgb_hex_to_vec(hex, normalized)
 
 % RGB_HEX_TO_VEC converts an RGB hex string to a MATLAB 3 vector
 
-% optional inputs
-switch nargin
-    case 1
-        normalized = true;
-    case 2
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    hex {mustBeTextScalar}
+    normalized (1, 1) logical = true
 end
+
 red = 16*hex_to_num(hex(2)) + hex_to_num(hex(3));
 grn = 16*hex_to_num(hex(4)) + hex_to_num(hex(5));
 blu = 16*hex_to_num(hex(6)) + hex_to_num(hex(7));
@@ -147,4 +143,6 @@ switch hex
         num = 14;
     case {'f', 'F'}
         num = 15;
+    otherwise
+        error('matspace:plotting:BadColor', 'Unexpected hexadecimal character: "%s"', hex);
 end

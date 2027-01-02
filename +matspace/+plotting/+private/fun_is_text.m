@@ -15,5 +15,4 @@ function [out] = fun_is_text(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = (ischar(x) && (isempty(x) || size(x, 1) == 1)) || (isstring(x) && isscalar(x));
-end
+out = (ischar(x) && (isempty(x) || size(x, 1) == 1)) || (isstring(x) && isscalar(x));

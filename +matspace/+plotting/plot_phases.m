@@ -18,7 +18,7 @@ function [] = plot_phases(ax, times, colors, labels)
 %     ax = axes(fig);
 %     time = 0:100;
 %     data = cos(time/10);
-%     plot(ax, time, data, '.-', 'DisplayName', 'Waves');
+%     plot(ax, time, data, '.-', DisplayName='Waves');
 %     times = [5 20 30 50; 10 30 35 70];
 %     labels = ["Part 1", "Phase 2", "Watch Out", "Final"];
 %     colorlists = matspace.plotting.colors.get_color_lists();
@@ -39,7 +39,7 @@ function [] = plot_phases(ax, times, colors, labels)
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
 
 arguments
-    ax (1,1) matlab.graphics.axis.Axes
+    ax (1, 1) matlab.graphics.axis.Axes
     times {mustBeOneOrTwoByN}
     colors = default_colors()
     labels (1, :) {mustBeA(labels, ["char", "cell", "string"])} = strings(1, 0)
@@ -51,8 +51,8 @@ transparency = 0.2; % 1 = opaque;
 % determine if using a single label
 if ischar(labels) || isscalar(labels)
     use_single_label = true;
-    patch_group = hggroup('DisplayName', labels);
-    set(get(get(patch_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+    patch_group = hggroup(DisplayName=labels);
+    set(get(get(patch_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
 else
     use_single_label = false;
 end
@@ -80,15 +80,15 @@ for i = 1:size(times, 2)
     y1 = ylims(1);
     y2 = ylims(2);
     % create the shaded box
-    p = patch(ax, [x1 x2 x2 x1 x1], [y1 y1 y2 y2 y1], this_color, 'edgecolor', this_color, 'facealpha', transparency);
+    p = patch(ax, [x1 x2 x2 x1 x1], [y1 y1 y2 y2 y1], this_color, EdgeColor=this_color, FaceAlpha=transparency);
     % create the label
     if use_single_label
         p.Parent = patch_group;
     elseif ~isempty(labels)
-        set(get(get(p, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'off');
+        set(get(get(p, 'Annotation'), 'LegendInformation'), IconDisplayStyle='off');
         text(x1, y2, labels{i}, ...
-            'Units', 'data', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom', ...
-            'FontSize', 12, 'interpreter', 'none', 'rotation', -90);
+            Units='data', HorizontalAlignment='left', VerticalAlignment='bottom', ...
+            FontSize=12, Interpreter='none', Rotation=-90);
     end
 end
 
@@ -98,10 +98,10 @@ ylim(ax, ylims);
 
 
 %% Subfunctions - mustBeOneOrTwoByN
-function mustBeOneOrTwoByN(x)
+function [] = mustBeOneOrTwoByN(x)
 
 if ~ismember(size(x, 1), [1 2])
-    throwAsCaller(MException('matspace:plotting:BadTimeSize','Input must be exactly one or two rows.'))
+    throwAsCaller(MException('matspace:plotting:BadTimeSize', 'Input must be exactly one or two rows.'))
 end
 
 

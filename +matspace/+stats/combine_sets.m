@@ -1,4 +1,4 @@
-function [n,u,s] = combine_sets(n1,u1,s1,n2,u2,s2)
+function [n, u, s] = combine_sets(n1, u1, s1, n2, u2, s2)
 
 % COMBINE_SETS  combines the mean and standard deviations for two non-overlapping sets of data.
 %
@@ -29,7 +29,7 @@ function [n,u,s] = combine_sets(n1,u1,s1,n2,u2,s2)
 %     n2 = 10;
 %     u2 = 2;
 %     s2 = 0.25;
-%     [n,u,s] = matspace.stats.combine_sets(n1,u1,s1,n2,u2,s2);
+%     [n, u, s] = matspace.stats.combine_sets(n1, u1, s1, n2, u2, s2);
 %
 % See Also:
 %     mean, std

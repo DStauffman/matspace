@@ -49,8 +49,8 @@ function [fig_hand, err] = plot_states(kf1, kf2, varargin)
 %     1.  Written by David C. Stauffer in February 2026.
 
 %% Imports
-import matspace.plotting.Opts
 import matspace.plotting.gnds.plot_covariance
+import matspace.plotting.Opts
 import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_dict
 import matspace.plotting.private.fun_is_gnd

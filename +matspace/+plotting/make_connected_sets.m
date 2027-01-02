@@ -35,10 +35,10 @@ function [fig] = make_connected_sets(description, points, innovs, varargin)
 %
 %     points2 = 2 * rand(2, 100) - 1;
 %     innovs2 = 0.1 * randn(size(points2));
-%     fig2 = matspace.plotting.make_connected_sets(description, points2, innovs2, 'ColorBy', 'direction');
+%     fig2 = matspace.plotting.make_connected_sets(description, points2, innovs2, ColorBy='direction');
 %
-%     fig3 = matspace.plotting.make_connected_sets(description, points2, innovs2, 'ColorBy', 'magnitude', ...
-%             'LegendScale', 'milli', 'Units', 'm');
+%     fig3 = matspace.plotting.make_connected_sets(description, points2, innovs2, ColorBy='magnitude', ...
+%             LegendScale='milli', Units='m');
 %
 %     close(fig);
 %     close(fig2);
@@ -50,9 +50,9 @@ function [fig] = make_connected_sets(description, points, innovs, varargin)
 %% Imports
 import matspace.const.DEGREE_SIGN
 import matspace.const.RAD2DEG
+import matspace.plotting.colors.get_xkcd_colors
 import matspace.plotting.get_factors
 import matspace.plotting.get_unit_conversion
-import matspace.plotting.colors.get_xkcd_colors
 import matspace.plotting.private.create_figure
 import matspace.plotting.private.fun_is_2nd_units
 import matspace.plotting.private.fun_is_colormap
@@ -168,42 +168,42 @@ hold(ax, 'on');
 
 % populate the normal plot, potentially with a subset of points
 if plot_innovs
-    plot(ax, points(1, :), points(2, :), '.', 'Color', colors_meas, 'DisplayName', 'Sighting');
-    scatter(ax, predicts(1, :)', predicts(2, :)', [], colors_pred, 'Marker', '.', 'DisplayName', 'Predicted');
+    plot(ax, points(1, :), points(2, :), '.', Color=colors_meas, DisplayName='Sighting');
+    scatter(ax, predicts(1, :)', predicts(2, :)', [], colors_pred, Marker='.', DisplayName='Predicted');
     % create fake line to add to legend
     if ischar(colors_line) || size(colors_line, 1) == 1
         % create segments
         segments = [points, predicts, nan(size(points))];
-        plot(ax, segments(1, :), segments(2, :), 'Color', colors_line);
+        plot(ax, segments(1, :), segments(2, :), Color=colors_line);
     else
-        plot(ax, nan, nan, '-', 'Color', colors.black, 'DisplayName', 'Innov');
-        line_group = hggroup('DisplayName', 'Innov Group');
-        set(get(get(line_group,'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'off');
+        plot(ax, nan, nan, '-', Color=colors.black, DisplayName='Innov');
+        line_group = hggroup(DisplayName='Innov Group');
+        set(get(get(line_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='off');
         for i = 1:size(points, 2)
-            h = line(ax, [points(1, i); predicts(1, i)], [points(2, i); predicts(2, i)], 'Color', colors_line(i, :), 'DisplayName', '');
-            set(h, 'Parent', line_group);
+            h = line(ax, [points(1, i); predicts(1, i)], [points(2, i); predicts(2, i)], Color=colors_line(i, :), DisplayName='');
+            set(h, Parent=line_group);
         end
     end
 else
-    scatter(ax, points(1, :), points(2, :), [], colors_pred, 'Marker', '.', 'DisplayName', 'Sighting');
+    scatter(ax, points(1, :), points(2, :), [], colors_pred, Marker='.', DisplayName='Sighting');
 end
 if add_quiver
-    quiver(ax, points(1, :), points(2, :), innovs(1, :), innovs(2, :), 'Color', colors.black, 'Units', 'x', 'Scale', quiver_scale);
+    quiver(ax, points(1, :), points(2, :), innovs(1, :), innovs(2, :), Color=colors.black, Units='x', Scale=quiver_scale);
 end
 if ~strcmpi(color_by, 'none')
     clim([cmin cmax]);
     colormap(innov_cmap);
-    cb = colorbar('location', 'EastOutside');
+    cb = colorbar(Location='EastOutside');
     if strcmpi(color_by, 'direction')
         cbar_units = DEGREE_SIGN;
     else
         cbar_units = new_units;
     end
-    ylabel(cb, ['Innovation ', upper(color_by(1)), color_by(2:end), ' [', cbar_units, ']']);
+    ylabel(cb, ['Innovation ',upper(color_by(1)),color_by(2:end),' [',cbar_units,']']);
 end
-title(ax, [description, extra_text]);
-xlabel(ax, ['FP X Loc [', units, ']']);  % TODO: pass in X,Y labels
-ylabel(ax, ['FP Y Loc [', units, ']']);
+title(ax, [description,extra_text]);
+xlabel(ax, ['FP X Loc [',units,']']);  % TODO: pass in X,Y labels
+ylabel(ax, ['FP Y Loc [',units,']']);
 grid(ax, 'on');
 if center_origin
     xlims = max(abs(xlim(ax)));
@@ -214,6 +214,6 @@ end
 axis(ax, 'equal');
 
 if ~strcmpi(legend_loc, 'none')
-    legend(ax, 'show', 'Location', legend_loc);
+    legend(ax, 'show', Location=legend_loc);
 end
 hold(ax, 'off');

@@ -265,7 +265,7 @@ for k = 1:length(all_keys)
                 ShowExtra=show_extra, ...
                 SecondUnits=this_2units, ...
                 YLabel=this_ylabel, ...
-                ColorMap=colormap,...
+                ColorMap=colormap, ...
                 FigVisible=fig_visible);
             fig_hand = [fig_hand, out_figs]; %#ok<AGROW>
             err.(field){['Group ',num2str(ix)]} = out_err;
@@ -281,6 +281,6 @@ if ~skip_setup_plots
     setup_plots(fig_hand, this_opts);
 end
 if isempty(fig_hand) && log_level >= 5
-    msg = "No " + strjoin(values(fields),"/") + " data was provided, so no plots were generated.";
+    msg = "No " + strjoin(values(fields), "/") + " data was provided, so no plots were generated.";
     fprintf(1, '%s\n', msg);
 end

@@ -1,4 +1,4 @@
-function storefig(fig_hand, path, format) %#ok<*MCPRT>
+function [] = storefig(fig_hand, path, format) %#ok<*MCPRT>
 
 % STOREFIG  store figures to directory in specified format.
 %
@@ -69,10 +69,10 @@ import matspace.plotting.resolve_name
 for f = fig_hand
     hfig = f;
     if ~ishandle(hfig)
-        warning('matspace:plotting:BadFigure', 'Invalid figure handle specified: "%i".',hfig);
+        warning('matspace:plotting:BadFigure', 'Invalid figure handle specified: "%i".', hfig);
         return
     end
-    haxs = get(hfig,'children');
+    haxs = get(hfig, 'children');
     if isempty(haxs)
         warning('matspace:plotting:BadAxes', 'Specified figure "%i" does not contain an axis.', hfig);
         return
@@ -85,7 +85,7 @@ if ~iscell(format)
 end
 
 % get figure name
-fig_name = get(fig_hand,'name');
+fig_name = get(fig_hand, 'name');
 if ~iscell(fig_name)
     fig_name = {fig_name};
 end
@@ -98,7 +98,7 @@ unnamed = 1;
 for f = 1:length(fig_hand)
     this_name = fig_name{f};
     if isempty(this_name)
-        this_name = ['Unnamed_', int2str(unnamed)];
+        this_name = ['Unnamed_',int2str(unnamed)];
         unnamed = unnamed + 1;
     end
     for i = 1:length(format)

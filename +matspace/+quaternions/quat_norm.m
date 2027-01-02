@@ -1,4 +1,4 @@
-function out = quat_norm(x)  %#codegen
+function [out] = quat_norm(x)  %#codegen
 
 % QUAT_NORM  normalize each column of the input quaternion.
 %

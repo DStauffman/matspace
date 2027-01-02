@@ -70,7 +70,7 @@ end
 if any(strcmp(units, {'', 'rad', 'rad^2'})) && contains(conversion, 'arc')
     new_units = label;
 elseif strcmp(units, 'rad^2')
-    new_units = ['(', label, 'rad)^2'];
+    new_units = ['(',label,'rad)^2'];
     unit_mult = unit_mult ^ 2;
 elseif isempty(units) || strcmp(units, 'unitless')
     % special empty cases
@@ -85,8 +85,8 @@ elseif isempty(units) || strcmp(units, 'unitless')
     elseif label
         error('matspace:plotting:BadUnitConversion', 'The unit conversion given doesn''t work for empty units.');
     else
-        new_units = [label, units];
+        new_units = [label,units];
     end
 else
-    new_units = [label, units];
+    new_units = [label,units];
 end

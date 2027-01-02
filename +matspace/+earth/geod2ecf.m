@@ -56,7 +56,7 @@ if nargin == 1
     lon = lat(2, :);
     lat = lat(1, :);
 elseif nargin == 2
-    error('matspace:UnexpectedNargin', 'Latitude, longitude and altitude must be given together.');
+    error('matspace:earth:UnexpectedNargin', 'Latitude, longitude and altitude must be given together.');
 end
 lat = lat(:).';
 lon = lon(:).';

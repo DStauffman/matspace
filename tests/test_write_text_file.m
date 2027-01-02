@@ -12,7 +12,7 @@ classdef test_write_text_file < matlab.unittest.TestCase
 
     methods (TestMethodSetup)
         function initialize(self)
-            self.filename = [tempname, '.txt'];
+            self.filename = [tempname,'.txt'];
         end
     end
 

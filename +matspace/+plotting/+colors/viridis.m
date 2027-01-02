@@ -1,4 +1,4 @@
-function map = viridis(m)
+function [map] = viridis(m)
 
 % VIRIDIS  Perceptually Uniform Purple-Blue-green-yellow color map
 %
@@ -38,11 +38,11 @@ function map = viridis(m)
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 
 if nargin < 1
-    f = get(groot,'CurrentFigure');
+    f = get(groot, 'CurrentFigure');
     if isempty(f)
-        m = size(get(groot,'DefaultFigureColormap'),1);
+        m = size(get(groot, 'DefaultFigureColormap'), 1);
     else
-        m = size(f.Colormap,1);
+        m = size(f.Colormap, 1);
     end
 end
 
@@ -305,6 +305,6 @@ viridi = [
     0.98386829  0.90486726  0.13689671
     0.99324789  0.90615657  0.1439362];
 
-P = size(viridi,1);
+P = size(viridi, 1);
 
-map = interp1(1:P, viridi, linspace(1,P,m), 'linear');
+map = interp1(1:P, viridi, linspace(1, P, m), 'linear');

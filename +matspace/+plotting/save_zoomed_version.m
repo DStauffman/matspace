@@ -71,9 +71,9 @@ if has_right_axis
 end
 
 if use_display
-    fig.Name = [fig.Name, title_post];
+    fig.Name = [fig.Name,title_post];
 else
-    title(ax, [char(ax.Title.String), char(title_post)]);
+    title(ax, [char(ax.Title.String),char(title_post)]);
 end
 % resave zoomed plot
 if ~isempty(opts) && ~isempty(opts.save_path) && opts.save_plot
@@ -82,16 +82,16 @@ end
 
 
 %% Subfunctions - mustBeOpts
-function mustBeOpts(x)
+function [] = mustBeOpts(x)
 import matspace.plotting.private.fun_is_opts
 if ~isempty(x) && ~fun_is_opts(x)
-    throwAsCaller(MException('matspace:plotting:BadOpts','Opts must be empty or an Opts class.'));
+    throwAsCaller(MException('matspace:plotting:BadOpts', 'Opts must be empty or an Opts class.'));
 end
 
 
 %% Subfunctions - mustBeEmptyOrTwo
-function mustBeEmptyOrTwo(x)
+function [] = mustBeEmptyOrTwo(x)
 
 if ~isempty(x) && length(x) ~= 2
-    throwAsCaller(MException('matspace:plotting:BadLimits','Limits must be empty or have exactly two elements.'));
+    throwAsCaller(MException('matspace:plotting:BadLimits', 'Limits must be empty or have exactly two elements.'));
 end

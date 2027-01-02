@@ -1,4 +1,4 @@
-function deg = r2d(rad)
+function [deg] = r2d(rad)
 
 % R2D  converts radians to degrees.
 %

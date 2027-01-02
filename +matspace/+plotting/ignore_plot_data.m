@@ -20,17 +20,12 @@ function [ignore] = ignore_plot_data(data, ignore_empties, col)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2017.
 %     2.  Translated into Matlab by David C. Stauffer in January 2026.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-switch nargin
-    case 1
-        ignore_empties = false;
-        use_col = false;
-    case 2
-        use_col = false;
-    case 3
-        use_col = true;
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    data
+    ignore_empties (1, 1) logical = false
+    col {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
 end
 
 % if we are not ignoring empties then never ignore
@@ -44,7 +39,7 @@ if isempty(data) || (iscell(data) && all(cellfun(@isempty, data)))
     return
 end
 % otherwise determine if ignoring by seeing if data is all zeros or nans
-if ~use_col
+if isempty(col)
     ignore = all(data == 0 | isnan(data), 'all');
 else
     ignore = all((data(:, col) == 0) | isnan(data(:, col)));

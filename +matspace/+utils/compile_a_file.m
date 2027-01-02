@@ -1,4 +1,4 @@
-function compile_a_file(mex_dir,function_name,args_ex)
+function [] = compile_a_file(mex_dir, function_name, args_ex)
 
 % COMPILE_A_FILE  compiles the specified file with example arguments.
 %
@@ -31,10 +31,10 @@ function compile_a_file(mex_dir,function_name,args_ex)
 start = tic;
 
 % Create full file name without the file extension (compiler adds it for you)
-mex_file_path      = fullfile(mex_dir,function_name);
+mex_file_path      = fullfile(mex_dir, function_name);
 
 % use 'mexext' to determine the file name (mexw32 on 32 bit windows, mexw64 on 64 bit windows)
-full_mex_file_name = fullfile(mex_dir,[function_name,'.',mexext]);
+full_mex_file_name = fullfile(mex_dir, [function_name,'.',mexext]);
 
 % Display status
 disp(['Compiling function "',function_name,'" to "',full_mex_file_name,'"']);
@@ -50,14 +50,14 @@ mex_config_obj = coder.config('mex');
 mex_config_obj.EnableDynamicMemoryAllocation = true;
 
 % Turn off parallelization warning for our compiler
-warning('off','Coder:reportGen:noCompilerOpenMPSupport');
+warning('off', 'Coder:reportGen:noCompilerOpenMPSupport');
 
 % Generate the compiled code
 codegen(...
-    function_name            ,...
-    '-o', mex_file_path      ,...
-    '-args', args_ex         ,...
-    '-config',mex_config_obj ,...
+    function_name            , ...
+    '-o', mex_file_path      , ...
+    '-args', args_ex         , ...
+    '-config', mex_config_obj , ...
     '-report');
 disp(['Finished compiling file "',function_name,'"']);
 

@@ -6,7 +6,7 @@ classdef test_get_tests_dir < matlab.unittest.TestCase
     methods (Test)
         function test_nominal(self)
             test_dir = matspace.paths.get_tests_dir();
-            exp = ['matspace', filesep, 'tests'];
+            exp = ['matspace',filesep,'tests'];
             self.verifyEqual(test_dir(end-length(exp)+1:end), exp);
         end
     end

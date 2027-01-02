@@ -24,8 +24,8 @@ function [times, datum]  = make_time_and_data_lists(time, data, kwargs)
 arguments
     time
     data
-    kwargs.DataAsRows (1,1) logical
-    kwargs.IsQuat (1,1) logical = false
+    kwargs.DataAsRows (1, 1) logical
+    kwargs.IsQuat (1, 1) logical = false
 end
 
 import matspace.quaternions.mustBeQuat

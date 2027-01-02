@@ -78,7 +78,7 @@ classdef test_convert_time_to_date < matlab.unittest.TestCase
 
         function test_errors(self)
             func = @matspace.plotting.convert_time_to_date;
-            self.verifyError(@() func(1), 'matspace:UnexpectedNargin');
+            self.verifyError(@() func(1), 'matspace:plotting:MissingDateZero');
             self.verifyError(@() func(1, []), 'matspace:plotting:MissingDateZero');
             self.verifyError(@() func(1, self.date_zero, 'bad'), 'matspace:plotting:BadTimeUnits');
         end

@@ -98,17 +98,17 @@ else
     while true
         X = randn();  % do ----
         V = 1.0 + c*X;
-        while (V <= 0.0) % while
+        while V <= 0.0  % while
             X = randn();
             V = 1.0 + c*X;
         end
         V = V * V * V;
         U = rand();
-        if (U < 1.0 - 0.0331 * (X*X) * (X*X))
+        if U < 1.0 - 0.0331 * (X*X) * (X*X)
             out = (b*V);
             return
         end
-        if (log(U) < 0.5 * (X*X) + b * (1. - V + log(V)))
+        if log(U) < 0.5 * (X*X) + b * (1. - V + log(V))
             out = (b * V);
             return
         end

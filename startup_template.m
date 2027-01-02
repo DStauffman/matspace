@@ -34,7 +34,7 @@ if ~isempty(dcs_always)
     % folder to always have on my path
     addpath(dcs_always);
     disp('PATHSET:')
-    disp(['    "', dcs_always,'"']);
+    disp(['    "',dcs_always,'"']);
 end
 if ~isempty(dcs_tools)
     % matspace library
@@ -43,7 +43,7 @@ if ~isempty(dcs_tools)
     elseif isfolder(dcs_tools)
         addpath(dcs_tools);
         disp('PATHSET:')
-        disp(['    "', dcs_tools,'"']);
+        disp(['    "',dcs_tools,'"']);
     end
 end
 if ~isempty(dcs_current)
@@ -51,19 +51,19 @@ if ~isempty(dcs_current)
     if isfile(fullfile(dcs_current, 'pathset.m'))
         run(fullfile(dcs_current, 'pathset.m'));
     elseif isfile(fullfile(dcs_current, 'matlab_setup.m'))
-        disp(['Running matlab_setup.m in ', fullfile(dcs_current)]);
+        disp(['Running matlab_setup.m in ',fullfile(dcs_current)]);
         run(fullfile(dcs_current, 'matlab_setup.m'));
     elseif isfolder(dcs_current)
         addpath(dcs_current);
         disp('PATHSET:')
-        disp(['    "', dcs_current,'"']);
+        disp(['    "',dcs_current,'"']);
     end
 end
 if ~isempty(dcs_prj_ldr)
     % Add Project Loader
     addpath(dcs_prj_ldr);
     disp('PATHSET:')
-    disp(['    "', dcs_prj_ldr, '"']);
+    disp(['    "',dcs_prj_ldr,'"']);
 end
 
 %% Go to a useful starting folder

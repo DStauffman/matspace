@@ -29,4 +29,4 @@ arguments (Output)
 end
 
 % invert the quaternions, by negating the first three terms, leaving scalar as before
-q_inv = [-q(1,:); -q(2,:); -q(3,:); q(4,:)];
+q_inv = [-q(1, :); -q(2, :); -q(3, :); q(4, :)];

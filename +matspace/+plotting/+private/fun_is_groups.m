@@ -15,5 +15,4 @@ function [out] = fun_is_groups(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in February 2026.
 
-    out = isempty(x) || (iscell(x) && all(cellfun(@isvector, x)));
-end
+out = isempty(x) || (iscell(x) && all(cellfun(@isvector, x)));

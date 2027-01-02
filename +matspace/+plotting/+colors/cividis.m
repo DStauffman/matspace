@@ -1,4 +1,4 @@
-function map = cividis(m)
+function [map] = cividis(m)
 
 % CIVIDIS Perceptually Uniform Dark Blue-Gray-Yellow color map.
 %
@@ -31,11 +31,11 @@ function map = cividis(m)
 %     1.  Written by David C. Stauffer in January 2026.
 
 if nargin < 1
-    f = get(groot,'CurrentFigure');
+    f = get(groot, 'CurrentFigure');
     if isempty(f)
-        m = size(get(groot,'DefaultFigureColormap'),1);
+        m = size(get(groot, 'DefaultFigureColormap'), 1);
     else
-        m = size(f.Colormap,1);
+        m = size(f.Colormap, 1);
     end
 end
 
@@ -106,6 +106,6 @@ cividi = [...
     0.992218 0.888385 0.205468
     0.995737 0.909344 0.217772];
 
-P = size(cividi,1);
+P = size(cividi, 1);
 
-map = interp1(1:P, cividi, linspace(1,P,m), 'linear');
+map = interp1(1:P, cividi, linspace(1, P, m), 'linear');

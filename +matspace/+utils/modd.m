@@ -1,4 +1,4 @@
-function [out] = modd(x,y)
+function [out] = modd(x, y)
 
 % MODD is a version of mod(x,y) that returns y instead of 0 when x = n*y.
 %

@@ -1,4 +1,4 @@
-function read_bit_stream(fid,nlines,reset)
+function [] = read_bit_stream(fid, nlines, reset)
 
 % READ_BIT_STREAM  reads in a stream of bits and displays potential outputs.
 %
@@ -29,9 +29,9 @@ function read_bit_stream(fid,nlines,reset)
 start = ftell(fid);
 for i = 1:nlines
     % read as bit stream
-    bin_str = zeros(1,64);
+    bin_str = zeros(1, 64);
     % check for end of file
-    [~, bytes_read] = fread(fid,8,'uint8');
+    [~, bytes_read] = fread(fid, 8, 'uint8');
     if bytes_read == 0
         disp('The end of the file was reached.');
         break
@@ -40,25 +40,25 @@ for i = 1:nlines
         fprintf('A final partial packet of %i bytes was found.\n', bytes_read);
         break
     end
-    fseek(fid,-8,'cof');
+    fseek(fid, -8, 'cof');
     for j = 1:64
-        bin_str(j) = dec2bin(abs(fread(fid,1,'bit1')),1);
+        bin_str(j) = dec2bin(abs(fread(fid, 1, 'bit1')), 1);
     end
-    fseek(fid,-8,'cof');
+    fseek(fid, -8, 'cof');
     % read as uint32
-    uin1 = fread(fid,1,'uint32');
-    uin2 = fread(fid,1,'uint32');
-    fseek(fid,-8,'cof');
+    uin1 = fread(fid, 1, 'uint32');
+    uin2 = fread(fid, 1, 'uint32');
+    fseek(fid, -8, 'cof');
     % read as int32
-    int1 = fread(fid,1,'int32');
-    int2 = fread(fid,1,'int32');
-    fseek(fid,-8,'cof');
+    int1 = fread(fid, 1, 'int32');
+    int2 = fread(fid, 1, 'int32');
+    fseek(fid, -8, 'cof');
     % read as float32
-    flt1 = fread(fid,1,'float32');
-    flt2 = fread(fid,1,'float32');
-    fseek(fid,-8,'cof');
+    flt1 = fread(fid, 1, 'float32');
+    flt2 = fread(fid, 1, 'float32');
+    fseek(fid, -8, 'cof');
     % read as double
-    dble = fread(fid,1,'double');
+    dble = fread(fid, 1, 'double');
     % display results
     disp([char(bin_str(1:32)),' ',char(bin_str(33:64)),' = ']);
     fprintf('uint32 = ');
@@ -71,5 +71,5 @@ for i = 1:nlines
     disp(dble);
 end
 if reset
-    fseek(fid,start,'bof');
+    fseek(fid, start, 'bof');
 end

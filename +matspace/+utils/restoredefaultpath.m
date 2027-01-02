@@ -1,4 +1,4 @@
-function status = restoredefaultpath() %#ok<*MCAP>
+function [status] = restoredefaultpath() %#ok<*MCAP>
 
 % RESTOREDEFAULTPATH  provides a customize default path based on the built in version.
 %

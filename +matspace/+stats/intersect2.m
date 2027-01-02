@@ -9,9 +9,9 @@ function [c, ia, ib] = intersect2(A, B, precision, flag, setOrder)  %#codegen
 % Input:
 %     A         : (1xA) input vector 1 [num]
 %     B         : (1xB) input vector 2 [num]
-%     precision : (scalar) numerical precision tolerance [num]
-%     flag      : (row) optional flag for operating on rows of matrices [char]
-%     setOrder  : (row) optional string for setting the order of outputs [char] - see note 1
+%     precision : |opt| (scalar) numerical precision tolerance, default is zero [num]
+%     flag      : |opt| (row) flag for operating on rows of matrices [char]
+%     setOrder  : |opt| (row) string for setting the order of outputs [char] - see note 1
 %
 % Output:
 %                       where N = number of unique elements in both A & B
@@ -39,28 +39,25 @@ function [c, ia, ib] = intersect2(A, B, precision, flag, setOrder)  %#codegen
 %     3.  Updated by David C. Stauffer in Jul 2012 to make more robust to quantization problems.
 %     4.  Updated by David C. Stauffer in June 2020 to finally work on all boundary cases.
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+arguments
+    A
+    B
+    precision (1, 1) = 0
+    flag {mustBeTextScalar} = ''
+    setOrder {mustBeTextScalar} = ''
+end
 
 % define the appropriate function based on the input arguments
-is_stable = false;
-switch nargin
-    case 2
-        precision = 0;
-        func = @(a, b) intersect(a, b);
-    case 3
-        func = @(a, b) intersect(a, b);
-    case 4
-        func = @(a, b) intersect(a, b, flag);
-        if strcmpi(flag, 'stable')
-            is_stable = true;
-        end
-    case 5
-        func = @(a, b) intersect(a, b, flag, setOrder);
-        if strcmpi(flag, 'stable') || strcmpi(setOrder, 'stable')
-            is_stable = true;
-        end
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+if strlength(setOrder) > 0
+    func = @(a, b) intersect(a, b, flag, setOrder);
+elseif strlength(flag) > 0
+    func = @(a, b) intersect(a, b, flag);
+else
+    func = @(a, b) intersect(a, b);
 end
+is_stable = strcmpi(flag, 'stable') || strcmpi(setOrder, 'stable');
 
 % allow a zero precision to be passed in and behave like the normal intersect command
 % or when either input is empty and the tolerance won't matter
@@ -84,7 +81,7 @@ end
 maxAorB = max(max(abs(A), [], 'all'), max(abs(B), [], 'all'));
 % check if largest component of A and B is too close to the precision floor
 if ~all_int && ((maxAorB/precision) > (0.01/eps))
-    warning('matspace:stats:LowPrecision','This function may have problems if precision gets too small');
+    warning('matspace:stats:LowPrecision', 'This function may have problems if precision gets too small');
 end
 
 % due to the splitting of the quanta, two very close numbers could still fail the intersect.
@@ -118,8 +115,8 @@ ia = union(union(union(union(ia1, ia2), ia3), ia4), ia5);
 ib = union(union(union(union(ib1, ib2), ib3), ib4), ib5);
 
 % calculate output
-if nargin >= 4 && strcmpi(flag, 'rows')
-    c = A(ia,:);
+if strcmpi(flag, 'rows')
+    c = A(ia, :);
     return
 end
 

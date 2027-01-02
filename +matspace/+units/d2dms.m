@@ -1,4 +1,4 @@
-function out = d2dms(in)
+function [out] = d2dms(in)
 
 % D2DMS  converts an angle from degrees to degrees, minutes and seconds.
 %
@@ -34,7 +34,7 @@ end
 n = size(in, 2);
 
 % initialize output
-out = zeros(3,n);
+out = zeros(3, n);
 
 % split off the sign
 s = ones(1, n);
@@ -42,8 +42,8 @@ s(in < 0) = -1;
 x = abs(in);
 
 % find whole degrees, including the sign (which gives negative zero for angles between -1 and 0)
-out(1,:) = s .* floor(x);
+out(1, :) = s .* floor(x);
 % find whole minutes
-out(2,:) = floor(mod(x,1)*60);
+out(2, :) = floor(mod(x, 1)*60);
 % find fractional seconds
-out(3,:) = (mod(x,1) - out(2,:)/60) * 3600;
+out(3, :) = (mod(x, 1) - out(2, :)/60) * 3600;

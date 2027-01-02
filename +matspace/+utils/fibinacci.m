@@ -1,4 +1,4 @@
-function [f,fib] = fibinacci(x)
+function [f, fib] = fibinacci(x)
 
 % FIBINACCI  calculates the xth fibinacci number non-recursively.
 %
@@ -32,7 +32,7 @@ elseif x == 1
     fib = [0 1];
 else
     % general case
-    fib = zeros(1,x+1);
+    fib = zeros(1, x+1);
     fib(2) = 1;
     % after setting up the first two values, use them to calculate the next ones
     for i = 3:x+1

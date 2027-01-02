@@ -7,7 +7,7 @@ function [euler] = quat_to_euler(q, seq)  %#codegen
 %                   Where: 1 = X axis, or roll
 %                          2 = Y axis, or pitch
 %                          3 = Z axis, or yaw
-%     seq   : (1x3) euler angle sequence   [enumerated]
+%     seq   : |opt| (1x3) euler angle sequence, default is [3 1 2]   [enumerated]
 %                   enumerated options are ([1 2 3]
 %                                           [2 3 1]
 %                                           [3 1 2]
@@ -40,20 +40,19 @@ function [euler] = quat_to_euler(q, seq)  %#codegen
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+arguments (Input)
+    q (4, :) double
+    seq (1, 3) double = [3 1 2]
+end
+arguments (Output)
+    euler (3, :) double
+end
 
 % Imports
 %#ok<*EMIMP>
 import matspace.quaternions.quat_to_dcm
-
-% set default euler order
-switch nargin
-    case 1
-        seq = [3 1 2];
-    case 2
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
-end
 
 % initialize output
 n     = size(q, 2);
@@ -143,9 +142,9 @@ for i = 1:n
         theta1 = 0;
     else
         if group == 1
-            theta1 = atan2(-s1_c2,c1_c2);
+            theta1 = atan2(-s1_c2, c1_c2);
         else
-            theta1 = atan2( s1_c2,c1_c2);
+            theta1 = atan2( s1_c2, c1_c2);
         end
     end
     %compute sin and cos
@@ -154,9 +153,9 @@ for i = 1:n
     %build remaining thetas
     s3     = s1_s2_c3_plus_s3_c1*c1       +  minus_c1_s2_c3_plus_s3_s1*s1;
     c3     = minus_s1_s2_s3_plus_c3_c1*c1 +        c1_s2_s3_plus_c3_s1*s1;
-    theta3 = atan2(s3,c3);
+    theta3 = atan2(s3, c3);
     c2     = c2_c3*c3 - minus_c2_s3*s3;
-    theta2 = atan2(s2,c2);
+    theta2 = atan2(s2, c2);
 
     %% Store output
     euler(:, i) = [theta1; theta2; theta3];

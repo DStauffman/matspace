@@ -48,7 +48,7 @@ classdef test_bin2hex < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_pad2(self)
-            hex = matspace.utils.bin2hex(self.bin, 'group', 2);
+            hex = matspace.utils.bin2hex(self.bin, Group=2);
             self.verifyEqual(hex, '01 23 45 67 89 AB CD EF');
         end
 
@@ -103,7 +103,7 @@ classdef test_bin2hex < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_multiple_options(self)
-            hex = matspace.utils.bin2hex('00000001111111110000', 'lower', 'group', 4);
+            hex = matspace.utils.bin2hex('00000001111111110000', 'lower', Group=4);
             self.verifyEqual(hex, '0 1ff0');
         end
 

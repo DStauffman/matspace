@@ -28,7 +28,7 @@ arguments
     caption (1, :) char
     label (1, :) char
     cols (1, :) char
-    kwargs.Size (1, :) char {mustBeMember(kwargs.Size, {'\tiny', '\scriptsize', '\footnotesize', '\small', '\normalsize',...
+    kwargs.Size (1, :) char {mustBeMember(kwargs.Size, {'\tiny', '\scriptsize', '\footnotesize', '\small', '\normalsize', ...
     '\large', '\Large', '\LARGE', '\huge', '\Huge'})} = '\small';
     kwargs.UseMini (1, 1) logical = false;
     kwargs.ShortCap (1, :) char = '';
@@ -45,22 +45,22 @@ numbered  = kwargs.Numbered;
 % create caption string
 if isempty(short_cap)
     if numbered
-        cap_str = ['    \caption{', caption '}%'];
+        cap_str = ['    \caption{',caption,'}%'];
     else
-        cap_str = ['    \caption*{', caption, '}%'];
+        cap_str = ['    \caption*{',caption,'}%'];
     end
 else
     if ~numbered
         error('matspace:latex:BadShortCap', 'Only numbered captions can have short versions.');
     end
-    cap_str = ['    \caption[', short_cap, ']{', caption, '}%'];
+    cap_str = ['    \caption[',short_cap,']{',caption,'}%'];
 end
 % build table based on minipage or not
 if ~use_mini
     out = string({'\begin{table}[H]'; ['    ',size]; '    \centering'; cap_str; ...
-        ['    \label{', label, '}']; ['    \begin{tabular}{', cols, '}']; '        \toprule'});
+        ['    \label{',label,'}']; ['    \begin{tabular}{',cols,'}']; '        \toprule'});
 else
     out = string({'\begin{table}[H]'; ['    ',size]; '    \centering'; cap_str; ...
-        ['    \label{', label, '}']; '    \begin{minipage}{\linewidth}'; '        \centering'; ...
-        ['        \begin{tabular}{', cols, '}']; '            \toprule'});
+        ['    \label{',label,'}']; '    \begin{minipage}{\linewidth}'; '        \centering'; ...
+        ['        \begin{tabular}{',cols,'}']; '            \toprule'});
 end

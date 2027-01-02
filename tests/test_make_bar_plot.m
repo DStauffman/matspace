@@ -122,8 +122,8 @@ classdef test_make_bar_plot < matlab.unittest.TestCase  %#ok<*PROP>
             % items in the legend are in reverse order, to match how they are stacked
             items = findall(self.fig_hand, Type='area');
             for i = 1:3
-                item = items(startsWith({items.DisplayName}, ['Channel ', int2str(i)]) | ...
-                    startsWith({items.DisplayName}, [' Channel ', int2str(i)]));
+                item = items(startsWith({items.DisplayName}, ['Channel ',int2str(i)]) | ...
+                    startsWith({items.DisplayName}, [' Channel ',int2str(i)]));
                 self.verifyEqual(item.FaceColor, colors(i, :));
             end
             bars = findall(self.fig_hand, Type='patch');

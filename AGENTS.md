@@ -43,7 +43,8 @@ For one file, use `fullfile(matspace.paths.get_root_dir(), 'tests', 'test_unit.m
 - Use absolute paths. A personal `startup.m` (see `startup_template.m`) may change the working folder, in
   which case a bare `runtests` finds zero tests and still looks like a success.
 - `tests/run_all_checks.m` runs the MATLAB code analyzer over `+matspace` and errors on any message. It also
-  checks all the `.m` files for tabs, trailing whitespace and line breaks at the end of the file.
+  checks all the `.m` files for tabs, trailing whitespace, line breaks at the end of the file, commas without
+  a space after them and unsorted imports, and the library for function outputs without brackets.
 - `tests/run_all_doctests.m` collects the `Prototype` section of each function into `all_prototypes.m` in
   the current folder, opens it in the editor, then runs it. It needs the MATLAB desktop, and errors under
   `matlab -batch` because there is no editor. Do not commit the generated file. Failing prototypes are reported as warnings, not errors.
@@ -57,6 +58,7 @@ tests keep figures hidden (`opts.show_plot = false` or `FigVisible=false`) and c
 
 - One public function per file, `snake_case`, called by its full package name or through `import`
   statements near the top of the function. Classes are `CamelCase`; constants are `UPPER_CASE`.
+- Put a space after each comma (`x(:, i)`), except when joining text within square brackets (`[name,'.',ext]`).
 - 4 spaces, no tabs, and lines of about 100 characters (the style guide's limit, not strictly followed).
 - `.m` files do not end with a blank line: the last line of code is the end of the file, with no line break
   after it. Many editors and tools add one, so check new and edited files.
@@ -65,8 +67,8 @@ tests keep figures hidden (`opts.show_plot = false` or `FigVisible=false`) and c
 - Optional settings are name-value arguments in `CamelCase`, passed as `Name=value`
   (`FigVisible=false`), and usually declared as `kwargs.Name` in `arguments` blocks.
 - Every `error` and `warning` has an identifier of the form `matspace:<package>:<CamelCase>`, for example
-  `matspace:plotting:NoData`. Subpackages use the top one (`plotting`, not `colors`). Only the two used
-  across packages, `matspace:UnexpectedNargin` and `matspace:BadQuat`, have no package.
+  `matspace:plotting:NoData`. Subpackages use the top one (`plotting`, not `colors`). Only
+  `matspace:BadQuat`, which is used across packages, has no package.
 - Every public function has a help header in this order. Copy the style of a neighboring file:
 
 ```matlab

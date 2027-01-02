@@ -18,18 +18,12 @@ function [new_color] = whitten(color, dt, white)
 % Change Log:
 %     1.  Ported from Python to MATLAB by David C. Stauffer in February 2019.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-% optional inputs
-switch nargin
-    case 1
-        dt = 0.3;
-        white = ones(size(color));
-    case 2
-        white = ones(size(color));
-    case 3
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    color {mustBeNumeric}
+    dt (1, 1) double = 0.3
+    white {mustBeNumeric} = ones(size(color))
 end
 
 % apply the shift

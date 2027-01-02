@@ -30,7 +30,7 @@ classdef ColorMap
     end
 
     methods
-        function self = ColorMap(cmap, kwargs)
+        function [self] = ColorMap(cmap, kwargs)
             % check optional inputs
             arguments (Input)
                 cmap = dark2();

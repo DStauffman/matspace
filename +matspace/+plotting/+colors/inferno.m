@@ -1,4 +1,4 @@
-function map = inferno(m)
+function [map] = inferno(m)
 
 % INFERNO  Perceptually Uniform Black-Purple-Red-Orange-Yellow color map.
 %
@@ -31,11 +31,11 @@ function map = inferno(m)
 %     1.  Written by David C. Stauffer in January 2026.
 
 if nargin < 1
-    f = get(groot,'CurrentFigure');
+    f = get(groot, 'CurrentFigure');
     if isempty(f)
-        m = size(get(groot,'DefaultFigureColormap'),1);
+        m = size(get(groot, 'DefaultFigureColormap'), 1);
     else
-        m = size(f.Colormap,1);
+        m = size(f.Colormap, 1);
     end
 end
 
@@ -106,6 +106,6 @@ inferni = [...
     0.966249 0.980678 0.587206
     0.988362 0.998364 0.644924];
 
-P = size(inferni,1);
+P = size(inferni, 1);
 
-map = interp1(1:P, inferni, linspace(1,P,m), 'linear');
+map = interp1(1:P, inferni, linspace(1, P, m), 'linear');

@@ -14,7 +14,7 @@ function [c] = quat_mult(a, b)  %#codegen
 %     b  = [ 0; 0; 1; 0];
 %     q1 = [ 0.5;-0.5; 0.5; 0.5];
 %     q2 = [-0.5; 0.5;-0.5; 0.5];
-%     c  = matspace.quaternions.quat_mult([a,q1], [b,q2]);
+%     c  = matspace.quaternions.quat_mult([a, q1], [b, q2]);
 %
 % See Also:
 %     matspace.quaternions.quat_norm, matspace.quaternions.quat_inv, matspace.quaternions.quat_prop,
@@ -64,14 +64,14 @@ if (na == 4) && (nb == 4)
     end
 else
     % vectorized inputs
-    a1 = a(1,:);
-    a2 = a(2,:);
-    a3 = a(3,:);
-    a4 = a(4,:);
-    b1 = b(1,:);
-    b2 = b(2,:);
-    b3 = b(3,:);
-    b4 = b(4,:);
+    a1 = a(1, :);
+    a2 = a(2, :);
+    a3 = a(3, :);
+    a4 = a(4, :);
+    b1 = b(1, :);
+    b2 = b(2, :);
+    b3 = b(3, :);
+    b4 = b(4, :);
     c = [ b1.*a4 + b2.*a3 - b3.*a2 + b4.*a1; ...
          -b1.*a3 + b2.*a4 + b3.*a1 + b4.*a2; ...
           b1.*a2 - b2.*a1 + b3.*a4 + b4.*a3; ...

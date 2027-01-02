@@ -22,16 +22,11 @@ function [folder] = cdd(name)
 %     1.  Originally written by Jesse Hopkins in 2009.
 %     2.  Updated by David C. Stauffer in November 2018.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     4.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-%% Parse inputs
-switch nargin
-    case 0
-        % get the current active file in the editor
-        name = matlab.desktop.editor.getActiveFilename;
-    case 1
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+%% Arguments
+arguments
+    name {mustBeTextScalar} = matlab.desktop.editor.getActiveFilename()
 end
 
 %% Initialize output
@@ -40,12 +35,14 @@ folder = '';
 %% Look for the name
 temp = which(name);
 switch exist(temp) %#ok<EXIST>
-    case {2,3,4,6}
+    case {2, 3, 4, 6}
         % 'exist' filename values
         folder = fileparts(temp);
     case 7
         % 'exist' directory value
         folder = temp;
+    otherwise
+        % nop - not found, so leave the folder empty
 end
 
 %% Change to the directory

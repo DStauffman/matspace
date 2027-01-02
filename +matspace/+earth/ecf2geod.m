@@ -61,7 +61,7 @@ if nargin == 1
     y = x(2, :);
     x = x(1, :);
 elseif nargin == 2
-    error('matspace:UnexpectedNargin', 'X, Y and Z must be given together.');
+    error('matspace:earth:UnexpectedNargin', 'X, Y and Z must be given together.');
 end
 if numel(x) ~= numel(y) || numel(x) ~= numel(z)
     error('matspace:earth:BadSize', 'X, Y and Z must be the same size.');

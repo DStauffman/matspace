@@ -82,7 +82,7 @@ else
     while true
         X = randn();  % do ----
         V = 1.0 + c*X;
-        while V <= 0.0 % while
+        while V <= 0.0  % while
             X = randn();
             V = 1.0 + c*X;
         end

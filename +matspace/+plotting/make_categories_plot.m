@@ -99,6 +99,7 @@ function [fig_hand] = make_categories_plot(description, time, data, cats, vararg
 import matspace.plotting.colors.ColorMap
 import matspace.plotting.colors.get_xkcd_colors
 import matspace.plotting.plot_second_units_wrapper
+import matspace.plotting.plot_vert_lines
 import matspace.plotting.private.build_indices
 import matspace.plotting.private.calc_rms
 import matspace.plotting.private.create_figure
@@ -120,7 +121,6 @@ import matspace.plotting.private.label_x
 import matspace.plotting.private.make_time_and_data_lists
 import matspace.plotting.private.plot_linear
 import matspace.plotting.private.plot_zoh
-import matspace.plotting.plot_vert_lines
 import matspace.plotting.show_zero_ylim
 import matspace.plotting.zoom_ylim
 import matspace.utils.ifelse
@@ -217,7 +217,7 @@ end
 
 % optional inputs
 if isempty(elements)
-    elements = arrayfun(@(x) ['Channel ', int2str(x)], 1:num_channels, UniformOutput=false);
+    elements = arrayfun(@(x) ['Channel ',int2str(x)], 1:num_channels, UniformOutput=false);
 end
 if length(elements) ~= num_channels
     error('matspace:plotting:SizeMismatch', 'The given elements need to match the data sizes, got %i and %i.', num_channels, length(elements));

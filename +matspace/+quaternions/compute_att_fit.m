@@ -16,7 +16,7 @@ function [q_A_B, angles, rms_err] = compute_att_fit(q_A, q_B)
 %     rms_err : (1x1) root mean square error of best fit delta quaternion [rad]
 %
 % Prototype:
-%     q_B        = repmat([0.5; 0.5;-0.5; 0.5],[1 10]);
+%     q_B        = repmat([0.5; 0.5;-0.5; 0.5], [1 10]);
 %     % Angle of rotation to A from B
 %     angle_true = [0.01; 0.1; -0.5];
 %     seq        = [1 2 3];
@@ -86,8 +86,8 @@ if n ~= size(q_B, 2)
 end
 
 % create linear system
-R = [q_A(4,:); q_A(3,:); -q_A(2,:); -q_A(1,:); -q_A(3,:); q_A(4,:); q_A(1,:); -q_A(2,:); ...
-    q_A(2,:); -q_A(1,:); q_A(4,:); -q_A(3,:); q_A(1,:); q_A(2,:); q_A(3,:); q_A(4,:) ];
+R = [q_A(4, :); q_A(3, :); -q_A(2, :); -q_A(1, :); -q_A(3, :); q_A(4, :); q_A(1, :); -q_A(2, :); ...
+    q_A(2, :); -q_A(1, :); q_A(4, :); -q_A(3, :); q_A(1, :); q_A(2, :); q_A(3, :); q_A(4, :) ];
 A = reshape(R, [4 4 n]);
 A = reshape(permute(A, [1 3 2]), [4*n 4]);
 B = q_B(:);

@@ -23,7 +23,7 @@ function [root_dir] = get_root_dir()
 path_name = mfilename('fullpath');
 
 % find all the string separators
-ix        = strfind(path_name,filesep);
+ix        = strfind(path_name, filesep);
 
 % keep the path name up to the second to last file separator
 root_dir  = path_name(1:ix(end-2)-1);

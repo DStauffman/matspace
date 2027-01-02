@@ -19,13 +19,13 @@ function [] = setup_plots(fig_hand, opts)
 %     None
 %
 % Prototype:
-%     f = figure('name', 'Something Plot');
+%     f = figure(Name='Something Plot');
 %     hold on;
 %     plot(linspace(0, 3600), 0.1 + randn(1, 100), 'r');
 %     plot(linspace(0, 3600), 0.2 + randn(1, 100), 'b');
 %     plot(linspace(0, 3600), 0.3 + ones(1, 100), 'g');
 %     plot([0, 3600], [1.3, 1.3], 'ko');
-%     title(get(f, 'name'), 'Interpreter', 'none');
+%     title(get(f, 'name'), Interpreter='none');
 %     hold off;
 %     legend('r', 'b', 'g');
 %     xlabel('something [sec]');
@@ -85,7 +85,7 @@ plot_type      = opts.plot_type;
 
 %% append case name to plots
 if update_name
-    titleprefix(fig_hand,[char(opts.case_name),' - ']);
+    titleprefix(fig_hand, [char(opts.case_name),' - ']);
 end
 
 %% Label plot classification
@@ -109,14 +109,14 @@ if save_plot
     end
     storefig(fig_hand, save_path, plot_type);
     if show_link && ~isempty(fig_hand)
-        fprintf('Plots saved to: <a href="matlab: web(''%s'',''-browser'');">%s</a>\n',save_path,save_path);
+        fprintf('Plots saved to: <a href="matlab: web(''%s'',''-browser'');">%s</a>\n', save_path, save_path);
     end
 end
 
 
 %% Subfunctions - mustBeFigures
-function mustBeFigures(x)
+function [] = mustBeFigures(x)
 
 if ~isempty(x) && ~isa(x, 'matlab.ui.Figure')
-    throwAsCaller(MException('matspace:plotting:BadFigures','Must be empty or an array of figures.'));
+    throwAsCaller(MException('matspace:plotting:BadFigures', 'Must be empty or an array of figures.'));
 end

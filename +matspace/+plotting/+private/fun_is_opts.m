@@ -15,5 +15,4 @@ function [out] = fun_is_opts(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isa(x, 'matspace.plotting.Opts');
-end
+out = isa(x, 'matspace.plotting.Opts');

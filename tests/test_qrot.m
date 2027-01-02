@@ -56,7 +56,7 @@ classdef test_qrot < matlab.unittest.TestCase  %#ok<*PROP>
 
         function test_all_vector_inputs(self)
             quat = matspace.quaternions.qrot(self.axis, [self.angle, self.angle, self.angle2]);
-            self.verifyEqual(quat, [self.quat(:,1), self.quat(:,2), self.quat2(:,3)], AbsTol=self.tolerance);
+            self.verifyEqual(quat, [self.quat(:, 1), self.quat(:, 2), self.quat2(:, 3)], AbsTol=self.tolerance);
         end
 
         function test_null_one(self)

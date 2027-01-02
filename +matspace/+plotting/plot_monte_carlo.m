@@ -35,7 +35,7 @@ function [fig_hand] = plot_monte_carlo(time_one, data_one, varargin)
 %
 % Prototype:
 %     time     = 1:10;
-%     data     = rand(5,length(time));
+%     data     = rand(5, length(time));
 %     fig_hand = matspace.plotting.plot_monte_carlo(time, data, Description='Random Data');
 %
 %     % clean up
@@ -179,10 +179,10 @@ show_rms      = opts.show_rms;
 name1         = '';
 name2         = '';
 if length(names) >= 1 && ~isempty(names{1})
-    name1 = [names{1}, ': '];
+    name1 = [names{1},': '];
 end
 if length(names) >= 2 && ~isempty(names{2})
-    name2 = [names{2}, ': '];
+    name2 = [names{2},': '];
 end
 rms_xmin    = opts.rms_xmin;
 rms_xmax    = opts.rms_xmax;
@@ -204,18 +204,18 @@ end
 
 %% calculate RMS indices
 if show_rms
-    ix_rms_xmin1 = finde(time_one >= rms_xmin,1,'first');
-    ix_rms_xmax1 = finde(time_one <= rms_xmax,1,'last');
-    ix_rms_xmin2 = finde(time_two >= rms_xmin,1,'first');
-    ix_rms_xmax2 = finde(time_two <= rms_xmax,1,'last');
+    ix_rms_xmin1 = finde(time_one >= rms_xmin, 1, 'first');
+    ix_rms_xmax1 = finde(time_one <= rms_xmax, 1, 'last');
+    ix_rms_xmin2 = finde(time_two >= rms_xmin, 1, 'first');
+    ix_rms_xmax2 = finde(time_two <= rms_xmax, 1, 'last');
 end
 
 %% process non-deg data before trying to create any plots
 if comp_mode == modes.nondeg
-    [nondeg_time,ix1,ix2]  = intersect(time_one, time_two);
-    nondeg_data            = mean(data_two(:,ix2),1) - mean(data_one(:,ix1),1);
-    ix_rms_xmin_nondeg     = finde(nondeg_time >= rms_xmin,1,'first');
-    ix_rms_xmax_nondeg     = finde(nondeg_time <= rms_xmax,1,'last');
+    [nondeg_time, ix1, ix2]  = intersect(time_one, time_two);
+    nondeg_data            = mean(data_two(:, ix2), 1) - mean(data_one(:, ix1), 1);
+    ix_rms_xmin_nondeg     = finde(nondeg_time >= rms_xmin, 1, 'first');
+    ix_rms_xmax_nondeg     = finde(nondeg_time <= rms_xmax, 1, 'last');
     nondeg_rms             = scale * rms(nondeg_data(:, ix_rms_xmin_nondeg:ix_rms_xmax_nondeg), 'omitnan');
     if use_sub_plots
         fig_hand           = gobjects(1);
@@ -233,7 +233,7 @@ use_datetime = isdatetime(time_one) || isdatetime(time_two) || isdatetime(truth_
 fig_hand(1) = figure(Name=[description,' vs. Time'], Visible=fig_visible, Theme=fig_theme);
 
 % set colororder
-set(fig_hand(1), 'DefaultAxesColorOrder', colors);
+set(fig_hand(1), DefaultAxesColorOrder=colors);
 
 % get axes
 if use_sub_plots
@@ -252,18 +252,18 @@ if comp_mode ~= modes.multi
         % calculate RMS for legend
         if show_rms
             rms_data1 = scale * rms(data_one(:, ix_rms_xmin1:ix_rms_xmax1), 'omitnan');
-            this_name = [name1,'Mean (RMS: ',num2str(rms_data1,leg_format),')'];
+            this_name = [name1,'Mean (RMS: ',num2str(rms_data1, leg_format),')'];
         else
             this_name = [name1,'Mean'];
         end
         % plot data
-        plot(ax1, time_one, scale*data_one, 'b.-', 'DisplayName', this_name);
+        plot(ax1, time_one, scale*data_one, 'b.-', DisplayName=this_name);
     else
         % plot different cycles
-        p1 = plot(ax1, time_one, scale*data_one, '-', 'Color', [0.7 0.7 0.8]);
-        indiv_group = hggroup('DisplayName', [name1, 'Individual Runs']);
-        set(p1, 'Parent', indiv_group);
-        set(get(get(indiv_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+        p1 = plot(ax1, time_one, scale*data_one, '-', Color=[0.7 0.7 0.8]);
+        indiv_group = hggroup(DisplayName=[name1,'Individual Runs']);
+        set(p1, Parent=indiv_group);
+        set(get(get(indiv_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         % create the mean result
         temp_mean = scale*mean(data_one, data_dim, 'omitnan');
         % plot the sigmas
@@ -271,9 +271,9 @@ if comp_mode ~= modes.multi
             temp_std = std(data_one, std_flag, data_dim, 'omitnan');
             p2 = plot(ax1, time_one, temp_mean + scale*temp_std, 'c.-');
             p3 = plot(ax1, time_one, temp_mean - scale*temp_std, 'c.-');
-            sigmas_group = hggroup('DisplayName', [name1, '\pm', num2str(plot_sigmas), '\sigma']);
-            set([p2 p3], 'Parent', sigmas_group);
-            set(get(get(sigmas_group,'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+            sigmas_group = hggroup(DisplayName=[name1,'\pm',num2str(plot_sigmas),'\sigma']);
+            set([p2 p3], Parent=sigmas_group);
+            set(get(get(sigmas_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         end
         % plot the percentiles
         if ~isempty(plot_percents) && ~isnan(plot_percents(1)) && plot_percents(1) > 0
@@ -283,18 +283,18 @@ if comp_mode ~= modes.multi
             for i = 1:numel(plot_percents)
                 p(i) = plot(ax1, time_one, per(i, :), 'c.-'); %, 'DisplayName', [num2str(plot_percents(i)),'%']);
             end
-            percents_group = hggroup('DisplayName', name1 + join(split(string(num2str(plot_percents))), '%/') + "%");
-            set(p, 'Parent', percents_group);
-            set(get(get(percents_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+            percents_group = hggroup(DisplayName=name1 + join(split(string(num2str(plot_percents))), '%/') + "%");
+            set(p, Parent=percents_group);
+            set(get(get(percents_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         end
         % plot the mean results
         if show_rms
             rms_data1 = rms(temp_mean, 'omitnan');
-            this_name = [name1,'Mean (RMS: ',num2str(rms_data1,leg_format),')'];
+            this_name = [name1,'Mean (RMS: ',num2str(rms_data1, leg_format),')'];
         else
             this_name = [name1,'Mean'];
         end
-        plot(ax1, time_one, temp_mean, 'b.-', 'LineWidth', 2, 'DisplayName', this_name);
+        plot(ax1, time_one, temp_mean, 'b.-', LineWidth=2, DisplayName=this_name);
     end
 else
     % In multi-mode, calculate RMS if necessary
@@ -305,9 +305,9 @@ else
     p1 = plot(ax1, time_one, scale*data_one, '.-');
     for i = 1:length(p1)
         if show_rms
-            set(p1(i), 'DisplayName', [names{i}, ' (RMS: ', num2str(rms_data1(i))]);
+            set(p1(i), DisplayName=[names{i},' (RMS: ',num2str(rms_data1(i))]);
         else
-            set(p1(i), 'DisplayName', names{i});
+            set(p1(i), DisplayName=names{i});
         end
     end
 end
@@ -316,24 +316,24 @@ if comp_mode == modes.nondeg
     if size(data_two, data_dim) == 1
         if show_rms
             rms_data2 = scale*rms(data_two(:, ix_rms_xmin2:ix_rms_xmax2), 'omitnan');
-            this_name = [name2,'Mean (RMS: ',num2str(rms_data2,leg_format),')'];
+            this_name = [name2,'Mean (RMS: ',num2str(rms_data2, leg_format),')'];
         else
             this_name = [name2,'Mean'];
         end
-        plot(ax1, time_two, scale*data_two, '.-', 'Color', [0 0.8 0], 'DisplayName', this_name);
+        plot(ax1, time_two, scale*data_two, '.-', Color=[0 0.8 0], DisplayName=this_name);
     else
-        p1 = plot(ax1, time_two, scale*data_two, '-', 'Color', [0.7 0.8 0.7]);
-        indiv_group = hggroup('DisplayName', [name2, 'Individual Runs']);
-        set(p1, 'Parent', indiv_group);
-        set(get(get(indiv_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+        p1 = plot(ax1, time_two, scale*data_two, '-', Color=[0.7 0.8 0.7]);
+        indiv_group = hggroup(DisplayName=[name2,'Individual Runs']);
+        set(p1, Parent=indiv_group);
+        set(get(get(indiv_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         temp_mean = scale*mean(data_two, data_dim, 'omitnan');
         if ~isnan(plot_sigmas) && plot_sigmas > 0
             temp_std = std(data_two, std_flag, data_dim, 'omitnan');
             p2 = plot(ax1, time_two, temp_mean + scale*temp_std, 'g.-');
             p3 = plot(ax1, time_two, temp_mean - scale*temp_std, 'g.-');
-            sigmas_group = hggroup('DisplayName', [name2, '\pm', num2str(plot_sigmas), '\sigma']);
-            set([p2 p3], 'Parent', sigmas_group);
-            set(get(get(sigmas_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+            sigmas_group = hggroup(DisplayName=[name2,'\pm',num2str(plot_sigmas),'\sigma']);
+            set([p2 p3], Parent=sigmas_group);
+            set(get(get(sigmas_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         end
         if ~isempty(plot_percents) && ~isnan(plot_percents(1)) && plot_percents(1) > 0
             per = scale * prctile(data_two, plot_percents);
@@ -341,22 +341,22 @@ if comp_mode == modes.nondeg
             for i = 1:numel(plot_percents)
                 p(i) = plot(ax1, time_two, per(i, :), 'c.-'); %, 'DisplayName', [num2str(plot_percents(i)),'%']);
             end
-            percents_group = hggroup('DisplayName', name1 + join(split(string(num2str(plot_percents))), '%/') + "%");
-            set(p, 'Parent', percents_group);
-            set(get(get(percents_group, 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'on');
+            percents_group = hggroup(DisplayName=name1 + join(split(string(num2str(plot_percents))), '%/') + "%");
+            set(p, Parent=percents_group);
+            set(get(get(percents_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         end
         if show_rms
             rms_data2 = rms(temp_mean, 'omitnan');
-            this_name = [name2,'Mean (RMS: ',num2str(rms_data2,leg_format),')'];
+            this_name = [name2,'Mean (RMS: ',num2str(rms_data2, leg_format),')'];
         else
             this_name = [name2,'Mean'];
         end
-        plot(ax1, time_two, temp_mean, '.-', 'Color', [0 0.8 0], 'LineWidth', 2, 'DisplayName', this_name);
+        plot(ax1, time_two, temp_mean, '.-', Color=[0 0.8 0], LineWidth=2, DisplayName=this_name);
     end
 end
 
 % label plot
-title(get(fig_hand(1), 'name'), 'interpreter', 'none');
+title(get(fig_hand(1), 'name'), Interpreter='none');
 if use_datetime
     xlabel('Time');
 else
@@ -376,18 +376,18 @@ xlim(xl);
 
 % optionally plot truth
 if ~isempty(truth_time) && ~isempty(truth_data) && ~all(all(isnan(truth_data)))
-    p4 = plot(truth_time, scale*truth_data, '.-', 'Color', truth_color, 'MarkerFaceColor', ...
-        truth_color, 'LineWidth', 2);
+    p4 = plot(truth_time, scale*truth_data, '.-', Color=truth_color, ...
+        MarkerFaceColor=truth_color, LineWidth=2);
     if length(truth_name) > 1
         for i = 1:length(p4)
-            set(p4(i), 'DisplayName', truth_name{i});
+            set(p4(i), DisplayName=truth_name{i});
         end
     else
-        truth_group = hggroup('DisplayName', truth_name{1});
-        set(p4, 'Parent', truth_group);
-        set(get(get(truth_group,'Annotation'),'LegendInformation'),'IconDisplayStyle','on');
+        truth_group = hggroup(DisplayName=truth_name{1});
+        set(p4, Parent=truth_group);
+        set(get(get(truth_group, 'Annotation'), 'LegendInformation'), IconDisplayStyle='on');
         for i = 2:length(p4)
-            set(p4(i), 'Color', truth_color2);
+            set(p4(i), Color=truth_color2);
         end
     end
 end
@@ -400,7 +400,7 @@ end
 % turn on grid/legend
 grid on;
 lg = legend('show');
-set(lg, 'Location', 'best');
+set(lg, Location='best');
 
 % create second Y axis
 if ~isnan(second_y_scale) && second_y_scale ~= 0
@@ -418,7 +418,7 @@ if comp_mode == modes.nondeg
     if use_sub_plots
         ax2 = subplot(2, 1, 2);
         hold on;
-        title(title_name, 'interpreter', 'none');
+        title(title_name, Interpreter='none');
     else
         fig_hand(2) = figure(Name=title_name, Visible=fig_visible, Theme=fig_theme);
         ax2 = axes;
@@ -438,11 +438,11 @@ if comp_mode == modes.nondeg
 
     % turn on grid/legend
     if show_rms
-        lg = legend(p5, [description,' Difference (RMS: ',num2str(nondeg_rms,leg_format),')']);
+        lg = legend(p5, [description,' Difference (RMS: ',num2str(nondeg_rms, leg_format),')']);
     else
         lg = legend(p5, description);
     end
-    set(lg, 'Location', 'best');
+    set(lg, Location='best');
     grid on;
 
     % plot RMS lines
@@ -461,7 +461,7 @@ if comp_mode == modes.nondeg
     end
 
     % link to earlier plot
-    linkaxes([ax1 ax2],'x');
+    linkaxes([ax1 ax2], 'x');
 end
 
 % setup plots

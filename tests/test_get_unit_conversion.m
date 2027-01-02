@@ -32,7 +32,7 @@ classdef test_get_unit_conversion < matlab.unittest.TestCase  %#ok<*PROP>
             rad2asec = matspace.const.RAD2ARCSEC;
             self.check('arcsecond', 'rad', 'asec', rad2asec);
             self.check('milliarcsecond', 'rad', 'mas', 1e3 * rad2asec);
-            self.check('microarcsecond', 'rad', [matspace.const.MICRO_SIGN, 'as'], 1e6 * rad2asec);
+            self.check('microarcsecond', 'rad', [matspace.const.MICRO_SIGN,'as'], 1e6 * rad2asec);
         end
 
         function test_meters(self)

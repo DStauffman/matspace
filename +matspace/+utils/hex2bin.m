@@ -19,7 +19,7 @@ function [binstr] = hex2bin(hexstr, leading_zeros, kwargs)
 %     assert(strcmp(bin, '1000 1001 1010 1011 1100 1101 1110 1111'));
 %     bin = matspace.utils.hex2bin({'00', 'A0', 'FF'});
 %     assert(all(cellfun(@strcmp, bin, {'00000000', '10100000', '11111111'})));
-%     bin = matspace.utils.hex2bin("FFFF 0000", "group", 8);
+%     bin = matspace.utils.hex2bin("FFFF 0000", Group=8);
 %     assert(strcmp(bin, "11111111 11111111 00000000 00000000"));
 %     bin = matspace.utils.hex2bin(["00", "A0", "FF"]);
 %     assert(all(strcmp(bin, ["00000000", "10100000", "11111111"])));
@@ -164,14 +164,14 @@ if spaces > 0
         new(temp+spaces-i) = old(temp);
     end
     % deal with the final block that might be shorter than the rest
-    temp = 1:(mod(orig_len-1,pad)+1);
+    temp = 1:(mod(orig_len-1, pad)+1);
     new(temp) = old(temp);
 else
     new = old;
 end
 
 %% Subfunctions - mustBeTwoMult(x)
-function mustBeTwoMult(x)
+function [] = mustBeTwoMult(x)
 % validates the grouping options
 if ~any(x == [0 2 4 8 16 32])
     eidType = 'matspace:utils:BadGrouping';
@@ -180,7 +180,7 @@ if ~any(x == [0 2 4 8 16 32])
 end
 
 %% Subfunctions - mustBeBinaryStr
-function mustBeHexStr(x)
+function [] = mustBeHexStr(x)
 % validates the allowed binary string characters, either 0, 1 or space
 
 % hard-coded values

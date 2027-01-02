@@ -46,7 +46,7 @@ for i = 1:length(coder_files)
     orig_file = fullfile(coder_files(i).folder, coder_files(i).name);
     [~, function_name] = fileparts(orig_file);
     mex_file = fullfile(mex_dir, [function_name,'.',mexext]);
-    rep_file = fullfile(mex_dir, [orig_file(length(package_root) + 1:end-1), mexext]);
+    rep_file = fullfile(mex_dir, [orig_file(length(package_root) + 1:end-1),mexext]);
     rep_folder = fileparts(rep_file);
     if ~isfolder(rep_folder)
         matspace.utils.setup_dir(rep_folder, false, false);

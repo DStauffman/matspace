@@ -50,16 +50,16 @@ ignore_classes    = true;
 
 % open file if not already specified
 if isempty(fid)
-    filename = fullfile(pwd,'all_prototypes.m');
+    filename = fullfile(pwd, 'all_prototypes.m');
     if verbose
         fprintf(1, 'Opening %s for writing.\n', filename);
     end
-    fid = fopen(filename,'wt');
+    fid = fopen(filename, 'wt');
     if fid == -1
-        error('matspace:utils:BadFileOpen','Unable to open "%s" for writing.',filename);
+        error('matspace:utils:BadFileOpen', 'Unable to open "%s" for writing.', filename);
     end
-    fprintf(fid,'%s\n','function [] = all_prototypes() %#ok<*DEFNU>');
-    fprintf(fid,'%s\n\n','    main()');
+    fprintf(fid, '%s\n', 'function [] = all_prototypes() %#ok<*DEFNU>');
+    fprintf(fid, '%s\n\n', '    main()');
 end
 
 % list the current folder contents
@@ -88,12 +88,12 @@ for i = 1:length(list)
             if verbose
                 fprintf(1, 'Processing file: %s\n', this_name);
             end
-            temp_fid = fopen(this_name,'rt');
+            temp_fid = fopen(this_name, 'rt');
             if temp_fid == -1
                 error('matspace:utils:BadFileOpen', 'Unable to open "%s" for reading.', this_name);
             end
             % read file
-            lines = textscan(temp_fid, '%s', inf, 'Delimiter', '\n');
+            lines = textscan(temp_fid, '%s', inf, Delimiter='\n');
             % close file
             fclose(temp_fid);
             % keep contents of first cell from textscan command
@@ -123,7 +123,7 @@ for i = 1:length(list)
             this_prototype = cellfun(@(x) x(3:end), lines(ix1_first+1:ix2_first-1), UniformOutput=false);
             % write out prototype
             fprintf(fid, '%s\n', ['%% ',this_name]);
-            fprintf(fid, '%s\n', ['function [] = function_',num2str(counter,'%04i'),'()']);
+            fprintf(fid, '%s\n', ['function [] = function_',num2str(counter, '%04i'),'()']);
             for j = 1:length(this_prototype)
                 fprintf(fid, '%s\n', this_prototype{j});
             end

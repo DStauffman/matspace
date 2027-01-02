@@ -15,5 +15,4 @@ function [out] = fun_is_dict(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isa(x, 'dictionary');
-end
+out = isa(x, 'dictionary');

@@ -20,7 +20,7 @@ classdef test_generic_bin_cat < matlab.unittest.TestCase
             mkdir(self.folder);
             data = {[1 2 3], [0 255], 7};
             for i = 1:length(data)
-                fid = fopen([self.location, num2str(i, '%03i'), '.bin'], 'w');
+                fid = fopen([self.location,num2str(i, '%03i'),'.bin'], 'w');
                 fwrite(fid, data{i}, 'uint8');
                 fclose(fid);
             end

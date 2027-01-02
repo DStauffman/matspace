@@ -1,13 +1,13 @@
 % Plot some quaternion differences.
 
 %% Imports
-import matspace.quaternions.quat_from_euler
-import matspace.quaternions.quat_mult
-import matspace.quaternions.quat_norm
 import matspace.plotting.colors.get_color_lists
 import matspace.plotting.Opts
 import matspace.plotting.plot_quaternion
 import matspace.plotting.plot_time_difference
+import matspace.quaternions.quat_from_euler
+import matspace.quaternions.quat_mult
+import matspace.quaternions.quat_norm
 
 %% Script
 % build data

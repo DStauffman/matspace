@@ -15,5 +15,4 @@ function [out] = fun_is_log_level(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isscalar(x) && isnumeric(x) && x >= 0 && x <= 20;
-end
+out = isscalar(x) && isnumeric(x) && x >= 0 && x <= 20;

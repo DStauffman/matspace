@@ -15,5 +15,4 @@ function [out] = fun_is_extra_plotter(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isempty(x) || isa(x, 'function_handle');
-end
+out = isempty(x) || isa(x, 'function_handle');

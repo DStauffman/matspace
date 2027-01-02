@@ -234,7 +234,7 @@ switch prefix
         else
             mult = 1e6 * RAD2ARCSEC;
         end
-        label = [MICRO_SIGN, 'as'];
+        label = [MICRO_SIGN,'as'];
     otherwise
         error('matspace:plotting:InvalidPrefix', 'Unexpected value for units prefix: "%s".', prefix);
 end

@@ -187,8 +187,8 @@ end
 
 
 %% Subfunctions - mustBeDoubleOrDatetime
-function mustBeDoubleOrDatetime(x)
+function [] = mustBeDoubleOrDatetime(x)
 
 if ~isnumeric(x) && ~isdatetime(x)
-    throwAsCaller(MException('matspace:plotting:BadTimeValue','Input must be numeric or datetime.'))
+    throwAsCaller(MException('matspace:plotting:BadTimeValue', 'Input must be numeric or datetime.'))
 end

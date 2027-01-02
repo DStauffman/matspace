@@ -12,10 +12,10 @@ function [out] = fix_rollover(data, roll, log_level, dim)
 %     data .... : (1xN) or (Nx1) input vector of unsigned integers with rollovers present [int]
 %                 (MxN) on (NxM) if dim is present and specified
 %     roll .... : (scalar) value at which rollover occurs [num]
-%     log_level : (scalar) optional argument for the level of logging to output to the command window, from (1:10) [num]
+%     log_level : |opt| (scalar) level of logging to output to the command window, from (1:10), default is 10 [num]
 %                              < 5  no information is displayed
 %                              >=5  number of top to bottom, or bottom to top rollovers is displayed
-%     dim ..... : (scalar) optional dimension to operate on a matrix input, from {1, 2} [num]
+%     dim ..... : |opt| (scalar) dimension to operate on a matrix input, from {1, 2} [num]
 %
 % Output:
 %     out ..... : (1xN) on (Nx1) output vector after rollovers have been corrected [num]
@@ -37,34 +37,34 @@ function [out] = fix_rollover(data, roll, log_level, dim)
 %     4.  Updated by David C. Stauffer in April 2020 to support matrices and a dimension argument,
 %         and put into a package.
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+arguments
+    data {mustBeNumeric}
+    roll (1, 1) {mustBeNumeric}
+    log_level {mustBeScalarOrEmpty, mustBeNumeric} = 10
+    dim {mustBeScalarOrEmpty, mustBeNumeric} = []
+end
 
 % Imports
 import matspace.utils.fix_rollover % Note: this calls itself recursively
 
-% optional inputs
-switch nargin
-    case 2
-        log_level = 10;
-    case 3
-        % nop
-    case 4
-        % call recursively with vector input
-        out = zeros(size(data));
-        switch dim
-            case 1
-                for i = 1:size(data, 2)
-                    out(:, i) = fix_rollover(data(:, i), roll, log_level);
-                end
-            case 2
-                for i = 1:size(data, 1)
-                    out(i, :) = fix_rollover(data(i, :), roll, log_level);
-                end
-            otherwise
-                error('matspace:utils:BadDimension', 'Unexpected dimension: "%i"', dim);
-        end
-        return
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+% call recursively with vector inputs when given a dimension
+if ~isempty(dim)
+    out = zeros(size(data));
+    switch dim
+        case 1
+            for i = 1:size(data, 2)
+                out(:, i) = fix_rollover(data(:, i), roll, log_level);
+            end
+        case 2
+            for i = 1:size(data, 1)
+                out(i, :) = fix_rollover(data(i, :), roll, log_level);
+            end
+        otherwise
+            error('matspace:utils:BadDimension', 'Unexpected dimension: "%i"', dim);
+    end
+    return
 end
 % default log level
 if isempty(log_level)
@@ -99,7 +99,7 @@ if ~isempty(roll_ix)
     end
     % display a warning based on the log level
     if log_level >= 5
-        warning('matspace:utils:Rollover', ['corrected ', num2str(length(roll_ix)-1),' bottom to top rollover(s)']);
+        warning('matspace:utils:Rollover', ['corrected ',num2str(length(roll_ix)-1),' bottom to top rollover(s)']);
     end
 end
 
@@ -116,7 +116,7 @@ if ~isempty(roll_ix)
     end
     % display a warning based on the log level
     if log_level >= 5
-        warning('matspace:utils:Rollover', ['corrected ', num2str(length(roll_ix)-1),' top to bottom rollover(s)']);
+        warning('matspace:utils:Rollover', ['corrected ',num2str(length(roll_ix)-1),' top to bottom rollover(s)']);
     end
 end
 
@@ -126,7 +126,7 @@ out = data + compensation_b2t + compensation_t2b;
 % double check for remaining rollovers
 if any(diff(out)> (roll/2)) || any(diff(out) < -(roll/2))
     if log_level >= 5
-        warning('matspace:utils:RepeatedRollover','A rollover was fixed recursively');
+        warning('matspace:utils:RepeatedRollover', 'A rollover was fixed recursively');
     end
-    out = fix_rollover(out,roll,log_level);
+    out = fix_rollover(out, roll, log_level);
 end

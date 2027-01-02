@@ -15,5 +15,4 @@ function [out] = fun_is_gnd(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isempty(x) || isstruct(x);
-end
+out = isempty(x) || isstruct(x);

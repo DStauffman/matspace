@@ -24,7 +24,7 @@ classdef test_dms2d < matlab.unittest.TestCase
     methods (Test)
         function test_scalar(self)
             for i = 1:length(self.deg)
-                out = matspace.units.dms2d(self.dms(:,i));
+                out = matspace.units.dms2d(self.dms(:, i));
                 self.verifyEqual(out, self.deg(i), AbsTol=1e-14);
             end
         end

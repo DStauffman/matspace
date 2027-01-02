@@ -15,5 +15,4 @@ function [out] = fun_is_bound(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isscalar(x) && (isnumeric(x) || isdatetime(x));
-end
+out = isscalar(x) && (isnumeric(x) || isdatetime(x));

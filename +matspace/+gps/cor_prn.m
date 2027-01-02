@@ -1,4 +1,4 @@
-function cor = cor_prn(prn1, prn2, shift, form)
+function [cor] = cor_prn(prn1, prn2, shift, form)
 
 % COR_PRN  is the correlation of PRN codes with an optional shift.
 %

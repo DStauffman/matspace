@@ -27,21 +27,20 @@ function [] = copy_files_to_mex(package_root, function_name, output_dir, replace
 %
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
+%     2.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+%% Arguments
+arguments
+    package_root {mustBeTextScalar}
+    function_name {mustBeTextScalar}
+    output_dir {mustBeTextScalar}
+    replacements (:, 2) string = strings(0, 2)
+end
 
 %% Imports
 import matspace.utils.copy_files_to_mex % Note: calls itself recursively
 import matspace.utils.read_text_file
 import matspace.utils.write_text_file
-
-%% Optional inputs
-switch nargin
-    case 3
-        replacements = strings(0, 2);
-    case 4
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
-end
 
 %% Setup information
 temp         = split(function_name, '.');

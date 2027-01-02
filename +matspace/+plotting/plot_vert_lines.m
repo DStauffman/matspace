@@ -1,4 +1,4 @@
-function plot_vert_lines(ax, x, kwargs)
+function [] = plot_vert_lines(ax, x, kwargs)
 
 % PLOT_VERT_LINES  plots vertical lines at the given X values, such as the RMS start and stop times.
 %
@@ -18,7 +18,7 @@ function plot_vert_lines(ax, x, kwargs)
 % Prototype:
 %     f1 = figure;
 %     ax = axes(f1);
-%     plot(ax, 1:10,1:10);
+%     plot(ax, 1:10, 1:10);
 %     matspace.plotting.plot_vert_lines(ax, [2 5]);
 %
 %     % clean up
@@ -73,7 +73,7 @@ end
 % exclude lines from legend
 if ~show_in_legend
     for i = 1:length(h)
-        set(get(get(h(i), 'Annotation'), 'LegendInformation'), 'IconDisplayStyle', 'off');
+        set(get(get(h(i), 'Annotation'), 'LegendInformation'), IconDisplayStyle='off');
     end
 end
 

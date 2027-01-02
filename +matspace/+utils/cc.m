@@ -4,7 +4,7 @@
 try
     dbquit('all');  %#ok<DEBUGFUN>
 catch exception
-    if ~strcmp(exception.identifier,'MATLAB:dbOnlyInDebugMode')
+    if ~strcmp(exception.identifier, 'MATLAB:dbOnlyInDebugMode')
         throw(exception)
     end
 end

@@ -69,6 +69,6 @@ function [fig] = makeplot(distribution, values, use_toolbox)
     end
     fig = figure(Name=this_title, Visible='on', Theme='light');
     ax = axes(fig);
-    histogram(ax, values, edges, 'EdgeColor', 'none', 'FaceColor', this_color);
+    histogram(ax, values, edges, EdgeColor='none', FaceColor=this_color);
     title(ax, this_title);
 end

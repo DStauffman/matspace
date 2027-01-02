@@ -1,4 +1,4 @@
-function out = prn_01_to_m11(in)
+function [out] = prn_01_to_m11(in)
 
 % PRN_01_TO_m11  shifts from (0, 1) to (1, -1)
 %

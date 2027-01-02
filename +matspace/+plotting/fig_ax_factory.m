@@ -151,8 +151,8 @@ end
 
 
 %% Subfunctions - mustBeDoubleOrDatetime
-function mustBeOneOrTwo(x)
+function [] = mustBeOneOrTwo(x)
 
 if ~isscalar(x) && (isvector(x) && length(x) ~= 2)
-    throwAsCaller(MException('matspace:plotting:BadVecLength','Input must be exactly one or two elements.'))
+    throwAsCaller(MException('matspace:plotting:BadVecLength', 'Input must be exactly one or two elements.'))
 end

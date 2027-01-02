@@ -8,6 +8,7 @@ classdef test_icer < matlab.unittest.TestCase  %#ok<*PROP>
     %     row vectors
     %     bad values (should error)
     %     bad sizes (should error)
+    %     given and default names
 
     properties
         cost,
@@ -91,6 +92,16 @@ classdef test_icer < matlab.unittest.TestCase  %#ok<*PROP>
             self.verifyEqual(inc_qaly, 100, 'Incremental QALY mismatch.');
             self.verifyEqual(icer_out, 0.01, 'ICER mismatch.');
             self.verifyEqual(order, [nan; nan; nan; 1], 'Order mismatch.');
+        end
+
+        function test_names(self)
+            [~, ~, ~, ~, data] = matspace.stats.icer(self.cost, self.qaly, {'A', 'B', 'C', 'D'});
+            self.verifyEqual(data.Strategy, {'A'; 'B'; 'C'; 'D'});
+            self.verifyEqual(data.Order, self.order);
+            % an empty set of names uses the default ones
+            [inc_cost, ~, ~, ~, data] = matspace.stats.icer(self.cost, self.qaly, [], 1);
+            self.verifyEqual(data.Strategy, "Strategy " + string((1:4)'));
+            self.verifyEqual(inc_cost, [0; 500e3; 3e6]);
         end
     end
 end

@@ -70,7 +70,7 @@ end
 
 
 %% Subfunctions - mustBeDoubleOrDatetime
-function mustBeNumOrStrNum(x)
+function [] = mustBeNumOrStrNum(x)
 
 if isempty(x)
     % valid if empty
@@ -89,4 +89,4 @@ if iscell(x)
     end
 end
 % all other cases are invalid
-throwAsCaller(MException('matspace:plotting:BadSecUnits','Input must be exactly one or two elements.'))
+throwAsCaller(MException('matspace:plotting:BadSecUnits', 'Input must be exactly one or two elements.'))

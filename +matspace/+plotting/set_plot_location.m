@@ -1,4 +1,4 @@
-function [] = set_plot_location(fig_hand,location)
+function [] = set_plot_location(fig_hand, location)
 
 % SET_PLOT_LOCATION  sets the plot location on the screen
 %
@@ -6,18 +6,18 @@ function [] = set_plot_location(fig_hand,location)
 %     This function sets the position argument of a figure to move plots wherever desired
 %
 % Input:
-%     fig_hand : (1xN) list of figure handles [num]
-%     location : (1x4) or (1x2) vector of position arguments [num]
-%         ~ or ~ (row) string specifying location, from: {'full','fullscreen','huge','left','right','top','bottom','tile'} [char]
+%     fig_hand : |opt| (1xN) list of figure handles, default is the current figure [num]
+%     location : |opt| (1x4) or (1x2) vector of position arguments [num]
+%         ~ or ~ (row) string specifying location, from: {'full','fullscreen','huge','left','right','top','bottom','tile'}, default is 'full' [char]
 %
 % Output:
 %     (None)
 %
 % Prototype:
 %     fig_hand = figure();
-%     plot(0,0);
+%     plot(0, 0);
 %     location = 'full';
-%     matspace.plotting.set_plot_location(fig_hand,location);
+%     matspace.plotting.set_plot_location(fig_hand, location);
 %
 % Notes:
 %     1.  Expand to include a tile option in the future.
@@ -25,30 +25,23 @@ function [] = set_plot_location(fig_hand,location)
 % Change Log:
 %     1.  Written by David C. Stauffer in Sep 2014.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-% check for optional inputs
-switch nargin
-    case 0
-        fig_hand = gcf;
-        location = 'full';
-    case 1
-        location = 'full';
-    case 2
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    fig_hand (1, :) = gcf
+    location = 'full'
 end
 
 % parse possible commands
 if ~isnumeric(location)
     % get screen size
-    screen = get(0,'ScreenSize');
+    screen = get(0, 'ScreenSize');
     hw     = floor(screen(3)/2);
     hh     = floor(screen(4)/2);
     switch location
         case {'default'}
             return
-        case {'full','huge','fullscreen'}
+        case {'full', 'huge', 'fullscreen'}
             location    = screen;
         case {'left'}
             location    = screen;
@@ -78,4 +71,4 @@ if length(location) == 2
 end
 
 % set position/size
-set(fig_hand,'position',location);
+set(fig_hand, Position=location);

@@ -80,7 +80,7 @@ classdef test_plot_options < matlab.unittest.TestCase %#ok<*PROP>
 
     methods (Test)
         function test_saving(self, func)
-            fig = self.call(func, 'SavePlot', true, 'SavePath', fullfile(self.folder, 'chosen'));
+            fig = self.call(func, SavePlot=true, SavePath=fullfile(self.folder, 'chosen'));
             self.verifyNotEmpty(fig);
             self.verifyEqual(self.count('chosen'), length(fig));
             self.verifyEqual(self.count('default'), 0);
@@ -88,20 +88,20 @@ classdef test_plot_options < matlab.unittest.TestCase %#ok<*PROP>
 
         function test_save_path(self, func)
             self.opts.save_plot = true;
-            fig = self.call(func, 'SavePath', fullfile(self.folder, 'chosen'));
+            fig = self.call(func, SavePath=fullfile(self.folder, 'chosen'));
             self.verifyEqual(self.count('chosen'), length(fig));
             self.verifyEqual(self.count('default'), 0);
         end
 
         function test_not_saving(self, func)
             self.opts.save_plot = true;
-            self.call(func, 'SavePlot', false);
+            self.call(func, SavePlot=false);
             self.verifyEqual(self.count('default'), 0);
         end
 
         function test_labels(self, func)
             self.opts.case_name = 'Original';
-            fig = self.call(func, 'CaseName', 'Testing', 'Classify', 'UNCLASSIFIED');
+            fig = self.call(func, CaseName='Testing', Classify='UNCLASSIFIED');
             for i = 1:length(fig)
                 self.verifyTrue(startsWith(fig(i).Name, 'Testing - '));
                 self.verifyNotEmpty(findall(fig(i), 'String', 'UNCLASSIFIED'));
@@ -110,7 +110,7 @@ classdef test_plot_options < matlab.unittest.TestCase %#ok<*PROP>
         end
 
         function test_string_name(self, func)
-            fig = self.call(func, 'CaseName', "Testing");
+            fig = self.call(func, CaseName="Testing");
             self.verifyTrue(startsWith(fig(1).Name, 'Testing - '));
         end
 

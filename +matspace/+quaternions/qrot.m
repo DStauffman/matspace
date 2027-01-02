@@ -1,4 +1,4 @@
-function q = qrot(k, a)  %#codegen
+function [q] = qrot(k, a)  %#codegen
 
 % QROT  construct quaternion expressing rotation about a single axis
 %

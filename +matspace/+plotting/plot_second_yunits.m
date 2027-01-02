@@ -67,7 +67,7 @@ p1.ActionPostCallback = @mypostcallback;
 
 
 %% Subfunctions
-function mypostcallback(~, event)
+function [] = mypostcallback(~, event)
 
 % get axes object
 axes = event.Axes;
@@ -89,4 +89,6 @@ switch event.Axes.YAxisLocation
         axes.XLim = new_xlim;
         axes.YLim = axes.UserData.multiplier * new_ylim;
         yyaxis(axes, 'left');
+    otherwise
+        % nop - only the left and right axes are linked
 end

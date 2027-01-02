@@ -14,9 +14,9 @@ classdef test_is_between < matlab.unittest.TestCase
 
     methods (Test)
         function test_default(self)
-            self.verifyTrue(matspace.utils.is_between(5,4,6));
-            self.verifyFalse(matspace.utils.is_between(5,5,6));
-            self.verifyFalse(matspace.utils.is_between(5,4,5));
+            self.verifyTrue(matspace.utils.is_between(5, 4, 6));
+            self.verifyFalse(matspace.utils.is_between(5, 5, 6));
+            self.verifyFalse(matspace.utils.is_between(5, 4, 5));
         end
 
         function test_four_args(self)
@@ -25,15 +25,15 @@ classdef test_is_between < matlab.unittest.TestCase
             a = 0;
             b = 10;
 
-            self.verifyTrue(matspace.utils.is_between(0,a,b,[1 0]));
-            self.verifyTrue(matspace.utils.is_between(0,a,b,[1 1]));
-            self.verifyFalse(matspace.utils.is_between(0,a,b,[0 0]));
-            self.verifyFalse(matspace.utils.is_between(0,a,b,[0 1]));
+            self.verifyTrue(matspace.utils.is_between(0, a, b, [1 0]));
+            self.verifyTrue(matspace.utils.is_between(0, a, b, [1 1]));
+            self.verifyFalse(matspace.utils.is_between(0, a, b, [0 0]));
+            self.verifyFalse(matspace.utils.is_between(0, a, b, [0 1]));
 
-            self.verifyFalse(matspace.utils.is_between(10,a,b,[1 0]));
-            self.verifyTrue(matspace.utils.is_between(10,a,b,[1 1]));
-            self.verifyFalse(matspace.utils.is_between(10,a,b,[0 0]));
-            self.verifyTrue(matspace.utils.is_between(10,a,b,[0 1]));
+            self.verifyFalse(matspace.utils.is_between(10, a, b, [1 0]));
+            self.verifyTrue(matspace.utils.is_between(10, a, b, [1 1]));
+            self.verifyFalse(matspace.utils.is_between(10, a, b, [0 0]));
+            self.verifyTrue(matspace.utils.is_between(10, a, b, [0 1]));
         end
 
         function test_matrix_scalar_scalar(self)
@@ -42,7 +42,7 @@ classdef test_is_between < matlab.unittest.TestCase
             %      4     9     2
             c = magic(3);
             expectedResult = logical([0 0 1; 0 1 0; 1 0 0]);
-            self.verifyEqual(matspace.utils.is_between(c,3,7),expectedResult);
+            self.verifyEqual(matspace.utils.is_between(c, 3, 7), expectedResult);
         end
 
         function test_matrix_matrix_scalar(self)
@@ -51,7 +51,7 @@ classdef test_is_between < matlab.unittest.TestCase
             %      4     9     2
             c = magic(3);
             expectedResult = logical([1 0 1; 1 1 1; 1 0 0]);
-            self.verifyEqual(matspace.utils.is_between(c,3+eye(3),8,[1 1]),expectedResult);
+            self.verifyEqual(matspace.utils.is_between(c, 3+eye(3), 8, [1 1]), expectedResult);
         end
 
         function test_matrix_scalar_matrix(self)
@@ -60,20 +60,20 @@ classdef test_is_between < matlab.unittest.TestCase
             %      4     9     2
             c = magic(3);
             expectedResult = logical([0 0 1; 1 1 1; 1 0 0]);
-            self.verifyEqual(matspace.utils.is_between(c,2,6+eye,[0 1]),expectedResult);
+            self.verifyEqual(matspace.utils.is_between(c, 2, 6+eye, [0 1]), expectedResult);
         end
 
         function test_scalar_closed_bound(self)
-            self.verifyTrue(matspace.utils.is_between(6,5,6,1));
-            self.verifyFalse(matspace.utils.is_between(6,5,6,0));
+            self.verifyTrue(matspace.utils.is_between(6, 5, 6, 1));
+            self.verifyFalse(matspace.utils.is_between(6, 5, 6, 0));
         end
 
         function test_bad_arg_list(self)
-            self.verifyError(@() matspace.utils.is_between(1,2), 'matspace:UnexpectedNargin');
+            self.verifyError(@() matspace.utils.is_between(1, 2), 'MATLAB:minrhs');
         end
 
         function test_bad_boundaries(self)
-            self.verifyError(@() matspace.utils.is_between(1,2,3,[1 1 1]),'matspace:utils:BadBoundary');
+            self.verifyError(@() matspace.utils.is_between(1, 2, 3, [1 1 1]), 'matspace:utils:BadBoundary');
         end
 
         function test_datetimes(self)

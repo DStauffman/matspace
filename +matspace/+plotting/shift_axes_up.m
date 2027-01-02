@@ -4,7 +4,7 @@ function [] = shift_axes_up(figs, shift)
 %
 % Input:
 %     figs  : (1xN) figure handles to process
-%     shift : (scalar) |opt| Value to shift, from 0-1
+%     shift : (scalar) |opt| Value to shift, from 0-1, default is 0.08
 %
 % Output:
 %     (None)
@@ -25,15 +25,11 @@ function [] = shift_axes_up(figs, shift)
 % Change Log:
 %     1.  Written by David C. Stauffer in April 2020.
 %     2.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-% optional inputs
-switch nargin
-    case 1
-        shift = 0.08;
-    case 2
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    figs (1, :)
+    shift (1, 1) double = 0.08
 end
 
 % check shift values
@@ -77,7 +73,7 @@ for hfig = figs
             old_pos = get(haxs(a), 'Position');
             delta   = shift * old_pos(4);
             new_pos = old_pos + [0 delta 0 -delta];
-            set(haxs(a), 'Position', new_pos);
+            set(haxs(a), Position=new_pos);
         end
     end
 end

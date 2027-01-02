@@ -31,7 +31,7 @@ function [fig_hand, err] = plot_quaternion(description, time_one, quat_one, vara
 %
 %     time_two = 2:12;
 %     quat_two = repmat(q2, [1, length(time_two)]);
-%     quat_two(4,3) = quat_two(4,3) + 50e-6;
+%     quat_two(4, 3) = quat_two(4, 3) + 50e-6;
 %     quat_two = matspace.quaternions.quat_norm(quat_two);
 %
 %     opts = matspace.plotting.Opts();
@@ -169,7 +169,7 @@ unmatched_args = namedargs2cell(unmatched);
     ShowRms=show_rms, ...
     LegendLoc=legend_loc, ...
     ShowExtra=show_extra, ...
-    SecondUnits=second_units,...
+    SecondUnits=second_units, ...
     LogLevel=log_level);
 
 if ~skip_setup_plots

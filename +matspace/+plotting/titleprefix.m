@@ -1,4 +1,4 @@
-function titleprefix(fig_hand,prefix)
+function [] = titleprefix(fig_hand, prefix)
 
 % TITLEPREFIX  add title prefix to single axis figures.
 %
@@ -23,9 +23,9 @@ function titleprefix(fig_hand,prefix)
 % Prototype:
 %     f1 = figure(5);
 %     hold on;
-%     set(gcf,'name','fig5');
+%     set(gcf, Name='fig5');
 %     title('somethingA');
-%     plot(linspace(0,3600),1+randn(1,100),'r');
+%     plot(linspace(0, 3600), 1+randn(1, 100), 'r');
 %     legend('r');
 %     xlabel('something [sec]');
 %     ylabel('something');
@@ -33,15 +33,15 @@ function titleprefix(fig_hand,prefix)
 %
 %     f2 = figure(6);
 %     hold on;
-%     set(gcf,'name','fig6');
+%     set(gcf, Name='fig6');
 %     title('somethingB');
-%     plot(linspace(0,3600),1+randn(1,100),'r');
+%     plot(linspace(0, 3600), 1+randn(1, 100), 'r');
 %     legend('r');
 %     xlabel('something [sec]');
 %     ylabel('something');
 %     grid on;
 %
-%     matspace.plotting.titleprefix([f1 f2],'pre\pre_');
+%     matspace.plotting.titleprefix([f1 f2], 'pre\pre_');
 %
 %     % clean up
 %     close([f1 f2]);
@@ -57,15 +57,15 @@ function titleprefix(fig_hand,prefix)
 %% Tests
 % confirm that handles are valid figures, and that they have at least one axis child
 if any(~ishandle(fig_hand))
-    warning('matspace:plotting:BadFigure','invalid figure handle specified');
+    warning('matspace:plotting:BadFigure', 'invalid figure handle specified');
     return
 end
-haxs = get(fig_hand,'children');
+haxs = get(fig_hand, 'children');
 if ~iscell(haxs)
     haxs = {haxs};
 end
-if any(cellfun(@isempty,haxs))
-    warning('matspace:plotting:BadAxes','specified figure does not contain axis');
+if any(cellfun(@isempty, haxs))
+    warning('matspace:plotting:BadAxes', 'specified figure does not contain axis');
     return
 end
 
@@ -75,37 +75,37 @@ for i = 1:length(fig_hand)
         this_axis = haxs{i}(j);
         % permit if title property exists
         try
-            htit = get(this_axis,'title');
+            htit = get(this_axis, 'title');
         catch exception
-            if any(strcmp(exception.identifier,{'MATLAB:class:InvalidProperty','MATLAB:hg:InvalidProperty'}))
+            if any(strcmp(exception.identifier, {'MATLAB:class:InvalidProperty', 'MATLAB:hg:InvalidProperty'}))
                 htit = [];
             else
                 rethrow(exception);
             end
         end
         % permit when handle is not tagged as legend
-        if strcmp('legend',get(this_axis,'tag'))
+        if strcmp('legend', get(this_axis, 'tag'))
             htit = [];
         end
         % modify if all tests say it is permitted
         if ~isempty(htit)
             % format title prefix based on interpreter value
-            switch get(htit,'Interpreter')
-                case {'latex','tex'}
-                    fprefix = strrep(prefix,'\','\\');
-                    fprefix = strrep(fprefix,'_','\_');
+            switch get(htit, 'Interpreter')
+                case {'latex', 'tex'}
+                    fprefix = strrep(prefix, '\', '\\');
+                    fprefix = strrep(fprefix, '_', '\_');
                 case 'none'
                     fprefix = prefix;
                 otherwise
                     error('matspace:plotting:BadTitleInterpreterOption', 'Unexpected value for the title interpreter.');
             end
-            old_title = get(htit,'string');
+            old_title = get(htit, 'string');
             if ~isempty(old_title)
-                set(htit,'string',[fprefix,old_title]);
+                set(htit, String=[fprefix,old_title]);
             end
         end
     end
     % also modify figure name
-    old_name = get(fig_hand(i),'name');
-    set(fig_hand(i),'name',[prefix,old_name]);
+    old_name = get(fig_hand(i), 'name');
+    set(fig_hand(i), Name=[prefix,old_name]);
 end

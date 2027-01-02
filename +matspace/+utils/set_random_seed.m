@@ -1,4 +1,4 @@
-function [] = set_random_seed(is_repeatable,seed,num_cycles,cycle)
+function [] = set_random_seed(is_repeatable, seed, num_cycles, cycle)
 
 % SET_RANDOM_SEED  sets the random seed in such a way as to force parfor loops to be independent.
 %
@@ -20,7 +20,7 @@ function [] = set_random_seed(is_repeatable,seed,num_cycles,cycle)
 %     seed          = 0;
 %     num_cycles    = 5;
 %     cycle         = 1;
-%     matspace.utils.set_random_seed(is_repeatable,seed,num_cycles,cycle);
+%     matspace.utils.set_random_seed(is_repeatable, seed, num_cycles, cycle);
 %
 % Notes:
 %     1.  Sequences that are not repeatable use a seed based on the current time.
@@ -32,8 +32,8 @@ function [] = set_random_seed(is_repeatable,seed,num_cycles,cycle)
 %     4.  Updated by David C. Stauffer in December 2026 to use a different seed each time when not repeatable.
 
 if is_repeatable
-    rndstr = RandStream.create('mrg32k3a','NumStreams',num_cycles,'StreamIndices',cycle,'Seed',seed(cycle));
+    rndstr = RandStream.create('mrg32k3a', NumStreams=num_cycles, StreamIndices=cycle, Seed=seed(cycle));
 else
-    rndstr = RandStream.create('mrg32k3a','NumStreams',num_cycles,'StreamIndices',cycle,'Seed','shuffle');
+    rndstr = RandStream.create('mrg32k3a', NumStreams=num_cycles, StreamIndices=cycle, Seed='shuffle');
 end
 RandStream.setGlobalStream(rndstr);

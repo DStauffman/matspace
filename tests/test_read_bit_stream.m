@@ -44,7 +44,7 @@ classdef test_read_bit_stream < matlab.unittest.TestCase  %#ok<*PROP>
         function test_nominal(self)
             [lines, position] = self.read(self.data, 'ieee-be', 2, false);
             self.verifyLength(lines, 10);
-            self.verifyEqual(lines(1), string([repmat('0', 1, 30), '11 ', repmat('1', 1, 30), '01 =']));
+            self.verifyEqual(lines(1), string([repmat('0', 1, 30),'11 ',repmat('1', 1, 30),'01 =']));
             self.verifyEqual(lines(2), "uint32 = 3 4294967293");
             self.verifyEqual(lines(3), "int32 = 3 -3");
             self.verifyEqual(lines(10), "double = 1.5");

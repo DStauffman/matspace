@@ -1,4 +1,4 @@
-function quat_new = quat_prop(quat, delta_ang, renorm)  %#codegen
+function [quat_new] = quat_prop(quat, delta_ang, renorm)  %#codegen
 
 % QUAT_PROP  approximate propagation of a quaternion using a small delta angle.
 %
@@ -11,7 +11,7 @@ function quat_new = quat_prop(quat, delta_ang, renorm)  %#codegen
 %
 % Prototype:
 %     quat      = [0;0;0;1];
-%     delta_ang = [0.01,0.02,0.03];
+%     delta_ang = [0.01, 0.02, 0.03];
 %     renorm    = true;
 %     quat_new  = matspace.quaternions.quat_prop(quat, delta_ang, renorm);
 %

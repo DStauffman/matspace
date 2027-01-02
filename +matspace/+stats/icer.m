@@ -15,10 +15,10 @@ function [inc_cost, inc_qaly, icer_out, order, data] = icer(cost, qaly, names, b
 % Input:
 %     cost .... : (Mx1) cost of each strategy [dollars]
 %     qaly .... : (Mx1) quality adjusted life years (QALY) gained by each strategy [life years]
-%     names ... : {Mx1} names of the different strategies
-%     baseline  : (scalar) index of baseline strategy to use for cost comparisons, if not nan [num]
-%     make_plot : (scalar) true/false flag for whether to plot the data [bool]
-%     opts .... : (class) plotting options, see Opts.m for details
+%     names ... : |opt| {Mx1} names of the different strategies
+%     baseline  : |opt| (scalar) index of baseline strategy to use for cost comparisons, if not nan [num]
+%     make_plot : |opt| (scalar) true/false flag for whether to plot the data, default is false [bool]
+%     opts .... : |opt| (class) plotting options, see Opts.m for details
 %
 % Output:
 %     inc_cost  : (Nx1) incremental costs [dollars] - see note 1
@@ -50,32 +50,20 @@ function [inc_cost, inc_qaly, icer_out, order, data] = icer(cost, qaly, names, b
 %         make a plot.
 %     3.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     4.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     5.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+%% Arguments
+arguments
+    cost {mustBeNumeric}
+    qaly {mustBeNumeric}
+    names = []
+    baseline (1, 1) double = nan
+    make_plot (1, 1) logical = false
+    opts (1, 1) matspace.plotting.Opts = matspace.plotting.Opts()
+end
 
 %% Imports
-import matspace.plotting.Opts
 import matspace.plotting.setup_plots
-
-%% check for optional inputs
-switch nargin
-    case 2
-        names     = [];
-        baseline  = nan;
-        make_plot = false;
-        opts      = Opts();
-    case 3
-        baseline  = nan;
-        make_plot = false;
-        opts      = Opts();
-    case 4
-        make_plot = false;
-        opts      = Opts();
-    case 5
-        opts      = Opts();
-    case 6
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
-end
 
 %% check inputs
 if ~all(cost > 0, 'all')
@@ -126,7 +114,7 @@ while true
         % find the first occurence (increment by one to find the one less effective than the last)
         bad = find(diff(sorted_qaly) < 0, 1, 'first') + 1;
         if isempty(bad)
-            error('matspace:stats:BadIcerReduction','Index should never be empty, something unexpected happened.');
+            error('matspace:stats:BadIcerReduction', 'Index should never be empty, something unexpected happened.');
         end
         % update the mask and continue to next pass of while loop
         keep(ix_sort(bad)) = [];
@@ -143,7 +131,7 @@ while true
         % find the first bad occurence
         bad = find(diff(icer_out) < 0, 1, 'first');
         if isempty(bad)
-            error('matspace:stats:BadIcerReduction','Index should never be empty, something unexpected happened.');
+            error('matspace:stats:BadIcerReduction', 'Index should never be empty, something unexpected happened.');
         end
         % update mask and continue to next pass
         keep(ix_sort(bad)) = [];
@@ -187,10 +175,10 @@ if nargout > 4
     full_inc_qalys(ix) = inc_qaly;
     full_icers(ix)     = icer_out;
     % more explicit column names (than simply using the variable names)
-    cols = {'Strategy','Cost', 'QALYs', 'Increment_Costs', 'Incremental_QALYs', 'ICER', 'Order'};
+    cols = {'Strategy', 'Cost', 'QALYs', 'Increment_Costs', 'Incremental_QALYs', 'ICER', 'Order'};
     % make the whole data set into a table
     data = table(names, cost, qaly, full_inc_costs, full_inc_qalys, full_icers, order, ...
-        'VariableNames', cols);
+        VariableNames=cols);
 end
 
 %% Make a plot
@@ -208,7 +196,7 @@ if make_plot
     if isnan(baseline)
         plot(ax, [0; qaly(ix)], [0; cost(ix)], 'r-', DisplayName='ICERs');
     else
-        plot(ax, [0; qaly(ix(1))], [0; cost(ix(1))],'r:', HandleVisibility='off');
+        plot(ax, [0; qaly(ix(1))], [0; cost(ix(1))], 'r:', HandleVisibility='off');
         plot(ax, [qaly(baseline); qaly(ix)], [cost(baseline); cost(ix)], 'r-', DisplayName='ICERs');
     end
     % Label each point

@@ -15,5 +15,4 @@ function [out] = fun_is_lim(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isempty(x) || length(x) == 2;
-end
+out = isempty(x) || length(x) == 2;

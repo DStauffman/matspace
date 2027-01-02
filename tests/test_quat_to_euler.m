@@ -47,7 +47,7 @@ classdef test_quat_to_euler < matlab.unittest.TestCase  %#ok<*PROP>
         end
 
         function test_bad_sequence(self)
-            self.verifyError(@() matspace.quaternions.quat_to_euler([0; 0; 0; 1], [1 2]), 'MATLAB:badsubscript');
+            self.verifyError(@() matspace.quaternions.quat_to_euler([0; 0; 0; 1], [1 2]), 'MATLAB:validation:IncompatibleSize');
         end
 
         function test_all_valid_angles(self)

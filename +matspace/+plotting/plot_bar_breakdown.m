@@ -36,8 +36,8 @@ function [fig_hand] = plot_bar_breakdown(description, time, data, varargin)
 %     5.  Updated by David C. Stauffer in December 2026 to fix the SlideBy option, and SubBy when the data is in columns.
 
 %% Imports
-import matspace.plotting.make_bar_plot
 import matspace.plotting.ignore_plot_data
+import matspace.plotting.make_bar_plot
 import matspace.plotting.Opts
 import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_data

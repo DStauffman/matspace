@@ -1,4 +1,4 @@
-function varargout = load_check(filename, varargin)
+function [varargout] = load_check(filename, varargin)
 
 % LOAD_CHECK  loads the specified variables from file, but converts missing ones to warnings
 %             and returns empties in those cases rather than erroring out.
@@ -26,15 +26,19 @@ function varargout = load_check(filename, varargin)
 %     1.  Borrowed and slightly modified from RECAP version by David C. Stauffer in August 2019.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     3.  Updated by David C. Stauffer in December 2026 to use matspace error identifiers.
+%     4.  Updated by David C. Stauffer in January 2027 to use arguments.
+
+%% Arguments
+arguments
+    filename {mustBeTextScalar}
+end
+arguments (Repeating)
+    varargin {mustBeTextScalar}
+end
 
 %% Check inputs
-switch nargin
-    case 1
-        % nop
-    otherwise
-        if nargout ~= nargin - 1
-            error('matspace:utils:OutputMismatch', 'Number of outputs must match number of inputs.');
-        end
+if ~isempty(varargin) && nargout ~= length(varargin)
+    error('matspace:utils:OutputMismatch', 'Number of outputs must match number of inputs.');
 end
 
 %% Preallocate output
@@ -56,7 +60,7 @@ end
 
 %% Deal with output
 % load creates val as a struct: copy fields to appropriate outputs
-if nargin ~= 1 && isstruct(val)
+if ~isempty(varargin) && isstruct(val)
     for ivar = 1:nargout
         % locate requested variable in the struct
         if isfield(val, varargin{ivar})

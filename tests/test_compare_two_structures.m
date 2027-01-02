@@ -69,7 +69,7 @@ classdef test_compare_two_structures < matlab.unittest.TestCase  %#ok<*PROP>
                 s1 = struct(a=zeros(size(x{1}))); %#ok<NASGU>
                 s2 = struct(a=x{1}); %#ok<NASGU>
                 text = evalc('matspace.utils.compare_two_structures(s1, s2)');
-                self.verifySubstring(text, ['RMS difference = ', num2str(sqrt(12.5))]);
+                self.verifySubstring(text, ['RMS difference = ',num2str(sqrt(12.5))]);
             end
         end
 

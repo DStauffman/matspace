@@ -50,7 +50,7 @@ function [fig_hand] = plot_time_history(description, time, data, varargin)
 % Prototype:
 %     description = 'Random Data';
 %     time        = 1:10;
-%     data        = rand(5,length(time));
+%     data        = rand(5, length(time));
 %     fig_hand    = matspace.plotting.plot_time_history(description, time, data);
 %
 %     % clean up
@@ -69,8 +69,8 @@ function [fig_hand] = plot_time_history(description, time, data, varargin)
 
 %% Imports
 import matspace.plotting.get_start_date
-import matspace.plotting.make_time_plot
 import matspace.plotting.ignore_plot_data
+import matspace.plotting.make_time_plot
 import matspace.plotting.Opts
 import matspace.plotting.private.fun_is_bool
 import matspace.plotting.private.fun_is_data

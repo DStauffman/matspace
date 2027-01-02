@@ -15,5 +15,4 @@ function [out] = fun_is_dt(x)
 % Change Log:
 %     1.  Written by David C. Stauffer in January 2026.
 
-    out = isscalar(x) && (isnumeric(x) || isduration(x));
-end
+out = isscalar(x) && (isnumeric(x) || isduration(x));

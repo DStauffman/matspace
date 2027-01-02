@@ -1,4 +1,4 @@
-function qout = quat_interp(t, q, ti, inclusive)  %#codegen
+function [qout] = quat_interp(t, q, ti, inclusive)  %#codegen
 
 % QUAT_INTERP  interpolate quaternions from a monotonic time series of quaternions.
 %

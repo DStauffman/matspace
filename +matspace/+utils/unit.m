@@ -4,7 +4,7 @@ function [y] = unit(x, dim)
 %
 % Input:
 %     x   : array of vectors
-%     dim : dimesion to process along, defaults to first non-singleton dimension
+%     dim : |opt| dimension to process along, defaults to first non-singleton dimension
 %
 % Output:
 %     y   : normalized array of vectors
@@ -19,19 +19,17 @@ function [y] = unit(x, dim)
 % Change Log:
 %     1.  Added to the matspace library in December 2015.
 %     2.  Updated by David C. Stauffer in April 2020 to put into a package.
+%     3.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-% check for optional inputs
-switch nargin
-    case 1
-        dim = find(size(x) > 1, 1, 'first');
-        if isempty(dim)
-            dim = 1;
-        end
-    case 2
-        % nop
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+arguments
+    x {mustBeNumeric}
+    dim {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = find(size(x) > 1, 1, 'first')
+end
+
+% scalars do not have a non-singleton dimension
+if isempty(dim)
+    dim = 1;
 end
 
 % calculate unit vector
-y = x ./ realsqrt(sum(x.*conj(x),dim));
+y = x ./ realsqrt(sum(x.*conj(x), dim));

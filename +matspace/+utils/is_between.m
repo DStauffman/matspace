@@ -1,4 +1,4 @@
-function out = is_between(value, lower, upper, is_closed)
+function [out] = is_between(value, lower, upper, is_closed)
 
 % IS_BETWEEN  evaluates whether a value is between the bounds.
 %
@@ -12,7 +12,7 @@ function out = is_between(value, lower, upper, is_closed)
 %     value     : matrix to be tested
 %     lower     : lower bound, scalar or matrix
 %     upper     : upper bound, scalar or matrix
-%     is_closed : (1x2) Closed (1) or Open (0) bounds
+%     is_closed : |opt| (1x2) Closed (1) or Open (0) bounds, default is open
 %                     [0 0] or 0 -> (lb,ub)
 %                     [1 1] or 1 -> [lb,ub]
 %                     [0,1]      -> (lb,ub]
@@ -33,22 +33,22 @@ function out = is_between(value, lower, upper, is_closed)
 %     3.  Incorporated by David C. Stauffer into matspace in Nov 2016.
 %     4.  Updated by David C. Stauffer in April 2020 to put into a package.
 %     5.  Updated by David C. Stauffer in January 2027 to use the standard error identifiers.
+%     6.  Updated by David C. Stauffer in January 2027 to use arguments.
 
-%% check for optional inputs
-switch nargin
-    case 3
-        is_closed = false(1,2);
-    case 4
-        if isscalar(is_closed)
-            is_closed = [is_closed,is_closed];
-        end
-    otherwise
-        error('matspace:UnexpectedNargin', 'Unexpected number of inputs: "%i"', nargin);
+%% Arguments
+arguments
+    value
+    lower
+    upper
+    is_closed logical = false
 end
 
 %% argument checks
+if isscalar(is_closed)
+    is_closed = [is_closed, is_closed];
+end
 if numel(is_closed) ~= 2
-    error('matspace:utils:BadBoundary',...
+    error('matspace:utils:BadBoundary', ...
         'Badly formatted specification of open/closed boundary conditions.');
 end
 

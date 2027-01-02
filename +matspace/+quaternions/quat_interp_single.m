@@ -15,9 +15,9 @@ function [qout] = quat_interp_single(t, q, ti) %#codegen
 %     qout : (4x1) interpolated quaternion at ti [ndim] see note 1
 %
 % Prototype:
-%     t = [1,5];
-%     q = [[0;0;0;1],[0.5;-0.5;-0.5;0.5]];
-%     matspace.quaternions.quat_interp_single(t,q,3)
+%     t = [1, 5];
+%     q = [[0;0;0;1], [0.5;-0.5;-0.5;0.5]];
+%     matspace.quaternions.quat_interp_single(t, q, 3)
 %
 % See Also:
 %     matspace.quaternions.quat_interp
