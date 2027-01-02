@@ -136,7 +136,7 @@ addRequired(p, 'Description', @fun_is_text);
 addRequired(p, 'Time', @fun_is_time);
 addRequired(p, 'Data', @fun_is_data);
 addRequired(p, 'Cats', @fun_is_data);  % TODO: any further restrictions or let-ups?
-addParameter(p, 'CatNames', dictionary(string.empty, string.empty), @(x) isa(x, 'dictionary'));
+addParameter(p, 'CatNames', configureDictionary("string", "string"), @(x) isa(x, 'dictionary'));
 addParameter(p, 'Name', '', @fun_is_text);
 addParameter(p, 'Elements', strings(0), @isstring);
 addParameter(p, 'Units', '', @fun_is_text);

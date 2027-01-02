@@ -14,9 +14,11 @@ jobs:
       matrix:
         # the main release must pass and gives the code coverage, while the others are only informative for now
         include:
-        - release: R2022b
+        - release: R2023b
           main: false
         - release: R2024b
+          main: false
+        - release: R2025b
           main: false
         - release: R2026b
           main: true

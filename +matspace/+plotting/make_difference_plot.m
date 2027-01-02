@@ -458,15 +458,13 @@ end
 
 % Get main figures and axes
 fig_hand = [];
-axes_dict = dictionary();
-id_figs = [];
+axes_dict = configureDictionary("double", "cell");
 for f = 1:length(fig_ax)
     this_fig = fig_ax{f}{1};
     this_axes = fig_ax{f}{2};
     this_fig_id = this_fig.Number;
-    if ~ismember(this_fig_id, id_figs)
+    if ~isKey(axes_dict, this_fig_id)
         fig_hand = [fig_hand, this_fig]; %#ok<AGROW>
-        id_figs = union(id_figs, this_fig_id);
         axes_dict{this_fig_id} = this_axes;
     else
         axes_dict{this_fig_id} = union(axes_dict{this_fig_id}, this_axes);

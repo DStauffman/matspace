@@ -10,3 +10,7 @@ Some are very generic, some are not.  Use as you wish per the license.  Areas co
 * Quaternion methods
 * Statistical utilities
 * Unit conversions
+
+## Requirements
+
+MATLAB R2023b or later.  The tests run on R2023b, R2024b, R2025b and R2026b.

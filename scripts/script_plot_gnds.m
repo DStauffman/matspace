@@ -1,7 +1,7 @@
 % Script to run the GND plots with different time and opts combinations.
 
 %% Flags
-plots = dictionary();
+plots = configureDictionary("string", "cell");
 plots{'att'} = true;
 plots{'pos'} = true;
 plots{'vel'} = true;

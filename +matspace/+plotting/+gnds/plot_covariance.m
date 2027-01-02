@@ -179,7 +179,7 @@ for k = 1:length(all_keys)
     if log_level >= 4
         fprintf(1, 'Plotting %s plots ...\n', description);
     end
-    err.(field) = dictionary();
+    err.(field) = configureDictionary("string", "cell");
     for ix = 1:length(groups)
         states = groups{ix};
         if ischar(units) || (isstring(units) && isscalar(units))

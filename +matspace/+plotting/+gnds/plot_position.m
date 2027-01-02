@@ -131,9 +131,9 @@ end
 
 % hard-coded defaults
 all_keys = keys(fields);
-if any(all_keys == "pos")
+if isKey(fields, "pos")
     default_units = 'm';
-elseif any(all_keys == "vel")
+elseif isKey(fields, "vel")
     default_units = 'm/s';
 else
     default_units = '';
